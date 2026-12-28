@@ -4496,7 +4496,7 @@ async function sayFree(text,voice,style){
   const buf=await ac.decodeAudioData(await (await fetch(src)).arrayBuffer());
   cache.set(ck,buf);return buf;
 }
-if(free.checked)loadPuter().catch(()=>{});
+/* Puter শুধু বাটন চাপলে লোড হবে */
 const chOf=sc=>project.characters.find(c=>c.name===sc.speaker||c.id===sc.speaker);
 const kindOf=c=>{if(!c)return 'narrator';const m={baby:'boy',teenboy:'boy',teengirl:'girl'},k=m[c.kind]||c.kind;return V[k]?k:(V[c.voice]?c.voice:'narrator')};
 const picks={};
@@ -4518,7 +4518,7 @@ function cast(){
     ALL.forEach(n=>s.add(new Option(n,n,false,n===map.get(id))));s.style.width='100%';
     s.onchange=()=>{picks[id]=s.value};el.append(l,s)});
 }
-setInterval(()=>{if(!on())return;const s=project?project.characters.map(c=>c.id+c.name).join():'';if(s&&s!==shown)cast()},4000);
+/* cast interval বন্ধ: ল্যাগের কারণ */
 const cache=new Map(), wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function say(text,voice,style){
   const ck=voice+'|'+style+'|'+text; if(cache.has(ck))return cache.get(ck);
@@ -4574,7 +4574,9 @@ async function run(){
     if(typeof updateHomeStatus==='function')updateHomeStatus();
     showMsg('voiceMsg','ok','✅ গল্পের ভয়েস তৈরি হয়েছে। এখন প্রিভিউ চালালেও শুনবেন, ডাউনলোড করা ভিডিওতেও এই ভয়েস থাকবে।');
     toast('গল্পের ভয়েস তৈরি ✅');
-  }catch(e){showMsg('voiceMsg','err','ভয়েস তৈরি হয়নি: '+(e&&(e.message||e.error?.message)||JSON.stringify(e)))}
+  }catch(e){const m=(e&&(e.message||e.error?.message)||'');
+    if(/auth|cancel|sign/i.test(m)){showMsg('voiceMsg','warn','সাইন-ইন বাতিল হয়েছে, তাই অন্য ভয়েসে তৈরি হচ্ছে…');free.checked=false;store.set('bmFree','0');makeStoryVoice()}
+    else showMsg('voiceMsg','err','ভয়েস তৈরি হয়নি: '+m)}
   finally{busy=false;F.disabled=false}
 }
 document.addEventListener('click',e=>{if(on()&&e.target.closest&&e.target.closest('#ttsBtn')){e.stopPropagation();run()}},true);
