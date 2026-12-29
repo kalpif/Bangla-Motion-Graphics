@@ -310,12 +310,29 @@ filter:drop-shadow(0 2px 8px rgba(253,224,71,.25))}
 #sheet button{background:#18225c;color:#fff;border:1px solid #2c3a8a;border-radius:12px;padding:13px;font:inherit}
 </style></head>
 <body>
-<div id="splash"><div>
-  <div class="slogo">ম</div>
-  <h1>বাংলা মোশন গ্রাফিক্স</h1>
-  <p>ক্যারেক্টারসহ প্রফেশনাল ভিডিও স্টুডিও</p>
+<div id="splash"><div class="splash-in">
+  <div class="sring"></div>
+  <div class="slogo"></div>
+  <h1>বাংলা <span class="pink">মোশন</span> স্টুডিও</h1>
+  <p>AI দিয়ে ভিডিও তৈরি করুন</p>
   <div class="sbar"><i></i></div>
 </div></div>
+<style>
+#splash{z-index:500;background:radial-gradient(500px 340px at 80% 0%,rgba(232,121,249,.35),transparent 60%),radial-gradient(460px 320px at 10% 100%,rgba(249,115,22,.28),transparent 60%),linear-gradient(160deg,#050928,#1b0f4a 60%,#050928)}
+#splash .splash-in{position:relative;padding:20px}
+#splash .sring{position:absolute;left:50%;top:8px;width:150px;height:150px;margin-left:-75px;border-radius:50%;border:2px solid rgba(232,121,249,.55);animation:sring 1.6s ease-out infinite}
+@keyframes sring{0%{transform:scale(.75);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+#splash .slogo{width:118px;height:118px;border-radius:32px;border:0;background:url(data:image/webp;base64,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) center/cover;animation:spop .8s cubic-bezier(.2,1.6,.4,1) both,sfloat 2.2s ease-in-out .8s infinite;box-shadow:0 24px 60px rgba(217,70,239,.5)}
+@keyframes spop{0%{transform:scale(.3) rotate(-10deg);opacity:0}60%{transform:scale(1.12) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes sfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+#splash h1{font-size:31px;font-weight:900;letter-spacing:1px;animation:srise .9s ease both}
+#splash h1 .pink{color:#e879f9}
+#splash p{color:#ffe62e;font-weight:800;animation:srise 1.1s ease both}
+@keyframes srise{from{transform:translateY(18px);opacity:0}to{transform:translateY(0);opacity:1}}
+#splash .sbar{width:170px;background:rgba(255,255,255,.18);animation:srise 1.3s ease both}
+#splash .sbar i{width:0;background:linear-gradient(90deg,#e879f9,#fde047);animation:sfill 2s ease .3s forwards}
+@keyframes sfill{to{width:100%}}
+</style>
 
 <div id="app">
 <header id="appbar">
@@ -3317,8 +3334,8 @@ if($('jsonIn').value.trim())buildVideo(false);
 else drawIdle();
 updateHomeStatus();
 showScreen('home',false);
-setTimeout(()=>$('splash').classList.add('hide'),900);
-setTimeout(()=>{$('splash').style.display='none'},1450);
+setTimeout(()=>$('splash').classList.add('hide'),2300);
+setTimeout(()=>{$('splash').style.display='none'},2850);
 rafId=requestAnimationFrame(loop);
 window.__jvs={mergeSceneVoices,makeStoryVoice,buildPrompt,parseProjectText,buildVideo,drawFrame,startExport,showScreen,
   get project(){return project},get exporting(){return exporting},
