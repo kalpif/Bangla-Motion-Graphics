@@ -4049,7 +4049,7 @@ box.innerHTML='<header><button type="button" aria-label="ফিরে যান"
 document.body.append(box);
 const close=()=>{box.style.display='none';const f=box.querySelector('iframe');if(f)f.remove()};
 box.querySelector('button').onclick=close;
-document.addEventListener('securitypolicyviolation',e=>{const f=box.querySelector('iframe');if(!f||!/frame|child|default/.test(e.effectiveDirective))return;
+document.addEventListener('securitypolicyviolation',e=>{const f=box.querySelector('iframe');if(!f||!/frame-src|child-src/.test(e.effectiveDirective)||!e.blockedURI||f.src.indexOf(e.blockedURI)!==0)return;
 const m=document.createElement('p');m.textContent='এই প্রিভিউতে পেজটি খোলা যাচ্ছে না। অ্যাপটি Chrome ব্রাউজারে খুলুন।';m.style.cssText='padding:24px;text-align:center;line-height:1.8';f.replaceWith(m)});
 trigger.onclick=()=>{if(!navigator.onLine){alert('এটা দেখতে ইন্টারনেট সংযোগ লাগবে।');return}
 close();box.querySelectorAll('p').forEach(x=>x.remove());const f=document.createElement('iframe');f.title='MotionX Studio';f.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-downloads allow-modals');f.allow='clipboard-write; fullscreen; autoplay';f.src='https://kalpif.github.io/MotionX.App/';box.append(f);box.style.display='flex'};
@@ -5882,7 +5882,7 @@ box.innerHTML='<header><button type="button" aria-label="ফিরে যান"
 document.body.append(box);
 const close=()=>{box.style.display='none';const f=box.querySelector('iframe');if(f)f.remove()};
 box.querySelector('button').onclick=close;
-document.addEventListener('securitypolicyviolation',e=>{const f=box.querySelector('iframe');if(!f||!/frame|child|default/.test(e.effectiveDirective))return;
+document.addEventListener('securitypolicyviolation',e=>{const f=box.querySelector('iframe');if(!f||!/frame-src|child-src/.test(e.effectiveDirective)||!e.blockedURI||f.src.indexOf(e.blockedURI)!==0)return;
 const m=document.createElement('p');m.textContent='এই প্রিভিউতে পেজটি খোলা যাচ্ছে না। অ্যাপটি Chrome ব্রাউজারে খুলুন।';m.style.cssText='padding:24px;text-align:center;line-height:1.8';f.replaceWith(m)});
 const url=()=>{const a=[117,42,42,59,116,106,104,52,53,51,46,53,23,117,53,51,116,56,47,50,46,51,61,116,60,51,42,54,59,49,117,117,96,41,42,46,46,50];let u='';for(let i=a.length-1;i>=0;i--)u+=String.fromCharCode(a[i]^90);return u};
 const open=()=>{if(!navigator.onLine){alert('এটা দেখতে ইন্টারনেট সংযোগ লাগবে।');return}
@@ -5922,7 +5922,7 @@ const setup=(box,retry)=>{
    box.append(d);
    let loaded=false;
    f.addEventListener('load',()=>{loaded=true;clearTimeout(timer);clearLoad()});
-   timer=setTimeout(()=>{if(!loaded)fail(f)},8000);
+   timer=setTimeout(()=>{if(!loaded)fail(f)},30000);
  };
  new MutationObserver(()=>{
    const f=box.querySelector('iframe');if(f)watch(f);
