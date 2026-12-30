@@ -3479,7 +3479,7 @@ cardBox=function(x,y,w,h,theme,r){
 // ফিল্ম গ্রেইন
 const grain=document.createElement('canvas');grain.width=grain.height=128;
 (()=>{const g=grain.getContext('2d'),d=g.createImageData(128,128);
-  for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255|0;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=11}
+  for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255|0;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=5}
   g.putImageData(d,0,0)})();
 
 // কালার গ্রেড ও দৃশ্য বদলের আলো (সাবটাইটেলের নিচে থাকে)
@@ -3487,9 +3487,9 @@ const sub0=drawSubtitle;
 drawSubtitle=function(sc,s,theme){
   ctx.save();
   ctx.globalCompositeOperation='soft-light';
-  fill(lg(0,0,W,H,[[0,'rgba(255,176,90,.30)'],[.5,'rgba(128,128,128,0)'],[1,'rgba(40,90,220,.34)']]));
+  fill(lg(0,0,W,H,[[0,'rgba(255,176,90,.16)'],[.5,'rgba(128,128,128,0)'],[1,'rgba(40,90,220,.18)']]));
   ctx.globalCompositeOperation='source-over';
-  fill(rg(W/2,H*.46,Math.hypot(W,H)*.62,[[.55,'rgba(0,0,0,0)'],[1,'rgba(3,5,18,.42)']]));
+  fill(rg(W/2,H*.46,Math.hypot(W,H)*.62,[[.55,'rgba(0,0,0,0)'],[1,'rgba(3,5,18,.28)']]));
   if(sc.transition!=='none'&&s<.6){
     const x=-W*.5+W*2*(s/.6);
     ctx.globalCompositeOperation='screen';
@@ -32170,6 +32170,9 @@ drawActor=function(ch,x,groundY,scale,action,emotion,s,t,isSpeaker){
   const saved={skin:ch.skin,hairStyle:ch.hairStyle,hairColor:ch.hairColor,
     beard:ch.beard,glasses:ch.glasses,cap:ch.cap};
   applyFields(ch,ap);
+  /* একটাই মুখ: দাড়ি/চশমা উপরের স্তর আঁকলে মূল আঁকায় বন্ধ, দ্বিগুণ নয় */
+  if(ap.beard&&ap.beard!=='none')ch.beard=false;
+  if(ap.glasses&&ap.glasses!=='none'&&ap.glasses!=='round')ch.glasses=false;
   ctx.save();
   ctx.translate(x,groundY);ctx.scale(b,h);ctx.translate(-x,-groundY);
   try{
@@ -42957,7 +42960,10 @@ function drawGazeAndHead(cap,rig,dir){
  const bob=walking?-Math.abs(Math.cos(ph))*9*k:
   (cap.action==='celebrate'||cap.action==='dance')?-Math.abs(Math.sin(cap.s*7))*30*k:
   Math.sin(t*2.6+x)*3*k;
- const hy=ground+bob-294*k;
+ const apH=(window.__faceWorld&&window.__faceWorld.cfg.mode!=='off'&&
+   window.__faceWorld.appearanceOf(ch))||null;
+ const hgt=apH?1+(apH.height-1)*(window.__faceWorld.cfg.strength/100):1;
+ const hy=ground+bob-294*k*hgt;
  const headQ=clampN((rig.head||0)/100,0,1.3);
  ctx.save();
  /* তিন-চতুর্থাংশ আবহ: দূরের পাশে হালকা ছায়া, কাছের কান ও নাকের সরণ */
@@ -42974,7 +42980,10 @@ function drawGazeAndHead(cap,rig,dir){
  const blink=(t%2.8)<.11||cap.action==='sleep'||cap.emotion==='laugh';
  if(!blink){
   [-19,19].forEach(ex=>{
-   const cx=x+(ex+dir*3.5*headQ)*k,cy=hy-2*k;
+   const cx=x+ex*k,cy=hy-2*k*hgt;
+   /* মূল চোখ ঢেকে একটাই চোখ আঁকা হয়, পাশে ছায়া-চোখ থাকে না */
+   ctx.fillStyle=ch.skin||'#c68642';ctx.beginPath();
+   ctx.ellipse(cx,cy,13.5*k,15*k,0,0,7);ctx.fill();
    ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(cx,cy,11.5*k,13*k,0,0,7);ctx.fill();
    const px=cx+dir*5.2*k,py=cy+(rig.gaze==='object'?3.2*k:1.2*k);
    ctx.fillStyle='#4a2c17';ctx.beginPath();ctx.arc(px,py,6.4*k,0,7);ctx.fill();
@@ -42990,7 +42999,7 @@ function drawGazeAndHead(cap,rig,dir){
  if(ch.glasses){
   ctx.strokeStyle='rgba(40,40,50,.75)';ctx.lineWidth=3.6*k;
   [-19,19].forEach(ex=>{ctx.beginPath();
-   ctx.ellipse(x+(ex+dir*3.5*headQ)*k,hy-2*k,16*k,15*k,0,0,7);ctx.stroke()});
+   ctx.ellipse(x+ex*k,hy-2*k*hgt,16*k,15*k,0,0,7);ctx.stroke()});
  }
  ctx.restore();
  return {hy,bob,female,kid};
@@ -43039,8 +43048,8 @@ function drawSecondary(cap,rig,dir,hy,female){
  const sway=Math.sin(t*3.1+x*.01)*14*k*q-dir*8*k*q;
  const hair=ch.hairColor||'#241611';
  ctx.save();ctx.lineCap='round';
- if(!ch.hijab){
-  const long=['long','braids','bun'].includes(ch.hairStyle)||female;
+ if(!ch.hijab&&(['long','braids','bun','ponytail'].includes(ch.hairStyle)||(female&&!['bald','short','spiky','curly','sidepart'].includes(ch.hairStyle)))){
+  const long=true;
   [-1,1].forEach(side=>{
    for(let i=0;i<3;i++){
     const sx=x+side*(38+i*6)*k,sy=hy-(28-i*14)*k;
@@ -43083,9 +43092,15 @@ function drawOverlays(){
  active.captures.forEach(cap=>{
   const rig=rigFor(sc,cap.ch);if(!rig)return;
   const dir=gazeDir(sc,cap.ch,rig,active.captures);
-  const info=drawGazeAndHead(cap,rig,dir);
-  drawGesture(cap,rig,dir);
-  drawSecondary(cap,rig,dir,info.hy,info.female);
+  /* মূল চরিত্র যে জুম/ক্যামেরা রূপান্তরে আঁকা হয়েছে, উপরের স্তরও হুবহু
+     সেই রূপান্তরে — নইলে চোখ-চুল আলাদা জায়গায় দ্বিতীয় মুখ হয়ে যায় */
+  ctx.save();
+  try{
+   if(cap.m&&ctx.setTransform)ctx.setTransform(cap.m);
+   const info=drawGazeAndHead(cap,rig,dir);
+   drawGesture(cap,rig,dir);
+   drawSecondary(cap,rig,dir,info.hy,info.female);
+  }finally{ctx.restore()}
  });
 }
 if(typeof drawSceneType==='function'){
@@ -43109,7 +43124,8 @@ if(typeof drawActor==='function'){
   const sc=active&&active.sc;
   const rig=sc?rigFor(sc,ch):null;
   const k=actorK(ch,scale);
-  const cap={ch,x,ground:groundY,scale,k,action,emotion,s:+s||0,t:+t||0,isSpeaker};
+  const cap={ch,x,ground:groundY,scale,k,action,emotion,s:+s||0,t:+t||0,isSpeaker,
+   m:ctx.getTransform?ctx.getTransform():null};
   if(active)active.captures.set(ch.id,cap);
   if(!sc||!rig)return actor0.apply(this,arguments);
   const dir=gazeDir(sc,ch,rig,prevCaptures.size?prevCaptures:active.captures);
@@ -43804,7 +43820,10 @@ function drawVisemeMouth(ch,x,ground,scale,action,emotion,s,t){
  const bob=walking?-Math.abs(Math.cos(ph))*9:
   (action==='celebrate'||action==='dance')?-Math.abs(Math.sin(s*7))*30:
   Math.sin(t*2.6+x)*3;
- const cx=x,cy=ground+(bob-262)*k;
+ const apH=(window.__faceWorld&&window.__faceWorld.cfg.mode!=='off'&&
+   window.__faceWorld.appearanceOf(ch))||null;
+ const hgt=apH?1+(apH.height-1)*(window.__faceWorld.cfg.strength/100):1;
+ const cx=x,cy=ground+(bob-262*hgt)*k;
  const str=cfg.strength/100;
  const w=Math.max(4,p.w*k*(.75+.25*str));
  let h=Math.max(.7,p.h*k*str*(.35+.65*Math.max(amp,p.closed)));
@@ -44470,12 +44489,15 @@ function drawHairAnchal(ch,x,groundY,scale,action,s,t){
   (action==='celebrate'||action==='dance')?-Math.abs(Math.sin(s*7))*30:
   Math.sin(t*2.6+x)*3;
  const w=windAt(s,activeScene),sway=w*30*k;
- const headX=x,headY=groundY+bob-288*k;
+ const apH=(window.__faceWorld&&window.__faceWorld.cfg.mode!=='off'&&
+   window.__faceWorld.appearanceOf(ch))||null;
+ const hgt=apH?1+(apH.height-1)*(window.__faceWorld.cfg.strength/100):1;
+ const headX=x,headY=groundY+bob*k-288*k*hgt;
  ctx.save();ctx.lineCap='round';
  /* চুলের গোছা বাতাসে দুলবে */
  const hairCol=ch.hairColor||(elder?'#ececec':'#241611');
  ctx.strokeStyle=hairCol;
- for(let i=0;i<3;i++){
+ for(let i=0;i<(ch.hijab||!['long','braids','bun','ponytail'].includes(ch.hairStyle)&&!(female&&!['bald','short','spiky','curly','sidepart'].includes(ch.hairStyle))?0:3);i++){
   ctx.lineWidth=Math.max(2.5,(5.5-i)*k);
   ctx.beginPath();
   ctx.moveTo(headX+(14+i*7)*k,headY+(6+i*8)*k);
@@ -53812,7 +53834,11 @@ function applyLut(canvas,lutA,lutB,mix){
 const halfCv=document.createElement('canvas');
 function applyLutSmart(canvas,lutA,lutB,mix){
  /* চলার সময় অর্ধেক আকারে (রঙ একই, গতি ঠিক), থামালে ও ডাউনলোডে পুরো মান */
- const live=typeof playing!=='undefined'&&playing&&
+ /* স্পষ্ট ছবি: চলার সময়ও পুরো রেজল্যুশনে রঙ — অর্ধেক আকারে নামিয়ে
+    আবার বড় করলে ছবি ঝাপসা হয়। শুধু সবচেয়ে হালকা মানে অর্ধেক। */
+ const qLevel=(window.__qualityWorld&&window.__qualityWorld.cfg&&
+   +window.__qualityWorld.cfg.level)||0;
+ const live=qLevel>=2&&typeof playing!=='undefined'&&playing&&
   !(typeof exporting!=='undefined'&&exporting)&&canvas.width>540;
  if(!live){applyLut(canvas,lutA,lutB,mix);return}
  halfCv.width=Math.round(canvas.width/2);
@@ -53828,6 +53854,35 @@ let lastStats=null,lastLook='cinema';
 if(typeof drawFrame==='function'){
  const frame0=drawFrame;
  drawFrame=function(time){
+  /* চলার সময়: পিক্সেল ধরে রঙ বদলালে হয় ছবি অর্ধেক আকারে নামিয়ে
+     ঝাপসা করতে হয়, নয়তো ফোন ধীর হয়ে যায়। তাই চলার সময় একই
+     look-এর হালকা ফিল্টার পুরো রেজল্যুশনে বসে — ছবি স্পষ্ট, গতি ঠিক।
+     থামালে ও ডাউনলোডে আগের মতোই পুরো LUT হিসাব হয়। */
+  const livePlay=active()&&typeof playing!=='undefined'&&playing&&
+   !(typeof exporting!=='undefined'&&exporting)&&
+   typeof project!=='undefined'&&project;
+  if(livePlay){
+   try{
+    const t=typeof time==='number'?time:
+     (typeof playOffset!=='undefined'?playOffset:0);
+    const at=lookAtTime(t);lastLook=at.look;
+    const prm=(LOOKS[at.look]||LOOKS.cinema)[2];
+    const str=(cfg.strength/100)*filterScale();
+    const sat=Math.max(0,1+(prm.sat*(cfg.saturation/100)-1)*str);
+    const con=1+(prm.con-1)*str;
+    const bri=1+prm.lift*str;
+    const temp=prm.temp+cfg.warmth;
+    const sep=temp>0?Math.min(.35,temp/100*str):0;
+    const hue=temp<0?temp*.4*str:0;
+    ctx.save();
+    try{
+     ctx.filter='saturate('+sat.toFixed(3)+') contrast('+con.toFixed(3)+
+      ') brightness('+bri.toFixed(3)+') sepia('+sep.toFixed(3)+
+      ') hue-rotate('+hue.toFixed(1)+'deg)';
+     return frame0.apply(this,arguments);
+    }finally{ctx.restore()}
+   }catch(e){}
+  }
   const r=frame0.apply(this,arguments);
   if(!active())return r;
   try{
