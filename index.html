@@ -60256,6 +60256,20 @@ window.__alphaStems={cfg,box,items:STOCK_ALL,stockFor,verify,
   busy,lastOut,stock:stockFor()})};
 }catch(e){console.error('alphaStemsBox',e)}})();
 </script>
+<style id="fullscreen-btn-fix">
+/* ঠিক (Abu-র ছবি, 2026-12-30): “⛶ পুরো পর্দা” আর “✋ টেনে সাজান” দুটোই
+   ভিডিওর উপরে ডান কোণায় একই জায়গায় বসানো ছিল, তাই একটা আরেকটাকে ঢেকে
+   ক্লিক করা যাচ্ছিল না। এখন পুরো পর্দা ডান কোণায়, টেনে সাজান বাম কোণায়।
+   পুরো পর্দা বাটনের লেখার আকারও ঠিক করা হলো (আগের font নিয়মটা কাজ না করায়
+   লেখা নির্ধারিত 13px-এর বদলে বড় হয়ে যাচ্ছিল)। */
+#bmFsBtn{top:10px!important;right:10px!important;left:auto!important;z-index:8!important;
+ font-size:13px!important;font-weight:800!important;line-height:1.25!important;
+ min-height:40px!important;padding:8px 12px!important;max-width:46%!important;
+ white-space:nowrap!important;pointer-events:auto!important;touch-action:manipulation}
+#dragCharToggle{top:10px!important;left:10px!important;right:auto!important;z-index:8!important;
+ max-width:46%!important;white-space:nowrap!important;
+ pointer-events:auto!important;touch-action:manipulation}
+</style>
 
 </body>
 
