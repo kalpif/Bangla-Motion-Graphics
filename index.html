@@ -67168,6 +67168,718 @@ bar.addEventListener('click',e=>{
 });
 window.__previewEdit={set:setEdit,get on(){return document.body.classList.contains('bm-edit-on')}};
 })();</script>
+<style id="svg-assets-style">
+#svgAssetsBox{margin:12px 0;padding:16px 14px;border-radius:20px;background:linear-gradient(160deg,#141a58,#0b1240);border:1px solid #34429a;color:#eef1ff}
+#svgAssetsBox b.sa-t{display:block;font-size:16px;margin-bottom:6px}
+#svgAssetsBox .sa-sub{font-size:13px;line-height:1.6;color:#c4d2ff}
+#svgAssetsBox .sa-row{display:flex;align-items:center;gap:12px;margin-top:14px}
+#svgAssetsBox .sa-sw{flex:none;width:58px;height:34px;border-radius:999px;border:1px solid rgba(160,175,255,.55);background:rgba(10,15,48,.65);position:relative;cursor:pointer}
+#svgAssetsBox .sa-sw::after{content:'';position:absolute;top:3px;left:4px;width:26px;height:26px;border-radius:50%;background:#8fa0e8;transition:.2s}
+#svgAssetsBox .sa-sw[aria-checked="true"]{background:linear-gradient(135deg,#8b12f5,#f0409a)}
+#svgAssetsBox .sa-sw[aria-checked="true"]::after{left:26px;background:#fff}
+#svgAssetsBox .sa-list{margin-top:12px;font-size:13px;line-height:1.7;color:#dbe4ff}
+#svgAssetsBox .sa-list .sa-bad{color:#ffb3b3}
+html.bm-light #svgAssetsBox{background:linear-gradient(160deg,#f2f5ff,#e6ecff);border-color:#c9d2f2;color:#17204a}
+html.bm-light #svgAssetsBox .sa-sub,html.bm-light #svgAssetsBox .sa-list{color:#44507e}
+html.bm-light #svgAssetsBox .sa-sw{background:#fff;border-color:#c9d2f2}
+</style>
+<script id="svg-assets-js">(()=>{try{
+/* JSON-এর ভেতরের আঁকা (SVG assets): ব্যাকগ্রাউন্ড / জিনিস / চরিত্রের অংশ।
+   assets-এ id থাকলে সেই আঁকা, না থাকলে স্টক লাইব্রেরির আগের আঁকা।
+   পুরোনো স্ক্রিপ্ট (assets ছাড়া) হুবহু আগের মতোই চলবে। */
+const $id=id=>document.getElementById(id);
+let cfg={on:true};
+try{const s=JSON.parse(localStorage.getItem('bm_svgAssets')||'null');
+ if(s&&typeof s.on==='boolean')cfg=s}catch(e){}
+const saveCfg=()=>{try{localStorage.setItem('bm_svgAssets',
+ JSON.stringify(cfg))}catch(e){}};
+const BN={backgrounds:'ব্যাকগ্রাউন্ড',props:'জিনিস',characters:'চরিত্র'};
+const PARTS=['head','body','armL','armR','legL','legR'];
+
+/* ---------- SVG পরিষ্কার করা (নিরাপত্তা) ---------- */
+function sanitizeSVG(text){
+ if(typeof text!=='string'||!text.trim())return{err:'আঁকা ফাঁকা'};
+ if(text.length>400000)return{err:'আঁকা অনেক বড়'};
+ let doc;
+ try{doc=new DOMParser().parseFromString(text,'image/svg+xml')}
+ catch(e){return{err:'আঁকা পড়া যায়নি'}}
+ const root=doc.documentElement;
+ if(!root||root.tagName.toLowerCase()!=='svg'||
+    doc.querySelector('parsererror'))return{err:'SVG গঠন ভুল'};
+ const BAD=['script','foreignobject','iframe','object','embed','link',
+  'meta','base','form','input','button','audio','video','image',
+  'animate','animatetransform','animatemotion','set','handler','listener'];
+ [...root.querySelectorAll('*')].forEach(el=>{
+  if(el.tagName.toLowerCase()==='a'){ /* লিংক খুলে ভিতরের আঁকা রাখো */
+   el.replaceWith(...el.childNodes);return}
+  if(BAD.includes(el.tagName.toLowerCase())){el.remove();return}
+  [...el.attributes].forEach(at=>{
+   const n=at.name.toLowerCase(),v=String(at.value||'').trim();
+   if(n.startsWith('on'))el.removeAttribute(at.name);
+   else if((n==='href'||n==='xlink:href')&&!v.startsWith('#'))
+    el.removeAttribute(at.name);
+   else if(n==='style'&&/url\s*\(|expression|javascript:/i.test(v))
+    el.removeAttribute(at.name);
+   else if(/javascript:|data:text\/html/i.test(v))
+    el.removeAttribute(at.name);
+  });
+  if(el.tagName.toLowerCase()==='style'&&
+     /@import|url\s*\(/i.test(el.textContent||''))el.remove();
+ });
+ [...root.attributes].forEach(at=>{
+  const n=at.name.toLowerCase();
+  if(n.startsWith('on'))root.removeAttribute(at.name);
+ });
+ if(!root.getAttribute('xmlns'))
+  root.setAttribute('xmlns','http://www.w3.org/2000/svg');
+ let vb=(root.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number);
+ if(vb.length!==4||vb.some(x=>!isFinite(x))||vb[2]<=0||vb[3]<=0){
+  const w=parseFloat(root.getAttribute('width'))||400,
+        h=parseFloat(root.getAttribute('height'))||400;
+  vb=[0,0,w,h];root.setAttribute('viewBox',vb.join(' '));
+ }
+ const svg=new XMLSerializer().serializeToString(root);
+ return{svg,vb};
+}
+
+/* ---------- আঁকা থেকে ছবি (ক্যাশ, প্রিভিউ-ডাউনলোড একই) ---------- */
+const imgCache=new Map();
+function svgImage(item){
+ if(!item||!item.svg)return null;
+ let e=imgCache.get(item.svg);
+ if(e)return e.ready?e.img:null;
+ e={img:new Image(),ready:false,bad:false};
+ imgCache.set(item.svg,e);
+ e.img.onload=()=>{e.ready=true;
+  try{if(typeof project!=='undefined'&&project&&
+     typeof drawFrame==='function'&&typeof playOffset!=='undefined')
+     drawFrame(Math.min(playOffset,Math.max(0,project.total-.01)))}catch(x){}};
+ e.img.onerror=()=>{e.bad=true};
+ e.img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(item.svg);
+ return null;
+}
+function preload(assets){
+ if(!assets)return;
+ ['backgrounds','props'].forEach(k=>
+  Object.values(assets[k]||{}).forEach(svgImage));
+ Object.values(assets.characters||{}).forEach(ch=>
+  PARTS.forEach(p=>svgImage(ch.parts[p])));
+}
+const curAssets=()=>(cfg.on&&typeof project!=='undefined'&&project&&
+ project.assets)||null;
+
+/* ---------- স্ক্রিপ্ট পড়া: assets রাখা, অজানা id টিকিয়ে রাখা ---------- */
+function cleanAssets(raw,warn){
+ const out={backgrounds:{},props:{},characters:{}};
+ const a=raw&&raw.assets;
+ if(!a||typeof a!=='object')return null;
+ let any=false;
+ ['backgrounds','props'].forEach(k=>{
+  const m=a[k];
+  if(!m||typeof m!=='object')return;
+  Object.keys(m).slice(0,60).forEach(id=>{
+   const r=sanitizeSVG(m[id]);
+   if(r.err){warn.push('JSON আঁকা: '+BN[k]+' "'+id+'" ঠিক নেই ('+
+     r.err+') — এই আইটেমে স্টকের আঁকা দেখাবে।');return}
+   out[k][id]=r;any=true;
+  });
+ });
+ const cm=a.characters;
+ if(cm&&typeof cm==='object'){
+  Object.keys(cm).slice(0,24).forEach(id=>{
+   const c=cm[id]||{},parts={};let ok=0;
+   PARTS.forEach(p=>{
+    if(c[p]==null)return;
+    const r=sanitizeSVG(c[p]);
+    if(r.err){warn.push('JSON আঁকা: চরিত্র "'+id+'"-এর '+p+
+      ' অংশ ঠিক নেই ('+r.err+') — সেই অংশ ছাড়াই দেখাবে।');return}
+    parts[p]=r;ok++;
+   });
+   if(!ok){warn.push('JSON আঁকা: চরিত্র "'+id+
+     '"-এর কোনো অংশই ঠিক নেই — স্টকের চরিত্র দেখাবে।');return}
+   const vb=(parts.body||parts.head||Object.values(parts)[0]).vb;
+   out.characters[id]={parts,vb};any=true;
+  });
+ }
+ return any?out:null;
+}
+if(typeof normalizeProject==='function'){
+ const norm0=normalizeProject;
+ normalizeProject=function(raw){
+  const warn=[];
+  const assets=cleanAssets(raw,warn);
+  let rawCopy=raw;
+  if(assets&&raw&&typeof raw==='object'){
+   /* assets চরিত্র characters তালিকায় না থাকলে যোগ করে দাও,
+      যাতে actors থেকে বাদ না পড়ে */
+   try{
+    rawCopy=JSON.parse(JSON.stringify(raw));
+    rawCopy.characters=Array.isArray(rawCopy.characters)?
+     rawCopy.characters:[];
+    const have=new Set(rawCopy.characters.map(c=>c&&c.id));
+    Object.keys(assets.characters).forEach(id=>{
+     if(!have.has(id))rawCopy.characters.push(
+      {id,name:id,kind:'man',voice:'man'});
+    });
+   }catch(e){rawCopy=raw}
+  }
+  const p=norm0.call(this,rawCopy);
+  if(assets){
+   p.assets=assets;
+   p.warnings=(p.warnings||[]).filter(w=>
+    !Object.keys(assets.backgrounds).some(id=>
+     w.includes('জায়গা "'+id+'"'))).concat(warn);
+   /* place / props-এর asset id ফিরিয়ে বসাও (স্টকে না থাকলেও) */
+   const rawScenes=(raw&&Array.isArray(raw.scenes))?raw.scenes:[];
+   const mine=p.scenes.filter(x=>!x.bumper);
+   (mine.length===rawScenes.length?mine:p.scenes).forEach((sc,i)=>{
+    const rs=rawScenes[i]||{};
+    if(!Array.isArray(sc.props))sc.props=[];
+    if(rs.place&&assets.backgrounds[rs.place])sc.place=rs.place;
+    if(Array.isArray(rs.props)){
+     const keep=rs.props.filter(x=>assets.props[x]);
+     if(keep.length)sc.props=rs.props.slice(0,6);
+    }
+   });
+   p.assetScenes=rawScenes.map(rs=>({place:rs.place||'',
+    props:Array.isArray(rs.props)?rs.props.slice():[]}));
+   preload(assets);
+  }
+  paintBox();
+  return p;
+ };
+}
+
+/* ---------- ব্যাকগ্রাউন্ড আঁকা ---------- */
+if(typeof drawPlace==='function'){
+ const place0=drawPlace;
+ drawPlace=function(place,s,t){
+  const a=curAssets();
+  const item=a&&a.backgrounds[place];
+  if(item){
+   const img=svgImage(item);
+   const ground=W>H?H*.72:H*.80;
+   if(img){
+    /* পুরো ফ্রেম ভরে (cover) — পাশে ফাঁক নয় */
+    const sc=Math.max(W/item.vb[2],H/item.vb[3]);
+    const w=item.vb[2]*sc,h=item.vb[3]*sc;
+    ctx.drawImage(img,(W-w)/2,(H-h)/2,w,h);
+    return ground;
+   }
+   return place0.call(this,'village',s,t);
+  }
+  return place0.apply(this,arguments);
+ };
+}
+
+/* ---------- জিনিস (prop) আঁকা ---------- */
+function drawPropAsset(prop,x,ground){
+ const a=curAssets();
+ const item=a&&a.props[prop];
+ if(!item)return false;
+ const img=svgImage(item);
+ if(!img)return true; /* লোড হচ্ছে — স্টকের ভুল জিনিস নয়, ফাঁকা */
+ const h=300,w=h*item.vb[2]/item.vb[3];
+ ctx.save();
+ ctx.fillStyle='rgba(0,0,0,.20)';
+ ctx.beginPath();ctx.ellipse(x,ground+6,Math.min(w*.42,120),13,0,0,7);
+ ctx.fill();
+ ctx.drawImage(img,x-w/2,ground-h,w,h);
+ ctx.restore();
+ return true;
+}
+if(typeof drawProp==='function'){
+ const prop0=drawProp;
+ drawProp=function(prop,x,ground,t){
+  if(drawPropAsset(prop,x,ground))return;
+  return prop0.apply(this,arguments);
+ };
+}
+if(typeof drawPropAt==='function'){
+ const propAt0=drawPropAt;
+ drawPropAt=function(prop,x,y,k,t){
+  const a=curAssets();
+  const item=a&&a.props[prop];
+  if(item){
+   const img=svgImage(item);
+   if(img){
+    const h=300*(k||1),w=h*item.vb[2]/item.vb[3];
+    ctx.drawImage(img,x-w/2,y-h,w,h);
+   }
+   return;
+  }
+  return propAt0.apply(this,arguments);
+ };
+}
+
+/* ---------- চরিত্র: অংশ ঘোরানো + চোখ-মুখ ---------- */
+function drawAssetActor(ch,x,groundY,scale,action,emotion,s,t,isSpeaker){
+ const a=curAssets();
+ const asset=a&&a.characters[ch.id];
+ if(!asset)return false;
+ const vb=asset.vb;
+ const Hc=452*scale,Wc=Hc*vb[2]/vb[3];
+ const x0=x-Wc/2,y0=groundY-Hc;
+ const walking=action==='walk'||action==='run';
+ const ph=s*(action==='run'?13:9);
+ const bob=walking?-Math.abs(Math.cos(ph))*9*scale:
+  (action==='celebrate'||action==='dance')?-Math.abs(Math.sin(s*7))*26*scale:
+  Math.sin(t*2.6+x)*3*scale;
+ /* কাঁধ ও কোমরের কেন্দ্র (viewBox অনুপাতে) */
+ const shY=.30,hipY=.58,shLX=.34,shRX=.66,hipLX=.43,hipRX=.57;
+ let armL=Math.sin(t*2.2+x)*.05,armR=-armL,
+     legL=0,legR=0;
+ if(walking){legL=Math.sin(ph)*.5;legR=-legL;
+  armL=-Math.sin(ph)*.45;armR=Math.sin(ph)*.45}
+ else if(action==='talk'&&isSpeaker){
+  const env=.45+.55*Math.abs(Math.sin(s*1.7));
+  armL=-.25-Math.max(0,Math.sin(s*5.2))*env*.55;
+  armR=.25+Math.max(0,Math.sin(s*5.2+2.4))*env*.55;
+ }
+ else if(action==='wave'){armR=2.45+Math.sin(s*9)*.35;armL=.08}
+ else if(action==='celebrate'||action==='dance'){
+  armL=-2.5+Math.sin(s*7)*.3;armR=2.5-Math.sin(s*7)*.3}
+ else if(action==='point'){armR=1.35;armL=.08}
+ else if(action==='clap'){
+  const c=.55+Math.abs(Math.sin(s*8))*.35;armL=-c;armR=c}
+ else if(action==='pray'){armL=-.5;armR=.5}
+ else if(action==='cry'){armL=-2.2;armR=2.2}
+ else if(action==='phone'||action==='think'){armR=2.15;armL=.1}
+ const part=(name,px,py,ang)=>{
+  const item=asset.parts[name];
+  if(!item)return;
+  const img=svgImage(item);
+  if(!img)return;
+  ctx.save();
+  ctx.translate(x0+px*Wc,y0+bob+py*Hc);
+  ctx.rotate(ang);
+  ctx.translate(-px*Wc,-py*Hc);
+  ctx.drawImage(img,0,0,Wc,Hc);
+  ctx.restore();
+ };
+ ctx.save();
+ ctx.fillStyle='rgba(0,0,0,.22)';
+ ctx.beginPath();ctx.ellipse(x,groundY+7,64*scale,13*scale,0,0,7);
+ ctx.fill();
+ part('legL',hipLX,hipY,legL);
+ part('legR',hipRX,hipY,legR);
+ part('armL',shLX,shY,armL);
+ part('body',.5,.5,0);
+ part('head',.5,.16,Math.sin(t*1.8+x)*.02);
+ part('armR',shRX,shY,armR);
+ /* চোখ-মুখ মাথার ওপর (মাথা উপরের অংশে ধরা) */
+ const fx=x,fy=y0+bob+Hc*.135,fs=Wc*.30;
+ const blink=(t%3.4)<.12;
+ ctx.fillStyle='#22263a';
+ [-1,1].forEach(d=>{
+  if(blink){ctx.fillRect(fx+d*fs*.30-fs*.09,fy-fs*.02,fs*.18,fs*.035)}
+  else{ctx.beginPath();
+   ctx.ellipse(fx+d*fs*.30,fy,fs*.085,fs*.115,0,0,7);ctx.fill();
+   ctx.fillStyle='#fff';ctx.beginPath();
+   ctx.arc(fx+d*fs*.30+fs*.03,fy-fs*.04,fs*.03,0,7);ctx.fill();
+   ctx.fillStyle='#22263a'}
+ });
+ /* ভ্রু — ভাব অনুযায়ী */
+ ctx.strokeStyle='#3a2a1c';ctx.lineWidth=Math.max(2,fs*.045);
+ ctx.lineCap='round';
+ const browY=fy-fs*.24,tilt=emotion==='angry'?.14:
+  emotion==='sad'||emotion==='fear'?-.12:0;
+ [-1,1].forEach(d=>{
+  ctx.beginPath();
+  ctx.moveTo(fx+d*fs*.16,browY+tilt*fs*d*-1);
+  ctx.lineTo(fx+d*fs*.44,browY-tilt*fs*d*-1);
+  ctx.stroke();
+ });
+ /* মুখ — কথা বললে নড়ে */
+ const my=fy+fs*.34;
+ const open=isSpeaker?Math.abs(Math.sin(s*11))*.16+.03:.02;
+ ctx.fillStyle='#7a2e35';
+ ctx.beginPath();
+ if(emotion==='sad'||emotion==='cry'){
+  ctx.ellipse(fx,my+fs*.10,fs*.17,fs*.12,0,Math.PI,0);
+ }else{
+  ctx.ellipse(fx,my,fs*(emotion==='surprise'?.13:.19),
+   fs*Math.max(open,emotion==='happy'?.10:.03),0,0,7);
+ }
+ ctx.fill();
+ if(emotion==='happy'||emotion==='love'){
+  ctx.fillStyle='rgba(255,120,150,.45)';
+  [-1,1].forEach(d=>{ctx.beginPath();
+   ctx.ellipse(fx+d*fs*.52,my-fs*.05,fs*.13,fs*.08,0,0,7);ctx.fill()});
+ }
+ ctx.restore();
+ return true;
+}
+if(typeof drawActor==='function'){
+ const actor0=drawActor;
+ drawActor=function(ch,x,groundY,scale,action,emotion,s,t,isSpeaker){
+  if(ch&&drawAssetActor(ch,x,groundY,scale,action,emotion,s,t,isSpeaker))
+   return;
+  return actor0.apply(this,arguments);
+ };
+}
+
+/* asset জিনিস সবার উপরে আবার আঁকা — সেটের জিনিসে ঢাকা পড়বে না */
+if(typeof drawFrame==='function'){
+ const frame0=drawFrame;
+ drawFrame=function(time){
+  const r=frame0.apply(this,arguments);
+  try{
+   const a=curAssets();
+   if(a&&typeof project!=='undefined'&&project&&project.scenes){
+    const t=Math.max(0,Math.min(time,project.total-.001));
+    const sc=project.scenes.find(x=>t>=x.start&&t<x.start+x.duration);
+    if(sc&&sc.type==='scene'){
+     const mine=project.scenes.filter(x=>!x.bumper);
+     const rs=(project.assetScenes||[])[mine.indexOf(sc)]||{};
+     const list=Array.isArray(rs.props)?rs.props:(sc.props||[]);
+     const ground=W>H?H*.72:H*.80;
+     list.forEach((prop,i)=>{
+      if(a.props[prop])
+       drawPropAsset(prop,W*[.16,.84,.3,.7][i%4],ground);
+     });
+    }
+   }
+  }catch(e){}
+  return r;
+ };
+}
+
+/* ---------- সেভ: assets স্ক্রিপ্টেই থাকে ---------- */
+function persistAssets(){
+ try{
+  const ji=$id('jsonIn');
+  if(!ji||typeof project==='undefined'||!project||!project.assets)return;
+  const raw=JSON.parse(repairJSON(ji.value.trim()));
+  if(raw.assets)return; /* আগেরটাই আছে, হুবহু */
+  const ser=m=>Object.fromEntries(Object.entries(m||{})
+   .map(([k,v])=>[k,v.svg]));
+  raw.assets={backgrounds:ser(project.assets.backgrounds),
+   props:ser(project.assets.props),
+   characters:Object.fromEntries(Object.entries(
+    project.assets.characters||{}).map(([k,v])=>[k,
+     Object.fromEntries(Object.entries(v.parts)
+      .map(([p,it])=>[p,it.svg]))]))};
+  const text=JSON.stringify(raw);ji.value=text;
+  try{localStorage.setItem('jvs1_json',text)}catch(e){}
+ }catch(e){}
+}
+if(typeof buildVideo==='function'){
+ const build0=buildVideo;
+ buildVideo=function(){
+  const r=build0.apply(this,arguments);
+  try{
+   /* পরের অটো সাজানো asset place/prop সরিয়ে দিলে আবার বসাও */
+   if(typeof project!=='undefined'&&project&&project.assets){
+    const raw=JSON.parse(repairJSON($id('jsonIn').value.trim()));
+    const rawScenes=project.assetScenes||[];
+    const mine=project.scenes.filter(x=>!x.bumper);
+    (mine.length===rawScenes.length?mine:project.scenes)
+     .forEach((sc,i)=>{
+      const rs=rawScenes[i]||{};
+      if(rs.place&&project.assets.backgrounds[rs.place])
+       sc.place=rs.place;
+      if(Array.isArray(rs.props)){
+       const keep=rs.props.filter(x=>project.assets.props[x]);
+       if(keep.length)sc.props=rs.props.slice(0,6);
+      }
+     });
+   }
+   persistAssets();paintBox();
+  }catch(e){}
+  return r;
+ };
+}
+
+/* ---------- Prompt-এ ছোট নিয়ম ---------- */
+if(typeof window.buildPrompt==='function'){
+ const bp0=window.buildPrompt;
+ window.buildPrompt=function(){
+  return bp0.apply(this,arguments)+
+'\n\nJSON আঁকা (assets) নিয়ম: স্টক লাইব্রেরিতে নেই এমন জিনিস দরকার হলেই শুধু '+
+'নিজে এঁকে দেবে, স্টকে থাকলে আঁকবে না। আঁকা দিলে JSON-এ "assets" অংশ যোগ করো: '+
+'"assets":{"backgrounds":{"moon":"<svg viewBox=\'0 0 1600 900\'>...</svg>"},'+
+'"props":{"rocket":"<svg viewBox=\'0 0 200 300\'>...</svg>"},'+
+'"characters":{"rafi":{"head":"<svg viewBox=\'0 0 400 600\'>...</svg>",'+
+'"body":"<svg viewBox=\'0 0 400 600\'>...</svg>","armL":"...","armR":"...",'+
+'"legL":"...","legR":"..."}}} — তারপর দৃশ্যের place-এ "moon", props-এ '+
+'"rocket", actors-এ "rafi" লিখলেই অ্যাপ সেই আঁকা দেখাবে। চরিত্রের সব অংশ '+
+'একই viewBox-এ পুরো শরীরের জায়গা অনুযায়ী আঁকবে (মাথা উপরে, হাত কাঁধ থেকে, '+
+'পা কোমর থেকে, হাত-পা-জুতা পুরো দৃশ্যমান); অ্যাপ কাঁধ-কোমর থেকে হাত-পা '+
+'ঘোরাবে ও মাথায় চোখ-মুখ বসিয়ে কথা বলাবে, তাই মুখ আঁকবে না। SVG-তে শুধু '+
+'আকার ও রঙ — script, বাইরের লিংক, ছবি নয়। দৃশ্যসংখ্যা গল্প ও সময় অনুযায়ী '+
+'যেকোনো হতে পারে (৮, ২০, ২৫, ৩০ — সীমা নেই); আঁকা শুধু দরকারি কয়েকটাই রাখবে।';
+ };
+}
+
+/* ---------- এডিটর বাক্স: অটো চালু + যাচাই/বন্ধ ---------- */
+let box=null;
+function usedList(){
+ const p=(typeof project!=='undefined')?project:null;
+ if(!p||!p.assets)return null;
+ const lines=[];
+ const nm=(k,m)=>{const ks=Object.keys(m||{});
+  if(ks.length)lines.push(BN[k]+': '+ks.join(', '))};
+ nm('backgrounds',p.assets.backgrounds);
+ nm('props',p.assets.props);
+ nm('characters',p.assets.characters);
+ return lines;
+}
+function paintBox(){
+ if(!box)return;
+ const sw=box.querySelector('.sa-sw');
+ sw.setAttribute('aria-checked',cfg.on?'true':'false');
+ const list=box.querySelector('.sa-list');
+ const used=usedList();
+ list.innerHTML='';
+ if(!used||!used.length){
+  list.textContent='এই ভিডিওর স্ক্রিপ্টে JSON আঁকা নেই — স্টক লাইব্রেরির আঁকাই চলছে।';
+ }else{
+  used.forEach(t=>{const d=document.createElement('div');
+   d.textContent='✓ '+t;list.append(d)});
+ }
+}
+function makeBox(){
+ const sub=$id('subToggle');
+ const sheet=sub&&sub.closest('.pv-sheet');
+ if(!sheet||$id('svgAssetsBox'))return;
+ box=document.createElement('div');
+ box.id='svgAssetsBox';
+ box.innerHTML='<b class="sa-t">🎨 JSON আঁকা (SVG assets)</b>'+
+  '<div class="sa-sub">স্ক্রিপ্টের "assets" অংশে আঁকা থাকলে ভিডিওতে সেই '+
+  'আঁকাই দেখাবে — ব্যাকগ্রাউন্ড, জিনিস ও চরিত্র। না থাকলে স্টক '+
+  'লাইব্রেরি থেকে আসবে। অটো চালু থাকে; চাইলে বন্ধ করে স্টকের '+
+  'আঁকা দেখতে পারবেন।</div>'+
+  '<div class="sa-row"><button type="button" class="sa-sw" role="switch" '+
+  'aria-label="JSON আঁকা চালু বা বন্ধ"></button>'+
+  '<span>JSON আঁকা ব্যবহার</span></div>'+
+  '<div class="sa-list"></div>';
+ sheet.append(box);
+ box.querySelector('.sa-sw').onclick=()=>{
+  cfg.on=!cfg.on;saveCfg();paintBox();
+  try{if(typeof project!=='undefined'&&project&&
+     typeof drawFrame==='function'&&typeof playOffset!=='undefined')
+     drawFrame(Math.min(playOffset,Math.max(0,project.total-.01)))}catch(e){}
+ };
+ paintBox();
+}
+makeBox();addEventListener('load',makeBox);
+
+/* ---------- স্টক লাইব্রেরিতে বিভাগ ---------- */
+const STOCK_SVG=[
+ ['svg-auto','🎨','JSON আঁকা অটো'],['svg-bg','🌙','আঁকা ব্যাকগ্রাউন্ড'],
+ ['svg-prop','🚀','আঁকা জিনিস'],['svg-char','🧑','আঁকা চরিত্র'],
+ ['svg-head','🙂','মাথার অংশ'],['svg-body','👕','শরীরের অংশ'],
+ ['svg-arms','🙌','হাতের অংশ'],['svg-legs','👟','পায়ের অংশ'],
+ ['svg-face','👄','চোখ-মুখ ও কথা'],['svg-safe','🛡️','নিরাপদ আঁকা'],
+ ['svg-fallback','📦','স্টক fallback'],['svg-save','💾','সেভে আঁকা থাকে']];
+function stockPicked(){
+ try{return new Set(JSON.parse(localStorage.getItem('bm_stockWorld')||'[]'))}
+ catch(e){return new Set()}
+}
+function openSvgStock(){
+ const sbox=$id('stock'),grid=$id('sg');
+ if(!sbox||!grid)return;
+ const nav=sbox.querySelector('nav'),use=sbox.lastElementChild;
+ [...nav.children].forEach(x=>x.classList.toggle('on',
+  x.dataset.sw==='svgassets'));
+ const head=sbox.querySelector('header b');
+ if(head)head.textContent='JSON আঁকা (SVG)';
+ const back=sbox.querySelector('header button');
+ if(back)back.style.display='';
+ nav.hidden=false;grid.className='';grid.textContent='';grid.scrollTop=0;
+ const q=document.createElement('input');q.type='search';
+ q.placeholder='JSON আঁকা খুঁজুন…';q.ariaLabel='খুঁজুন';
+ q.oninput=()=>{const t=q.value.trim().toLowerCase();
+  grid.querySelectorAll('button').forEach(x=>
+   x.hidden=!(x.textContent+' '+x.dataset.k).toLowerCase().includes(t))};
+ grid.append(q);
+ const picked=stockPicked();
+ STOCK_SVG.forEach(([id,icon,label])=>{
+  const b=document.createElement('button'),k='svg:'+id;
+  b.className='sw-item';b.dataset.k=k;
+  b.innerHTML='<span class="sw-ic"></span><b></b><small></small>';
+  b.querySelector('.sw-ic').textContent=icon;
+  b.querySelector('b').textContent=label;
+  b.querySelector('small').textContent=k;
+  b.classList.toggle('on',picked.has(k));
+  b.onclick=()=>{
+   picked.has(k)?picked.delete(k):picked.add(k);
+   b.classList.toggle('on');
+   try{localStorage.setItem('bm_stockWorld',
+    JSON.stringify([...picked]))}catch(e){}
+   if(use){
+    let existing=0;
+    try{existing=(JSON.parse(localStorage.getItem('jvs1_stock'))||[]).length}
+    catch(e){}
+    const n=existing+picked.size;
+    use.textContent=n?'বাছাই করা '+n+'টি দিয়ে ভিডিও বানান':
+     'ছবিতে চাপ দিয়ে বাছাই করুন';
+   }
+  };
+  grid.append(b);
+ });
+}
+function decorateStockSvg(){
+ const sbox=$id('stock'),grid=$id('sg');
+ if(!sbox||!grid)return;
+ const nav=sbox.querySelector('nav');
+ if(nav&&!nav.querySelector('[data-sw="svgassets"]')){
+  const b=document.createElement('button');
+  b.textContent='JSON আঁকা';b.dataset.sw='svgassets';
+  b.onclick=openSvgStock;nav.append(b);
+ }
+ if(!grid.classList.contains('hub'))return;
+ /* মোট হিসাব: আগের ৬১ বিভাগ/৭৯৩ + এই ১ বিভাগ/১২ */
+ const stat=$id('lsPromptStyle');
+ if(stat&&stat.children.length>=2){
+  const cats=stat.children[0].querySelector('b');
+  const total=stat.children[1].querySelector('b');
+  if(cats&&cats.textContent!=='৬২')cats.textContent='৬২';
+  if(total&&total.textContent!=='৮০৫')total.textContent='৮০৫';
+ }
+ if(grid.querySelector('#svgAssetsStockCard'))return;
+ const picked=[...stockPicked()].filter(k=>k.startsWith('svg:')).length;
+ const b=document.createElement('button');
+ b.id='svgAssetsStockCard';
+ const tx=document.createElement('span');
+ tx.innerHTML='<b></b><small></small>';
+ tx.firstChild.textContent='🎨 JSON আঁকা (SVG)';
+ tx.lastChild.textContent='১২টি'+(picked?' · বাছাই '+picked:'');
+ const ar=document.createElement('u');ar.textContent='›';
+ const pv=document.createElement('i');
+ ['🌙','🚀','🧑'].forEach(icon=>{
+  const s=document.createElement('span');
+  s.style.cssText='display:grid;place-items:center;font-size:26px;min-height:44px';
+  s.textContent=icon;pv.append(s);
+ });
+ b.append(tx,ar,pv);b.style.setProperty('--a','#0e9f6e');
+ b.onclick=openSvgStock;
+ grid.append(b);
+}
+const libGrid=$id('sg');
+if(libGrid)new MutationObserver(()=>decorateStockSvg())
+ .observe(libGrid,{childList:true});
+decorateStockSvg();
+
+setInterval(()=>{try{
+ if(typeof project==='undefined'||!project||!project.assets)return;
+ const raw=JSON.parse(repairJSON($id('jsonIn').value.trim()));
+ const rawScenes=project.assetScenes||[];
+ const mine=project.scenes.filter(x=>!x.bumper);
+ (mine.length===rawScenes.length?mine:project.scenes).forEach((sc,i)=>{
+  const rs=rawScenes[i]||{};
+  if(rs.place&&project.assets.backgrounds[rs.place]&&sc.place!==rs.place)
+   sc.place=rs.place;
+  if(Array.isArray(rs.props)){
+   const keep=rs.props.filter(x=>project.assets.props[x]);
+   if(keep.length&&(sc.props||[]).join()!==rs.props.slice(0,6).join())
+    sc.props=rs.props.slice(0,6);
+  }
+ });
+}catch(e){}},600);
+window.__svgAssets={cfg:()=>({...cfg}),
+ set:on=>{cfg.on=!!on;saveCfg();paintBox();return cfg.on},
+ sanitize:sanitizeSVG,
+ state:()=>({on:cfg.on,used:usedList(),
+  assets:(typeof project!=='undefined'&&project&&project.assets)?
+   {backgrounds:Object.keys(project.assets.backgrounds||{}),
+    props:Object.keys(project.assets.props||{}),
+    characters:Object.keys(project.assets.characters||{})}:null}),
+ stock:STOCK_SVG.map(([id])=>'svg:'+id)};
+}catch(e){console.error('svgAssetsBox',e)}})();</script>
+
+<style id="bm-preview-clean-fix-style">
+/* পরিষ্কার প্রিভিউ শক্ত করা + ✏️ এডিট বাটনের প্রফেশনাল ডিজাইন (Abu, 2026-12-30):
+   অ্যাপ খুললেই/নতুন ভিডিও এলেই এডিট বন্ধ ও ভিডিও পরিষ্কার;
+   সেভ করা পুরোনো সেটিং (নিরাপদ-এলাকা চালু ইত্যাদি) ডিফল্টকে হারাতে পারবে না।
+   ব্যবহারকারী নিজে ✏️ এডিট চালু করলেই বাটন-গাইড আসবে। */
+body:not(.bm-edit-on) #dragCharToggle,
+body:not(.bm-edit-on) #bmFsBtn,
+body:not(.bm-edit-on) #safeGuide,
+body:not(.bm-edit-on) #dragCharOverlay,
+body:not(.bm-edit-on) #dragCharBar,
+body:not(.bm-edit-on) #kfPathGuide{display:none!important;visibility:hidden!important}
+/* টুলবারের একদম প্রথমে, অন্য বাটনের একই ধাঁচে */
+#app .pv-ed .pv-bar #bmEditToggle{order:-1!important;position:relative;
+ border-radius:14px!important}
+#app .pv-ed .pv-bar #bmEditToggle .ed-ic{display:grid;place-items:center;
+ width:34px;height:34px;margin:0 auto 2px;border-radius:11px;font-size:18px;
+ line-height:1;background:linear-gradient(145deg,rgba(139,18,245,.28),rgba(240,64,154,.20));
+ border:1px solid rgba(196,141,255,.45);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 10px rgba(90,20,180,.28);
+ transition:background .18s ease,box-shadow .18s ease,transform .16s ease}
+#app .pv-ed .pv-bar #bmEditToggle .ed-lb{display:block;font-size:11px;
+ font-weight:800;line-height:1.25}
+#app .pv-ed .pv-bar #bmEditToggle .ed-dot{position:absolute;top:5px;right:9px;
+ width:8px;height:8px;border-radius:50%;background:#5a68c8;
+ box-shadow:0 0 0 2px rgba(11,18,64,.85);transition:background .18s ease}
+#app .pv-ed .pv-bar #bmEditToggle[aria-pressed="true"]{
+ background:linear-gradient(135deg,#8b12f5,#f0409a)!important;color:#fff!important;
+ box-shadow:0 6px 18px rgba(240,64,154,.5)}
+#app .pv-ed .pv-bar #bmEditToggle[aria-pressed="true"] .ed-ic{
+ background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.55);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+#app .pv-ed .pv-bar #bmEditToggle[aria-pressed="true"] .ed-dot{
+ background:#2ee6a0;box-shadow:0 0 0 2px rgba(255,255,255,.35),0 0 8px #2ee6a0}
+html.bm-light #app .pv-ed .pv-bar #bmEditToggle .ed-ic{
+ background:linear-gradient(145deg,#efe4ff,#ffe4f1);border-color:#d9c2f5;
+ box-shadow:inset 0 1px 0 #fff,0 4px 10px rgba(139,18,245,.16)}
+html.bm-light #app .pv-ed .pv-bar #bmEditToggle .ed-dot{
+ box-shadow:0 0 0 2px #fff}
+html.bm-light #app .pv-ed .pv-bar #bmEditToggle[aria-pressed="true"]{
+ color:#fff!important}
+</style>
+<script id="bm-preview-clean-fix-js">(()=>{try{
+const scr=document.querySelector('.screen[data-screen=preview]');
+if(!scr)return;
+const bar=scr.querySelector('.pv-bar');if(!bar)return;
+let btn=document.getElementById('bmEditToggle');
+if(!btn){
+ btn=document.createElement('button');btn.type='button';btn.id='bmEditToggle';
+ btn.setAttribute('aria-label','এডিট মোড চালু বা বন্ধ করুন');
+ btn.title='এডিট মোড';
+ bar.prepend(btn);
+}
+/* ডিজাইন: আইকন-বাক্স + নাম + অবস্থার বিন্দু (অন্য টুলবার বাটনের ধাঁচে) */
+btn.innerHTML='<span class="ed-dot" aria-hidden="true"></span>'+
+ '<span class="ed-ic" aria-hidden="true">✏️</span>'+
+ '<span class="ed-lb">এডিট</span>';
+function placeFirst(){
+ if(bar.firstElementChild!==btn)bar.prepend(btn);
+ btn.style.order='-1';
+ bar.scrollLeft=0;
+}
+function setEdit(on){
+ document.body.classList.toggle('bm-edit-on',!!on);
+ btn.setAttribute('aria-pressed',on?'true':'false');
+ btn.classList.toggle('ed-on',!!on);
+ if(!on){
+  const drag=document.getElementById('dragCharToggle');
+  if(drag&&drag.getAttribute('aria-pressed')==='true')drag.click();
+ }
+}
+btn.onclick=()=>setEdit(!document.body.classList.contains('bm-edit-on'));
+bar.addEventListener('click',e=>{
+ const b=e.target.closest('button');
+ if(b&&b!==btn&&b.dataset.edGroup)setEdit(true);
+});
+/* ডিফল্ট পরিষ্কার: লোডে, পেজ ফিরে এলে, নতুন ভিডিও তৈরি হলে এডিট বন্ধ */
+setEdit(false);placeFirst();
+addEventListener('load',()=>{setEdit(false);placeFirst()});
+addEventListener('pageshow',()=>{setEdit(false);placeFirst()});
+if(typeof buildVideo==='function'){
+ const build0=buildVideo;
+ buildVideo=function(){
+  const r=build0.apply(this,arguments);
+  setEdit(false);placeFirst();
+  return r;
+ };
+}
+window.__previewEdit={set:setEdit,
+ get on(){return document.body.classList.contains('bm-edit-on')}};
+}catch(e){console.error('previewCleanFix',e)}})();</script>
+
 </body>
 
 
