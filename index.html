@@ -2114,7 +2114,7 @@ function drawTimeWeather(sc,t){
 }
 function drawSceneType(sc,s,t,theme,proj){
   // ধীর ক্যামেরা জুম — দৃশ্য জীবন্ত লাগে, কাঁপে না
-  const zoom=1+easeInOut(prog(s,0,sc.duration))*.055;
+  const zoom=1+easeInOut(prog(s,0,sc.duration))*.03;
   ctx.save();
   ctx.translate(W/2,H*.74);ctx.scale(zoom,zoom);ctx.translate(-W/2,-H*.74);
   BG_SKY=sc.bgSky||'';
@@ -2139,7 +2139,7 @@ function drawSceneType(sc,s,t,theme,proj){
     const walking=act==='walk'||act==='run';
     if(walking){
       const travel=easeInOut(prog(s,0,sc.duration));
-      x=lerp(W*.2,W*.8,travel)+(i-(n-1)/2)*170;
+      x=lerp(W*.24,W*.76,travel)+(i-(n-1)/2)*235;
     }
     const isSpeaker=!sc.speaker||sc.speaker===ch.name||sc.speaker===ch.id||(n===1);
     const emo2=isSpeaker&&!own.emotion&&window.__emoFromDialogue?window.__emoFromDialogue(sc.dialogue,emo):emo;
@@ -2148,9 +2148,9 @@ function drawSceneType(sc,s,t,theme,proj){
     if(!walking){
       if(from==='left')x=lerp(-W*.15,x,easeInOut(prog(s,0,1.4)));
       else if(from==='right')x=lerp(W*1.15,x,easeInOut(prog(s,0,1.4)));
-      else if(from!=='none'&&from!=='fade')x+=(x<W/2?-1:1)*(1-enter)*130;
+      else if(from&&from!=='none'&&from!=='fade')x+=(x<W/2?-1:1)*(1-enter)*130; /* স্ক্রিপ্টে enter না থাকলে চরিত্র জায়গাতেই থাকবে — প্রতি দৃশ্যে ভূতের মতো মিলিয়ে আসা নয় */
     }
-    ctx.save();ctx.globalAlpha=(walking||from==='left'||from==='right'||from==='none')?1:enter;
+    ctx.save();ctx.globalAlpha=(walking||!from||from==='left'||from==='right'||from==='none')?1:enter;
     if(isSpeaker&&sc.speaker){
       // বক্তার পায়ের নিচে আলোর বলয়
       ctx.fillStyle='rgba(255,176,32,'+(.28+Math.sin(t*5)*.08)+')';
@@ -2601,7 +2601,10 @@ function drawSubtitle(sc,s,theme){
   R(30,boxY,W-60,boxH,'rgba(8,12,34,.78)',24);
   ctx.strokeStyle=hexA(theme.accent,.65);ctx.lineWidth=2;
   ctx.beginPath();ctx.roundRect(30,boxY,W-60,boxH,24);ctx.stroke();
-  if(sc.speaker&&sc.type==='scene'){
+  const speakerVisible=sc.type==='scene'&&(sc.actors||[]).some(id=>{
+    const ch=(project.characters||[]).find(c=>c.id===id);
+    return id===sc.speaker||(ch&&ch.name===sc.speaker)});
+  if(sc.speaker&&sc.type==='scene'&&!speakerVisible){
     ctx.font='800 24px '+FONT;
     const sw=ctx.measureText(sc.speaker).width+36;
     R(52,boxY-19,sw,38,theme.accent2,19);
@@ -2638,7 +2641,7 @@ function drawFrame(time){
   else if(sc.camera==='zoomout')camScale=1.07-camP*.07;
   else if(sc.camera==='panleft'){camScale=1.05;camX=lerp(20,-20,camP)}
   else if(sc.camera==='panright'){camScale=1.05;camX=lerp(-20,20,camP)}
-  else if(sc.camera==='closeup')camScale=1.16+camP*.05;
+  else if(sc.camera==='closeup')camScale=1.09+camP*.03;
   else if(sc.camera==='wide')camScale=.94+camP*.04;
   else if(sc.camera==='lowangle'){camScale=1.06;camY=lerp(26,6,camP)}
   else if(sc.camera==='highangle'){camScale=1.06;camY=lerp(-26,-6,camP)}
@@ -2652,13 +2655,46 @@ function drawFrame(time){
   }
   const trP=easeOut(prog(s,0,.45));
   let trX=0,trScale=1,trScaleX=1;
-  if(sc.transition==='slide')trX=(1-trP)*W*.32;
-  else if(sc.transition==='zoom')trScale=.93+.07*trP;
-  else if(sc.transition==='wipe')trX=(1-trP)*W;
-  else if(sc.transition==='flip')trScaleX=.25+.75*trP;
+  if(sc.transition==='slide')trX=(1-trP)*W*.07;
+  else if(sc.transition==='zoom')trScale=.96+.04*trP;
+  else if(sc.transition==='wipe')trX=0; /* wipe: দৃশ্য জায়গাতেই, clip দিয়ে প্রকাশ */
+  else if(sc.transition==='flip')trScaleX=.88+.12*trP; /* পরিমিত: চরিত্র চেপে বিকৃত হবে না */
+  /* ফ্রেমের চার ধার সবসময় ভরা: ক্যামেরা সরলে/ঘুরলে/ছোট হলে
+     স্কেল এমন বাড়ে যাতে কোনো পাশে ফাঁকা ফালি না পড়ে */
+  /* closeup layout-এর উপর আবার বড় ক্যামেরা জুম নয় — মাথা/পা কাটবে না */
+  if(sc.design&&sc.design.layout==='closeup')camScale=Math.min(camScale,1.04);
+  const rotNeed=Math.cos(Math.abs(camRot))+
+    Math.max(W/H,H/W)*Math.sin(Math.abs(camRot));
+  camScale=Math.max(camScale,1.012,rotNeed*1.012,
+    (1+2*Math.abs(camX+(sc.transition==='slide'?trX:0))/W)*1.012,
+    (1+2*Math.abs(camY)/H)*1.012,
+    sc.transition==='zoom'?1.012/trScale:0);
+  /* আগের ফ্রেমের রঙ যেন ফাঁকে না দেখায় */
+  ctx.fillStyle=theme.bg1||'#0b1030';ctx.fillRect(0,0,W,H);
+  /* transition-এ দৃশ্য সরে/ছোট হলে পেছনে একই দৃশ্যের পুরো
+     ব্যাকগ্রাউন্ড থাকে — পাশে খালি/ফাঁকা জায়গা থাকে না */
+  if(['fade','wipe','flip'].includes(sc.transition)&&trP<1){
+    ctx.save();
+    try{
+      if(sc.type==='scene'){
+        const d=sc.design||{};
+        BG_SKY=d.sky||sc.bgSky||'';
+        try{drawPlace(sc.place,s,t)}finally{BG_SKY=''}
+        if(d.ground){ctx.fillStyle=hexA(d.ground,.5);
+          ctx.fillRect(0,W>H?H*.72:H*.80,W,H-(W>H?H*.72:H*.80))}
+      }else if(sc.bgPlace){
+        drawPlace(sc.bgPlace,s,t);
+        ctx.globalAlpha=.55;ctx.fillStyle=theme.bg1;ctx.fillRect(0,0,W,H);
+      }else drawBG(t,theme,idx+1);
+    }catch(e){}
+    ctx.restore();
+  }
+  if(sc.transition==='wipe'&&trP<1){
+    ctx.beginPath();ctx.rect(0,0,Math.max(0,W*trP),H);ctx.clip();
+  }
   ctx.translate(W/2+camX+trX,H/2+camY);ctx.rotate(camRot);
   ctx.scale(camScale*trScale*trScaleX,camScale*trScale);ctx.translate(-W/2,-H/2);
-  if(sc.transition!=='none')ctx.globalAlpha=.35+.65*trP;
+  if(sc.transition==='fade')ctx.globalAlpha=.85+.15*trP;
   if(sc.type==='scene'){
     drawSceneType(sc,s,t,theme,project);
   }else{
@@ -2675,7 +2711,7 @@ function drawFrame(time){
   // দৃশ্য বদলের fade
   const fadeIn=s<.28?1-s/.28:0;
   const fadeOut=(sc.duration-s)<.28&&idx<project.scenes.length-1?1-(sc.duration-s)/.28:0;
-  const fade=Math.max(fadeIn*.55,fadeOut*.55);
+  const fade=Math.max(fadeIn*.28,fadeOut*.28);
   if(fade>0){ctx.fillStyle='rgba(8,10,28,'+fade+')';ctx.fillRect(0,0,W,H)}
   drawSubtitle(sc,s,theme);
   // উপরের অগ্রগতি
@@ -5548,7 +5584,7 @@ function styledChar(ch,d){
 }
 function drawActors(sc,list,ground,baseScale,s,t,d,opts){
   opts=opts||{};
-  const n=list.length;
+  const n=list.length,placed=[];
   list.forEach((rawCh,i)=>{
     const ch=styledChar(rawCh,d);
     const own=(sc.acts||{})[ch.id]||{};
@@ -5566,17 +5602,27 @@ function drawActors(sc,list,ground,baseScale,s,t,d,opts){
     const walking=act==='walk'||act==='run';
     if(walking&&!opts.split){
       const travel=easeInOut(prog(s,0,sc.duration));
-      x=lerp(W*.2,W*.8,travel)+(i-(n-1)/2)*170;
+      x=lerp(W*.24,W*.76,travel)+(i-(n-1)/2)*235;
     }
     const from=(sc.enter||{})[ch.id];
     const enter=easeOut(prog(s,i*.14,.55));
     if(!walking&&!opts.split){
       if(from==='left')x=lerp(-W*.15,x,easeInOut(prog(s,0,1.4)));
       else if(from==='right')x=lerp(W*1.15,x,easeInOut(prog(s,0,1.4)));
-      else if(from!=='none'&&from!=='fade')x+=(x<W/2?-1:1)*(1-enter)*130;
+      else if(from&&from!=='none'&&from!=='fade')x+=(x<W/2?-1:1)*(1-enter)*130; /* স্ক্রিপ্টে enter না থাকলে চরিত্র জায়গাতেই থাকবে — প্রতি দৃশ্যে ভূতের মতো মিলিয়ে আসা নয় */
     }
-    const scale=baseScale*(opts.speakerBig&&isSpeaker?1.22:1);
-    ctx.save();ctx.globalAlpha=(walking||from==='left'||from==='right'||from==='none'||opts.split)?1:enter;
+    const scale=baseScale*(opts.speakerBig&&isSpeaker?1.12:1);
+    /* কেউ কারো উপর উঠবে না, কেউ ফ্রেমের বাইরে যাবে না */
+    if(x>0&&x<W){
+      placed.forEach(prev=>{
+        const gap=155*Math.max(scale,prev.scale);
+        if(Math.abs(x-prev.x)<gap)x=prev.x+(x>=prev.x?gap:-gap);
+      });
+      const margin=Math.min(120*scale,W*.22);
+      x=clamp(x,margin,W-margin);
+      placed.push({x,scale});
+    }
+    ctx.save();ctx.globalAlpha=(walking||!from||from==='left'||from==='right'||from==='none'||opts.split)?1:enter;
     if(isSpeaker&&sc.speaker){
       ctx.fillStyle=hexA(d.accent||'#ffb020',.30+Math.sin(t*5)*.08);
       ctx.beginPath();ctx.ellipse(x,ground+8,86*scale,17*scale,0,0,7);ctx.fill();
@@ -5609,13 +5655,13 @@ function placeWithDesign(sc,place,time,weather,d,s,t){
 function lightOverlay(d){
   if(!d.light)return;
   const g=ctx.createRadialGradient(W*.5,H*.34,0,W*.5,H*.34,Math.max(W,H)*.75);
-  g.addColorStop(0,hexA(d.light,d.lightAlpha));
+  g.addColorStop(0,hexA(d.light,d.lightAlpha*.55));
   g.addColorStop(1,hexA(d.light,0));
   ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
 }
 drawSceneType=function(sc,s,t,theme,proj){
   const d=sc.design||normDesign({});
-  const zoom=1+easeInOut(prog(s,0,sc.duration))*.055;
+  const zoom=1+easeInOut(prog(s,0,sc.duration))*.03;
   ctx.save();
   ctx.translate(W/2,H*.74);ctx.scale(zoom,zoom);ctx.translate(-W/2,-H*.74);
   const actors=sc.actors.map(id=>proj.characters.find(c=>c.id===id)).filter(Boolean);
@@ -5672,7 +5718,7 @@ drawSceneType=function(sc,s,t,theme,proj){
       d.decor.filter(it=>it.layer!=='front').forEach(it=>drawDecorItem(it,ground,t));
     else (sc.props||[]).forEach((prop,i)=>drawProp(prop,W*[.16,.84,.3,.7][i%4],ground,t));
     let baseScale=portrait?1.06:.78,gy=ground;
-    if(d.layout==='closeup'){baseScale=portrait?1.34:1.05;gy=Math.min(H*.88,ground+H*.05)}
+    if(d.layout==='closeup'){baseScale=portrait?1.12:.92;gy=Math.min(H*.86,ground+H*.03)}
     else if(d.layout==='wide'){baseScale=portrait?.74:.58}
     else if(d.layout==='top'){baseScale=portrait?.8:.62;gy=ground+H*.03}
     drawActors(sc,list,gy,baseScale,s,t,d,
@@ -5721,12 +5767,8 @@ drawSubtitle=function(sc,s,theme){
     ctx.strokeStyle=hexA(accent,.65);ctx.lineWidth=2;
     ctx.beginPath();ctx.roundRect(30,boxY,W-60,boxH,24);ctx.stroke();
   }
-  if(sc.speaker&&sc.type==='scene'&&style!=='minimal'){
-    ctx.font='800 24px '+FONT;
-    const sw=ctx.measureText(sc.speaker).width+36;
-    R(52,boxY-19,sw,38,accent2,19);
-    drawText(sc.speaker,52+sw/2,boxY+1,24,'800','#fff',sw,30);
-  }
+  /* বক্তার নাম চরিত্রের নিচের ট্যাগ ও নাম-প্লেটেই থাকে —
+     সাবটাইটেলে আবার নাম দিলে দ্বিগুণ ও ঢাকাঢাকি হয় */
   const {spoken,current}=wordState(sc,s,words);
   ctx.font=font;ctx.textAlign='left';ctx.textBaseline='middle';
   lines.forEach((ln,li)=>{
@@ -5759,6 +5801,21 @@ drawFrame=function(time){
   swap('text',d.titleColor);
   if(project.scenes[idx]&&project.scenes[idx].type!=='scene'){
     swap('bg1',d.sky);swap('bg2',d.sky2);
+    /* সিনেমাটিক কনট্রাস্ট: হালকা পেছনে হালকা লেখা পড়া না গেলে
+       লেখা/উপ-লেখা/জোরের রঙ নিজে গাঢ় (বা গাঢ় পেছনে সাদা) হয় */
+    const lumOf=hex=>{const m=/^#([0-9a-f]{6})$/i.exec(hex||'');
+      if(!m)return null;const n=parseInt(m[1],16);
+      return (.2126*(n>>16)+.7152*((n>>8)&255)+.0722*(n&255))/255};
+    const bgL=[lumOf(th.bg1),lumOf(th.bg2)].filter(v=>v!=null);
+    if(bgL.length){
+      const bg=bgL.reduce((a,b)=>a+b,0)/bgL.length,light=bg>.42;
+      const guard=(k,dark,bright,min)=>{const l=lumOf(th[k]);
+        if(l==null||Math.abs(l-bg)<min){keep[k]=th[k];th[k]=light?dark:bright}};
+      guard('text','#14213d','#ffffff',.42);
+      guard('mut','#33415e','#dbe6ff',.34);
+      guard('accent','#b45309','#ffd166',.30);
+      guard('accent2','#be185d','#ff8fab',.30);
+    }
   }
   const r=framePrev.apply(this,arguments);
   for(const k of Object.keys(keep))th[k]=keep[k];
@@ -11538,17 +11595,17 @@ const easeOut=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3);
 function drawPlate(ch,slot,total,anim,u){
   const name=ch.name||'';
   const role=cfg.role?((ch.role||'').trim()||KIND_BN[ch.kind]||''):'';
-  const nameSize=Math.round(40*u),roleSize=Math.round(27*u);
+  const nameSize=Math.round(32*u),roleSize=Math.round(22*u);
   ctx.font='800 '+nameSize+'px '+FONT;
   const nameW=ctx.measureText(name).width;
   ctx.font='700 '+roleSize+'px '+FONT;
   const roleW=role?ctx.measureText(role).width:0;
   const padX=30*u,stripe=12*u;
   const pw=Math.min(W-72*u,Math.max(nameW,roleW)+padX*2+stripe+18*u);
-  const ph=(role?104:76)*u;
+  const ph=(role?84:62)*u;
   const subOn=(()=>{try{return $('subToggle').checked}catch(e){return true}})();
   const bottom=H-(subOn?196:64)*u;
-  const y=bottom-ph-slot*(ph+14*u);
+  const y=bottom-ph;
   const x=36*u-(1-anim)*(pw+60*u);
   ctx.save();
   ctx.globalAlpha*=Math.max(0,Math.min(1,anim*1.6));
@@ -11592,14 +11649,15 @@ drawFrame=function(time){
     const fresh=firstAppearances().get(idx);
     if(!fresh||!fresh.length)return r;
     const s=t-sc.start;
-    const dur=Math.min(cfg.sec,Math.max(1.2,sc.duration-.15));
+    const each=Math.max(1.4,Math.min(cfg.sec,(sc.duration-.2)/fresh.length));
+    const dur=each*fresh.length;
     if(s>dur+.6)return r;
     const u=Math.max(.62,Math.min(1.15,Math.min(W,H)/720));
     fresh.forEach((ch,slot)=>{
-      const local=s-slot*.28;
-      if(local<0)return;
-      const inP=easeOut(local/.45);
-      const outP=local>dur-.45?Math.max(0,1-(local-(dur-.45))/.45):1;
+      const local=s-.35-slot*each;
+      if(local<0||local>each+.45)return;
+      const inP=easeOut(local/.4);
+      const outP=local>each-.4?Math.max(0,1-(local-(each-.4))/.4):1;
       const anim=Math.min(inP,outP);
       if(anim<=0)return;
       drawPlate(ch,slot,fresh.length,anim,u);
@@ -11768,12 +11826,8 @@ drawSubtitle=function(sc,s,theme){
     ctx.strokeStyle=hexA(accent,.65);ctx.lineWidth=2;
     ctx.beginPath();ctx.roundRect(30,boxY,W-60,boxH,24);ctx.stroke();
   }
-  if(sc.speaker&&sc.type==='scene'&&style!=='minimal'){
-    ctx.font='800 24px '+FONT;
-    const sw=ctx.measureText(sc.speaker).width+36;
-    R(52,boxY-19,sw,38,accent2,19);
-    drawText(sc.speaker,52+sw/2,boxY+1,24,'800','#fff',sw,30);
-  }
+  /* বক্তার নাম চরিত্রের নিচের ট্যাগ ও নাম-প্লেটেই থাকে —
+     সাবটাইটেলে আবার নাম দিলে দ্বিগুণ ও ঢাকাঢাকি হয় */
   const {spoken,current}=wordState(sc,s,words);
   /* টাইপ হয়ে: কতটা লেখা দেখা যাবে */
   let typeCount=words.length,typeFrac=0;
@@ -19956,13 +20010,13 @@ function placeWithDesignDC(sc,place,time,weather,d,s,t){
 function lightOverlayDC(d){
   if(!d.light)return;
   const g=ctx.createRadialGradient(W*.5,H*.34,0,W*.5,H*.34,Math.max(W,H)*.75);
-  g.addColorStop(0,hexA(d.light,d.lightAlpha));
+  g.addColorStop(0,hexA(d.light,d.lightAlpha*.55));
   g.addColorStop(1,hexA(d.light,0));
   ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
 }
 drawSceneType=function(sc,s,t,theme,proj){
   const d=sc.design||window.__promptDesign.normDesign({});
-  const zoom=1+easeInOut(prog(s,0,sc.duration))*.055;
+  const zoom=1+easeInOut(prog(s,0,sc.duration))*.03;
   ctx.save();
   ctx.translate(W/2,H*.74);ctx.scale(zoom,zoom);ctx.translate(-W/2,-H*.74);
   const actors=sc.actors.map(id=>proj.characters.find(c=>c.id===id)).filter(Boolean);
@@ -20019,7 +20073,7 @@ drawSceneType=function(sc,s,t,theme,proj){
       d.decor.filter(it=>it.layer!=='front').forEach(it=>drawDecorItemDC(it,ground,t));
     else (sc.props||[]).forEach((prop,i)=>drawProp(prop,W*[.16,.84,.3,.7][i%4],ground,t));
     let baseScale=portrait?1.06:.78,gy=ground;
-    if(d.layout==='closeup'){baseScale=portrait?1.34:1.05;gy=Math.min(H*.88,ground+H*.05)}
+    if(d.layout==='closeup'){baseScale=portrait?1.12:.92;gy=Math.min(H*.86,ground+H*.03)}
     else if(d.layout==='wide'){baseScale=portrait?.74:.58}
     else if(d.layout==='top'){baseScale=portrait?.8:.62;gy=ground+H*.03}
     drawActorsLayout(sc,list,gy,baseScale,s,t,d,
@@ -20035,7 +20089,7 @@ drawSceneType=function(sc,s,t,theme,proj){
 /* ---------- আঁকা: আগের নিয়মই, শুধু বাছাই করা জায়গা/আকার বসে ---------- */
 const drawActorsLayout=function(sc,list,ground,baseScale,s,t,d,opts){
   opts=opts||{};
-  const n=list.length;
+  const n=list.length,placed=[];
   list.forEach((rawCh,i)=>{
     const ch=styledCharDC(rawCh,d);
     const own=(sc.acts||{})[ch.id]||{};
@@ -20044,7 +20098,7 @@ const drawActorsLayout=function(sc,list,ground,baseScale,s,t,d,opts){
     const isSpeaker=!sc.speaker||sc.speaker===ch.name||sc.speaker===ch.id||(n===1&&!opts.split);
     const emo2=isSpeaker&&!own.emotion&&window.__emoFromDialogue?window.__emoFromDialogue(sc.dialogue,emo):emo;
     const lay=layoutOf(sc,ch.id),mul=effScale(sc,ch.id);
-    const scale=baseScale*(opts.speakerBig&&isSpeaker?1.22:1)*mul;
+    const scale=baseScale*(opts.speakerBig&&isSpeaker?1.12:1)*mul;
     let x;
     if(lay&&isFinite(lay.x))x=W*effX(sc,list,i,mul);
     else if(opts.xs&&opts.xs[i]!==undefined)x=opts.xs[i];
@@ -20052,16 +20106,26 @@ const drawActorsLayout=function(sc,list,ground,baseScale,s,t,d,opts){
     const walking=act==='walk'||act==='run';
     if(walking&&!opts.split&&!(lay&&isFinite(lay.x))){
       const travel=easeInOut(prog(s,0,sc.duration));
-      x=lerp(W*.2,W*.8,travel)+(i-(n-1)/2)*170;
+      x=lerp(W*.24,W*.76,travel)+(i-(n-1)/2)*235;
     }
     const from=(sc.enter||{})[ch.id];
     const enter=easeOut(prog(s,i*.14,.55));
     if(!walking&&!opts.split&&!(lay&&isFinite(lay.x))){
       if(from==='left')x=lerp(-W*.15,x,easeInOut(prog(s,0,1.4)));
       else if(from==='right')x=lerp(W*1.15,x,easeInOut(prog(s,0,1.4)));
-      else if(from!=='none'&&from!=='fade')x+=(x<W/2?-1:1)*(1-enter)*130;
+      else if(from&&from!=='none'&&from!=='fade')x+=(x<W/2?-1:1)*(1-enter)*130; /* স্ক্রিপ্টে enter না থাকলে চরিত্র জায়গাতেই থাকবে — প্রতি দৃশ্যে ভূতের মতো মিলিয়ে আসা নয় */
     }
-    ctx.save();ctx.globalAlpha=(walking||from==='left'||from==='right'||from==='none'||opts.split)?1:enter;
+    /* কেউ কারো উপর উঠবে না, কেউ ফ্রেমের বাইরে যাবে না */
+    if(x>0&&x<W){
+      placed.forEach(prev=>{
+        const gap=155*Math.max(scale,prev.scale);
+        if(Math.abs(x-prev.x)<gap)x=prev.x+(x>=prev.x?gap:-gap);
+      });
+      const margin=Math.min(120*scale,W*.22);
+      x=clamp(x,margin,W-margin);
+      placed.push({x,scale});
+    }
+    ctx.save();ctx.globalAlpha=(walking||!from||from==='left'||from==='right'||from==='none'||opts.split)?1:enter;
     if(isSpeaker&&sc.speaker){
       ctx.fillStyle=hexA(d.accent||'#ffb020',.30+Math.sin(t*5)*.08);
       ctx.beginPath();ctx.ellipse(x,ground+8,86*scale,17*scale,0,0,7);ctx.fill();
@@ -21521,8 +21585,13 @@ drawSubtitle=function(sc,s,theme){
   ctx.restore();
   R(boxX+5,boxY+5,boxW-10,boxH-10,d.subBg||pd.subBg||'rgba(8,12,34,.88)',
     Math.max(12,Math.min(26,boxH/2-5)));
-  /* বক্তার নাম-প্লেট */
-  if(sc.speaker&&sc.type==='scene'){
+  /* বক্তার নাম-প্লেট: বক্তা দৃশ্যে থাকলে নিচের ট্যাগেই নাম আছে,
+     সাবটাইটেলে আবার দিলে দ্বিগুণ হয় — শুধু বাইরের কণ্ঠে দেখাবে */
+  const speakerVisible=sc.type==='scene'&&(sc.actors||[]).some(id=>{
+    const ch=((typeof project!=='undefined'&&project&&project.characters)||[])
+      .find(c=>c.id===id);
+    return id===sc.speaker||(ch&&ch.name===sc.speaker)});
+  if(sc.speaker&&sc.type==='scene'&&!speakerVisible){
     ctx.font='800 24px '+FONT;
     const sw=ctx.measureText(sc.speaker).width+36;
     R(W/2-sw/2,boxY-19,sw,38,accent,19);
@@ -24288,39 +24357,39 @@ function pillBase(x,y,w,h,u){
   ctx.restore();
 }
 function drawCorner(local,dur){
-  const u=Math.max(.58,Math.min(1.15,Math.min(W,H)/720))*(cfg.size/100);
+  const u=Math.max(.58,Math.min(1.15,Math.min(W,H)/720))*(cfg.size/100)*.82;
   const handle=handleOf();
   const inP=easeBack(local/.55);
   const outP=local>dur-.5?clamp01((dur-local)/.5):1;
   const alpha=Math.min(clamp01(local/.3),outP);
   if(alpha<=0)return;
-  const h=96*u,pad=26*u;
-  const fsH=Math.round(31*u);
+  const h=72*u,pad=22*u;
+  const fsH=Math.round(26*u);
   ctx.font='800 '+fsH+'px '+FONT;
   const hw=Math.min(ctx.measureText(handle).width,225*u);
-  ctx.font='900 '+Math.round(29*u)+'px '+FONT;
-  const bw=Math.max(168*u,ctx.measureText(labelOf(false)).width+52*u,
-    ctx.measureText(labelOf(true)).width+52*u);
-  const w=Math.min(W-pad*2,64*u+hw+18*u+bw+58*u+22*u);
+  ctx.font='900 '+Math.round(24*u)+'px '+FONT;
+  const bw=Math.max(148*u,ctx.measureText(labelOf(false)).width+44*u,
+    ctx.measureText(labelOf(true)).width+44*u);
+  const w=Math.min(W-pad*2,54*u+hw+14*u+bw+48*u+18*u);
   const wm=lsJ('bm_watermark',{});
-  const topSide=wm.on&&wm.pos==='bl';
-  const y=topSide?pad+16*u:
-    H-h-(W>H?H*.205:(W===H?H*.165:H*.145));
-  const x=pad-(1-Math.min(1,inP))*(w+40*u)-(1-outP)*(w*.35);
+  /* উপরে ডানে ছোট পিল — নাম-প্লেট/সাবটাইটেল ঢাকে না;
+     ওয়াটারমার্ক উপরে ডানে থাকলে নিচে ডানে সরে যায় */
+  const y=(wm.on&&wm.pos==='tr')?H-h-(W>H?H*.19:H*.15):18*u;
+  const x=W-pad-w+(1-Math.min(1,inP))*(w+40*u)+(1-outP)*(w*.35);
   ctx.save();ctx.globalAlpha=alpha;
   pillBase(x,y,w,h,u);
-  drawAvatar(x+52*u,y+h/2,34*u,handle,clamp01(local/2.05));
+  drawAvatar(x+42*u,y+h/2,27*u,handle,clamp01(local/2.05));
   ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='middle';
   ctx.font='800 '+fsH+'px '+FONT;
-  ctx.fillText(fitText(handle,hw,fsH,'800'),x+98*u,y+h/2+1);
-  const bx=x+98*u+hw+16*u,by=y+(h-62*u)/2;
+  ctx.fillText(fitText(handle,hw,fsH,'800'),x+80*u,y+h/2+1);
+  const bx=x+80*u+hw+12*u,by=y+(h-48*u)/2;
   const done=local>=2.05;
   const pulse=done?0:Math.max(0,Math.sin(local*5.2))*.7;
-  const c=drawButton(bx,by,bw,62*u,done,pulse,u);
+  const c=drawButton(bx,by,bw,48*u,done,pulse,u);
   const bellActive=local>=2.25;
   const swing=bellActive?Math.sin((local-2.25)*11)*.34*
     Math.max(0,1-(local-2.25)/1.5):0;
-  drawBell(x+w-34*u,y+h/2,40*u,swing,bellActive);
+  drawBell(x+w-28*u,y+h/2,32*u,swing,bellActive);
   tapFx(c.cx,c.cy,clamp01((local-1.72)/.55),u);
   if(done)sparkles(c.cx,c.cy,clamp01((local-2.05)/.8),u);
   ctx.restore();
@@ -27402,7 +27471,7 @@ function sceneMotion(sc,s,idx){
     if(prev&&sc.type==='scene'&&prev.place&&sc.place&&prev.place!==sc.place&&s<1.2)
       x+=lerp(idx%2?-46:46,0,easeOut(prog(s,0,1.2)));
   }catch(e){}
-  if(sc.transition==='slide')x+=(1-easeOut(prog(s,0,.45)))*W*.32;
+  if(sc.transition==='slide')x+=(1-easeOut(prog(s,0,.45)))*W*.07;
   return{x,y,zoom};
 }
 const frame0=drawFrame;
@@ -33304,7 +33373,7 @@ function drawCrowd(sc,ground,t){
   if(sc.ownPhoto||sc.videoBg)return;
   if(sc.design&&sc.design.layout==='split')return;
   const n=countOf(sc);if(!n)return;
-  const baseH=(H>W?190:145)*(cfg.strength/100);
+  const baseH=(H>W?160:118)*(cfg.strength/100);
   const seedBase=(sc.place||'').length*37+(sc.dialogue||'').length;
   ctx.save();
   try{
@@ -33319,7 +33388,7 @@ function drawCrowd(sc,ground,t){
       const x=dir>0?prog-110:W+110-prog;
       const feet=ground-(back?64:26)-rnd(seedBase+i*17)*14;
       const h=baseH*(back?.72:1)*(.88+rnd(seedBase+i*23)*.24);
-      person(x,feet,h,seedBase+i*31,t,dir,back?.82:.94);
+      person(x,feet,h,seedBase+i*31,t,dir,back?.52:.68);
     }
   }finally{ctx.restore()}
 }
@@ -39621,6 +39690,12 @@ function applyCameraKF(v){
   ctx.globalAlpha=1;
   ctx.fillStyle=(project.theme&&project.theme.bg1)||'#0b1030';
   ctx.fillRect(0,0,W,H);
+  /* পেছনে একই ফ্রেম বড় করে — ক্যামেরা ছোট/সরে/ঘুরলেও ফাঁক নেই */
+  ctx.save();
+  ctx.translate(W/2,H/2);ctx.scale(1.18,1.18);
+  ctx.globalAlpha=.92;
+  ctx.drawImage(camCanvas,-W/2,-H/2,W,H);
+  ctx.restore();
   ctx.translate(W/2+v.x*W,H/2+v.y*H);
   ctx.rotate(v.rot*Math.PI/180);
   ctx.scale(v.scale,v.scale);
@@ -40391,6 +40466,10 @@ function applyCrop(fx,fy,scale){
   ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;
   ctx.fillStyle=(project.theme&&project.theme.bg1)||'#0b1030';
   ctx.fillRect(0,0,W,H);
+  /* ফোকাস এমন সীমায় থাকে যাতে crop-এর কোনো পাশে ফাঁক না পড়ে */
+  const limX=1/(2*scale),limY=1/(2*scale);
+  fx=Math.min(1-limX,Math.max(limX,fx));
+  fy=Math.min(1-limY,Math.max(limY,fy));
   ctx.translate(W/2,H/2);ctx.scale(scale,scale);
   ctx.translate(-fx*W,-fy*H);
   ctx.drawImage(cropCanvas,0,0,W,H);
@@ -40454,9 +40533,9 @@ drawFrame=function(time){
         const side=sideOf(sc,li);
         if(side==='right')fx=Math.max(fx,.56);
         if(side==='left')fx=Math.min(fx,.44);
-        fy=.56;scale=1.5;
+        fy=.5;scale=1.26;
       }else{
-        fx=(sc.props||[]).length?.16:.5;fy=.62;scale=1.38;
+        fx=(sc.props||[]).length?.3:.5;fy=.55;scale=1.2;
       }
       applyCrop(fx,fy,scale);
       /* সাবটাইটেল আবার স্পষ্ট করে — কাটা/বড় হয়ে যাবে না */
@@ -40901,21 +40980,21 @@ function autoSetFor(sc){
   const dlg=String(sc.dialogue||'')+' '+String(sc.heading||'');
   let rows;
   if(['home','bedroom'].includes(place))
-    rows=[['sofa',.16,0,1],['television',.84,-.03,.9],['lamp',.68,0,.8,'front'],['plant',.34,.02,.8,'front']];
+    rows=[['sofa',.16,0,1],['television',.84,-.03,.9],['lamp',.93,0,.65,'front'],['plant',.07,.02,.65,'front']];
   else if(place==='kitchen')
-    rows=[['stove',.16,0,1],['fridge',.85,-.02,1],['table',.68,.02,.85,'front'],['plant',.36,.03,.7,'front']];
+    rows=[['stove',.16,0,1],['fridge',.85,-.02,1],['table',.93,.02,.7,'front'],['plant',.07,.03,.6,'front']];
   else if(['classroom','library','school'].includes(place))
-    rows=[['books',.15,0,1],['table',.84,0,.9],['chair',.66,.02,.85,'front'],['clock',.34,-.08,.8]];
+    rows=[['books',.15,0,1],['table',.84,0,.9],['chair',.93,.02,.7,'front'],['clock',.34,-.08,.8]];
   else if(['office','restaurant','shop'].includes(place))
-    rows=[['computer',.16,0,.95],['table',.84,0,.9],['chair',.66,.02,.85,'front'],['plant',.34,.02,.75,'front']];
+    rows=[['computer',.16,0,.95],['table',.84,0,.9],['chair',.93,.02,.7,'front'],['plant',.07,.02,.6,'front']];
   else if(['pond','river','beach'].includes(place))
-    rows=[['tree',.13,-.02,1.15],['boat',.85,-.01,.95],['flower',.32,.04,.8,'front'],['duck',.68,.03,.8,'front']];
+    rows=[['tree',.13,-.02,1.15],['boat',.85,-.01,.95],['flower',.07,.04,.65,'front'],['duck',.93,.03,.65,'front']];
   else if(['market','city','road','station','busstand'].includes(place))
-    rows=[['teastall',.15,-.01,1],['house',.86,-.02,.95],['lamp',.68,0,.85,'front'],['bicycle',.33,.03,.8,'front']];
+    rows=[['teastall',.15,-.01,1],['house',.86,-.02,.95],['lamp',.93,0,.65,'front'],['bicycle',.07,.03,.65,'front']];
   else if(['mosque','hospital','stage'].includes(place))
-    rows=[['house',.15,-.02,1],['tree',.86,-.02,1.05],['lamp',.68,0,.85,'front'],['flower',.33,.04,.8,'front']];
+    rows=[['house',.15,-.02,1],['tree',.86,-.02,1.05],['lamp',.93,0,.65,'front'],['flower',.07,.04,.65,'front']];
   else
-    rows=[['house',.15,-.01,1],['tree',.86,-.02,1.15],['flower',.33,.04,.85,'front'],['lamp',.68,0,.8,'front']];
+    rows=[['house',.15,-.01,1],['tree',.86,-.02,1.15],['flower',.07,.04,.65,'front'],['lamp',.93,0,.65,'front']];
   const words=[[/ছাতা/,'umbrella'],[/সাইকেল/,'bicycle'],[/রিকশা/,'rickshaw'],
     [/নৌকা/,'boat'],[/বই|খাতা/,'books'],[/ব্যাগ/,'bag'],[/গরু/,'cow'],
     [/ছাগল/,'goat'],[/মুরগি/,'hen'],[/হাঁস/,'duck'],[/বিড়াল/,'cat'],
@@ -40923,7 +41002,7 @@ function autoSetFor(sc){
     [/চা/,'teastall'],[/আম/,'mango']];
   words.forEach(([re,prop])=>{
     if(re.test(dlg)&&!rows.some(r=>r[0]===prop)&&rows.length<6)
-      rows.push([prop,rows.length%2?.76:.24,.05,.8,'front']);
+      rows.push([prop,rows.length%2?.92:.08,.05,.7,'front']);
   });
   return rows.map((r,i)=>item(r[0],r[1],r[2],r[3],r[4],i));
 }
@@ -43097,6 +43176,9 @@ function drawOverlays(){
   ctx.save();
   try{
    if(cap.m&&ctx.setTransform)ctx.setTransform(cap.m);
+   /* চরিত্র ঢোকার সময় যতটা মিলিয়ে থাকে, চোখ-চুলও ততটাই —
+      নইলে শরীর ছাড়া ভাসমান চোখ দেখা যায় */
+   ctx.globalAlpha*=cap.alpha==null?1:cap.alpha;
    const info=drawGazeAndHead(cap,rig,dir);
    drawGesture(cap,rig,dir);
    drawSecondary(cap,rig,dir,info.hy,info.female);
@@ -43125,6 +43207,7 @@ if(typeof drawActor==='function'){
   const rig=sc?rigFor(sc,ch):null;
   const k=actorK(ch,scale);
   const cap={ch,x,ground:groundY,scale,k,action,emotion,s:+s||0,t:+t||0,isSpeaker,
+   alpha:ctx.globalAlpha,
    m:ctx.getTransform?ctx.getTransform():null};
   if(active)active.captures.set(ch.id,cap);
   if(!sc||!rig)return actor0.apply(this,arguments);
@@ -44466,7 +44549,7 @@ function drawPhysicsOverlay(sc,s,t){
  ctx.save();
  try{
   if(typeof easeInOut==='function'&&typeof prog==='function'){
-   const zoom=1+easeInOut(prog(s,0,sc.duration))*.055;
+   const zoom=1+easeInOut(prog(s,0,sc.duration))*.03;
    ctx.translate(W/2,H*.74);ctx.scale(zoom,zoom);ctx.translate(-W/2,-H*.74);
   }
  }catch(e){}
@@ -48200,9 +48283,9 @@ function drawEdited(g,tw,th,projectTime,editedTime){
  sy=clampN(sy,0,Math.max(0,vh-ch));
  let dw=tw,dh=th,dx=0,dy=0;
  if(Math.abs(targetAspect-tw/th)>.01){
-  const k=Math.min(tw/cw,th/ch);dw=cw*k;dh=ch*k;
+  /* ক্লিপ পুরো ফ্রেম ভরে (cover) — পাশে খালি কালো ফালি নয় */
+  const k=Math.max(tw/cw,th/ch);dw=cw*k;dh=ch*k;
   dx=(tw-dw)/2;dy=(th-dh)/2;
-  g.fillStyle='#05081f';g.fillRect(0,0,tw,th);
  }
  try{g.drawImage(video,sx,sy,cw,ch,dx,dy,dw,dh)}catch(e){return false}
  return true;
@@ -53617,13 +53700,13 @@ const STOCK_ALL=[
 /* temp=উষ্ণতা, sat=রঙের ঘনত্ব, con=কনট্রাস্ট, lift=ছায়া তোলা,
    sh/hi=ছায়া ও আলোর রঙের আভা (split tone), green=সবুজ বাড়ানো */
 const LOOKS={
- cinema:['🎬','সিনেমা — গভীর ছায়া, ঝকঝকে রং',{temp:6,sat:1.06,con:1.13,lift:.008,green:0,sh:[-.012,.012,.045],hi:[.045,.016,-.03],split:1}],
- village:['🌾','গ্রাম — সবুজ আর সতেজ',{temp:4,sat:1.2,con:1.05,lift:.012,green:.5,sh:[-.01,.02,-.01],hi:[.03,.02,-.02],split:.7}],
+ cinema:['🎬','সিনেমা — গভীর ছায়া, ঝকঝকে রং',{temp:6,sat:1.1,con:1.15,lift:.005,green:0,sh:[-.012,.012,.045],hi:[.045,.016,-.03],split:1}],
+ village:['🌾','গ্রাম — সবুজ আর সতেজ',{temp:4,sat:1.24,con:1.1,lift:.006,green:.5,sh:[-.01,.02,-.01],hi:[.03,.02,-.02],split:.7}],
  festival:['🎉','উৎসব — রঙিন আর ঝলমলে',{temp:10,sat:1.34,con:1.09,lift:.006,green:.15,sh:[.02,-.005,.03],hi:[.05,.02,-.01],split:.8}],
- night:['🌙','রাত — নীলচে, শান্ত',{temp:-20,sat:.82,con:1.11,lift:.022,green:0,sh:[-.02,.005,.055],hi:[-.015,0,.035],split:1}],
- evening:['🌇','বিকেল — সোনালি আলো',{temp:24,sat:1.17,con:1.05,lift:.01,green:.1,sh:[.015,-.005,.02],hi:[.06,.025,-.04],split:.85}],
- rain:['🌧️','বৃষ্টি — ঠান্ডা, নরম',{temp:-13,sat:.78,con:1.06,lift:.03,green:.12,sh:[-.012,.012,.04],hi:[-.01,.005,.025],split:.8}],
- love:['💗','ভালোবাসা — গোলাপি, নরম',{temp:14,sat:1.12,con:.96,lift:.03,green:0,sh:[.025,-.01,.02],hi:[.05,.005,.015],split:.75}],
+ night:['🌙','রাত — নীলচে, শান্ত',{temp:-20,sat:.88,con:1.13,lift:.012,green:0,sh:[-.02,.005,.055],hi:[-.015,0,.035],split:1}],
+ evening:['🌇','বিকেল — সোনালি আলো',{temp:24,sat:1.2,con:1.09,lift:.006,green:.1,sh:[.015,-.005,.02],hi:[.06,.025,-.04],split:.85}],
+ rain:['🌧️','বৃষ্টি — ঠান্ডা, নরম',{temp:-13,sat:.86,con:1.1,lift:.014,green:.12,sh:[-.012,.012,.04],hi:[-.01,.005,.025],split:.8}],
+ love:['💗','ভালোবাসা — গোলাপি, নরম',{temp:14,sat:1.16,con:1.02,lift:.014,green:0,sh:[.025,-.01,.02],hi:[.05,.005,.015],split:.75}],
  mono:['⚫','সাদা-কালো — পুরনো ছবি',{temp:0,sat:0,con:1.13,lift:.012,green:0,sh:[0,0,0],hi:[0,0,0],split:0}]
 };
 let cfg={mode:'auto',applied:true,sceneAuto:true,whiteBal:true,levels:true,
@@ -53869,8 +53952,8 @@ if(typeof drawFrame==='function'){
     const prm=(LOOKS[at.look]||LOOKS.cinema)[2];
     const str=(cfg.strength/100)*filterScale();
     const sat=Math.max(0,1+(prm.sat*(cfg.saturation/100)-1)*str);
-    const con=1+(prm.con-1)*str;
-    const bri=1+prm.lift*str;
+    const con=1+(prm.con-1)*str+.02*str;
+    const bri=1+prm.lift*str*.4;
     const temp=prm.temp+cfg.warmth;
     const sep=temp>0?Math.min(.35,temp/100*str):0;
     const hue=temp<0?temp*.4*str:0;
@@ -55256,12 +55339,12 @@ const STOCK_ALL=[
  ['flash-check','⚡','ঝলকানির ঝুঁকি যাচাই'],['desc-edit','✏️','বর্ণনা নিজে ঠিক করা'],
  ['verify','👀','যাচাই'],['customize','✋','নিজে কাস্টমাইজ']];
 let cfg={mode:'auto',applied:true,bigSub:true,descAudio:true,reduceFlash:true,
- contrast:true,easyRead:true,subScale:130,descVolume:55,flashStrength:80,
+ contrast:true,easyRead:true,speakerName:true,subScale:130,descVolume:55,flashStrength:80,
  contrastStrength:90};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('bm_a11yCfg')||'{}'))}catch(e){}
 function fixCfg(){
  if(!['auto','manual','off'].includes(cfg.mode))cfg.mode='auto';
- ['applied','bigSub','descAudio','reduceFlash','contrast','easyRead']
+ ['applied','bigSub','descAudio','reduceFlash','contrast','easyRead','speakerName']
   .forEach(k=>cfg[k]=cfg[k]!==false);
  cfg.subScale=clampN(+cfg.subScale||130,100,170);
  cfg.descVolume=clampN(cfg.descVolume==null?55:+cfg.descVolume,0,100);
@@ -55347,7 +55430,11 @@ if(typeof drawSubtitle==='function'){
    ctx.strokeStyle='#ffd83d';ctx.lineWidth=3;
    ctx.beginPath();ctx.roundRect(18,boxY,W-36,boxH,22);ctx.stroke();
   }
-  if(sc.speaker){
+  const speakerVisible=sc.type==='scene'&&(sc.actors||[]).some(id=>{
+   const ch=((typeof project!=='undefined'&&project&&project.characters)||[])
+    .find(c=>c.id===id);
+   return id===sc.speaker||(ch&&ch.name===sc.speaker)});
+  if(sc.speaker&&cfg.speakerName&&!speakerVisible){
    ctx.font='800 25px '+(typeof FONT!=='undefined'?FONT:'sans-serif');
    const sw=ctx.measureText(sc.speaker).width+40;
    ctx.fillStyle=cfg.contrast?'#ffd83d':(theme.accent2||'#8b5cf6');
@@ -55611,13 +55698,13 @@ const langBox=$('langBox');
 function stockFor(){
  if(!active())return[];
  const out=new Set(['a11y:auto-accessibility','a11y:contrast-check',
-  'a11y:flash-check','a11y:desc-edit','a11y:verify','a11y:customize',
-  'a11y:speaker-name']);
+  'a11y:flash-check','a11y:desc-edit','a11y:verify','a11y:customize']);
  if(cfg.bigSub)out.add('a11y:big-subtitle');
  if(cfg.descAudio){out.add('a11y:audio-description');out.add('a11y:desc-voice')}
  if(cfg.reduceFlash)out.add('a11y:reduce-flash');
  if(cfg.contrast)out.add('a11y:high-contrast');
  if(cfg.easyRead){out.add('a11y:easy-read');out.add('a11y:short-lines')}
+ if(cfg.speakerName)out.add('a11y:speaker-name');
  return[...out];
 }
 function refreshStock(){
@@ -55768,7 +55855,8 @@ const TOGGLES=[['bigSub','🔠 বড় সাবটাইটেল'],
  ['descAudio','🎧 বর্ণনামূলক অডিও'],
  ['reduceFlash','🕶️ ঝলকানি কমানো'],
  ['contrast','⬛ রঙের কনট্রাস্ট'],
- ['easyRead','📖 সহজে পড়া লেখা']];
+ ['easyRead','📖 সহজে পড়া লেখা'],
+ ['speakerName','🏷️ বাইরের কণ্ঠে নাম']];
 function statusText(){
  if(cfg.mode==='off')
   return 'বন্ধ আছে — অটোমেটিক চালু করলে বড় সাবটাইটেল, বর্ণনা, ঝলকানি কমানো, কনট্রাস্ট ও সহজ পাঠ নিজে বসবে।';
