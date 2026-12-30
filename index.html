@@ -336,15 +336,15 @@ html.bm-light #lg .wrap .logo{height:138px!important}
 #splash{z-index:2000;overflow:hidden;contain:layout paint;background:radial-gradient(420px 300px at 18% -6%,rgba(0,190,80,.16),transparent 65%),radial-gradient(420px 320px at 88% 106%,rgba(235,30,50,.14),transparent 65%),linear-gradient(170deg,#0a0f24,#060918 60%,#04060f);transition:opacity .38s ease}
 #splash::before,#splash::after{content:none}
 #splash .sp-wave{display:none}
-#splash .sp-in{position:relative;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 24px 9vh;text-align:center}
-#splash .sp-welcome{font-size:16px;font-weight:700;color:rgba(120,255,175,.85);animation:spName .5s cubic-bezier(.22,.8,.3,1) both;will-change:transform,opacity}
-#splash .sp-logo-wrap{position:relative;margin-top:30px}
-#splash .sp-logo-wrap::before{content:"";position:absolute;left:50%;top:52%;width:250px;height:190px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(0,210,95,.20),rgba(235,30,50,.08) 58%,transparent 72%);pointer-events:none;animation:spGlow .9s ease both}
-#splash .sp-logo{position:relative;width:min(212px,56vw);aspect-ratio:256/186;background:var(--bms-logo-icon) center/contain no-repeat;animation:spLogo .65s cubic-bezier(.22,.8,.3,1) both;will-change:transform,opacity}
-#splash .sp-ring{position:absolute;left:50%;top:50%;width:150px;height:150px;border-radius:50%;border:1.5px solid rgba(0,210,95,.40);pointer-events:none;animation:spRing 1.6s cubic-bezier(.22,.8,.3,1) .35s 1 both;will-change:transform,opacity}
+#splash .sp-in{position:relative;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:9vh 24px 8vh;text-align:center}
+#splash .sp-welcome{font-size:32px;line-height:1.3;font-weight:800;letter-spacing:.2px;color:rgba(120,255,175,.85);animation:spName .5s cubic-bezier(.22,.8,.3,1) both;will-change:transform,opacity}
+#splash .sp-logo-wrap{position:relative;margin-top:6.5vh}
+#splash .sp-logo-wrap::before{content:"";position:absolute;left:50%;top:52%;width:330px;height:300px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(0,210,95,.20),rgba(235,30,50,.08) 58%,transparent 72%);pointer-events:none;animation:spGlow .9s ease both}
+#splash .sp-logo{position:relative;width:min(330px,84vw);aspect-ratio:360/354;background:var(--bms-logo-full) center/contain no-repeat;animation:spLogo .65s cubic-bezier(.22,.8,.3,1) both;will-change:transform,opacity}
+#splash .sp-ring{position:absolute;left:50%;top:42%;width:220px;height:220px;border-radius:50%;border:1.5px solid rgba(0,210,95,.40);pointer-events:none;animation:spRing 1.6s cubic-bezier(.22,.8,.3,1) .35s 1 both;will-change:transform,opacity}
 #splash .sp-shine{position:absolute;inset:-4% -10%;background:linear-gradient(105deg,transparent 44%,rgba(255,255,255,.20) 50%,transparent 56%);pointer-events:none;animation:spShine .9s ease .55s 1 both;will-change:transform,opacity}
-#splash .sp-name{margin:28px 0 0;font-size:30px;line-height:1.35;font-weight:800;letter-spacing:.2px;color:#fff;animation:spName .55s cubic-bezier(.22,.8,.3,1) .18s both;will-change:transform,opacity}
-#splash .sp-load{margin-top:28px;display:flex;flex-direction:column;align-items:center;gap:12px;animation:spName .55s cubic-bezier(.22,.8,.3,1) .30s both;will-change:transform,opacity}
+#splash .sp-name{display:none;margin:28px 0 0;font-size:30px;line-height:1.35;font-weight:800;letter-spacing:.2px;color:#fff;animation:spName .55s cubic-bezier(.22,.8,.3,1) .18s both;will-change:transform,opacity}
+#splash .sp-load{margin-top:36px;display:flex;flex-direction:column;align-items:center;gap:12px;animation:spName .55s cubic-bezier(.22,.8,.3,1) .30s both;will-change:transform,opacity}
 #splash .sp-load span{font-size:13px;font-weight:600;color:rgba(255,255,255,.62)}
 #splash .sp-bar{width:148px;height:3px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
 #splash .sp-bar i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#00b84f,#ff2e3e);transform-origin:left;animation:spFill 1.45s cubic-bezier(.3,.7,.3,1) .25s both;will-change:transform}
