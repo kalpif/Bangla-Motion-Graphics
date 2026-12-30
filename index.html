@@ -66930,6 +66930,244 @@ ITEMS.forEach(([ic,label,fn])=>{
 wrap.querySelector('#bmSideProf').onclick=()=>{closeSide();setTimeout(()=>openProfile(),60)};
 window.__sidebar={open:openSide,close:closeSide,get isOpen(){return wrap.classList.contains('open')}};
 })();</script>
+<style id="bm-sidebar-pro-style">
+/* সাইডবার প্রিমিয়াম প্রফেশনাল ডিজাইন (Abu, 2026-12-30) */
+#bmSideBack{background:linear-gradient(90deg,rgba(3,5,20,.68),rgba(3,5,20,.42));transition:opacity .32s ease}
+#bmSidebar{width:min(88vw,344px);border-radius:0 30px 30px 0;border-right:1px solid rgba(255,255,255,.14);
+ background:
+  radial-gradient(420px 300px at 115% -60px,rgba(240,64,154,.30),transparent 65%),
+  radial-gradient(380px 320px at -20% 34%,rgba(59,90,246,.28),transparent 65%),
+  radial-gradient(300px 240px at 110% 88%,rgba(255,230,46,.10),transparent 65%),
+  linear-gradient(180deg,#0d1440 0%,#0a1034 46%,#060a26 100%);
+ box-shadow:28px 0 70px rgba(0,0,0,.55);padding:calc(14px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
+ scrollbar-width:none;transition:transform .36s cubic-bezier(.22,.9,.28,1)}
+#bmSidebar::-webkit-scrollbar{display:none}
+/* হিরো কার্ড: লোগো + প্রোফাইল */
+#bmSidebar .sb-hero{position:relative;overflow:hidden;border-radius:26px;padding:16px 14px 14px;flex:none;
+ background:linear-gradient(135deg,#2a0a5e 0%,#6d12c9 48%,#e0368f 105%);
+ border:1px solid rgba(255,255,255,.28);box-shadow:0 18px 38px rgba(109,18,201,.42),inset 0 1px 0 rgba(255,255,255,.35)}
+#bmSidebar .sb-hero::before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;right:-78px;top:-92px;
+ background:radial-gradient(circle,rgba(255,230,46,.42),rgba(255,230,46,0) 68%)}
+#bmSidebar .sb-hero::after{content:"";position:absolute;width:230px;height:230px;border-radius:50%;left:-120px;bottom:-150px;
+ border:26px solid rgba(255,255,255,.10)}
+#bmSidebar .sb-logoCard{position:relative;z-index:1;display:grid;place-items:center;border-radius:20px;padding:10px 12px 6px;
+ background:linear-gradient(180deg,#ffffff,#f2f5ff);box-shadow:0 12px 26px rgba(20,4,60,.32),inset 0 0 0 1px rgba(23,32,74,.06)}
+#bmSidebar .sb-logo{width:142px;height:134px;background:var(--bms-logo-full) center/contain no-repeat}
+#bmSideClose{position:absolute;z-index:2;top:10px;right:10px;width:36px;height:36px;border-radius:50%;
+ border:1px solid rgba(255,255,255,.4);background:rgba(20,6,60,.34);color:#fff;font-size:15px;
+ display:grid;place-items:center;box-shadow:0 6px 16px rgba(20,4,60,.35);transition:transform .16s ease,background .16s ease}
+#bmSideClose:active{transform:scale(.9);background:rgba(20,6,60,.55)}
+#bmSidebar .sb-prof{position:relative;z-index:1;display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;
+ margin:12px 0 0;padding:11px 12px;border-radius:18px;cursor:pointer;text-align:left;color:#fff;font:inherit;
+ background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.30);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.28);transition:transform .16s ease,background .16s ease}
+#bmSidebar .sb-prof:active{transform:scale(.98);background:rgba(255,255,255,.22)}
+#bmSidebar .sb-ava{position:relative;flex:none;width:52px;height:52px}
+#bmSidebar .sb-prof img{width:52px;height:52px;border-radius:50%;object-fit:cover;box-sizing:border-box;
+ border:2.5px solid #ffe62e;background:#18225c;box-shadow:0 6px 16px rgba(20,4,60,.4)}
+#bmSidebar .sb-dot{position:absolute;right:0;bottom:1px;width:13px;height:13px;border-radius:50%;
+ background:#12e58b;border:2.5px solid #7a17c9}
+#bmSidebar .sb-prof .sb-ptx{flex:1;min-width:0}
+#bmSidebar .sb-prof b{display:block;font-size:16px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bmSidebar .sb-prof small{display:block;color:#ffe3f2;font-size:12px;margin-top:2px;line-height:1.4;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bmSidebar .sb-pchev{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+ background:#ffe62e;color:#3a1160;font-size:16px;font-weight:900;line-height:1}
+/* গ্রুপ করা মেনু */
+#bmSidebar nav{display:block}
+#bmSidebar .sb-group{margin-top:18px}
+#bmSidebar .sb-glabel{display:flex;align-items:center;gap:10px;margin:0 4px 9px;
+ font-size:11.5px;font-weight:800;letter-spacing:1.6px;color:#93a3d9}
+#bmSidebar .sb-glabel::after{content:"";flex:1;height:1px;
+ background:linear-gradient(90deg,rgba(147,163,217,.45),rgba(147,163,217,0))}
+#bmSidebar .sb-glabel i{font-style:normal;color:#ffe62e;letter-spacing:0}
+#bmSidebar .sb-item{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;width:100%;
+ box-sizing:border-box;min-height:60px;margin:0 0 8px;padding:9px 11px;border-radius:18px;cursor:pointer;text-align:left;
+ color:#eef1ff;font:inherit;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.075);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+ transition:transform .16s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease}
+#bmSidebar .sb-item:active{transform:scale(.975)}
+#bmSidebar .sb-item .ic{flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;
+ font-size:20px;line-height:1;color:#fff;background:linear-gradient(135deg,var(--g1,#6d12c9),var(--g2,#e0368f));
+ box-shadow:0 8px 18px var(--gs,rgba(109,18,201,.4)),inset 0 1px 0 rgba(255,255,255,.4)}
+#bmSidebar .sb-tx{flex:1;min-width:0}
+#bmSidebar .sb-tx b{display:block;font-size:15px;font-weight:800;line-height:1.3}
+#bmSidebar .sb-tx small{display:block;margin-top:2px;font-size:11.5px;line-height:1.35;color:#a9b6e8}
+#bmSidebar .sb-chev{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
+ background:rgba(255,255,255,.07);color:#a9b6e8;font-size:15px;font-weight:900;line-height:1;
+ transition:background .18s ease,color .18s ease,transform .18s ease}
+#bmSidebar .sb-item.on{background:linear-gradient(135deg,#8b12f5,#f0409a);border-color:rgba(255,255,255,.32);
+ box-shadow:0 12px 26px rgba(224,54,143,.38),inset 0 1px 0 rgba(255,255,255,.35)}
+#bmSidebar .sb-item.on .ic{background:rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+#bmSidebar .sb-item.on .sb-tx small{color:#ffe3f2}
+#bmSidebar .sb-item.on .sb-chev{background:#ffe62e;color:#3a1160;transform:translateX(1px)}
+#bmSidebar .sb-item.on::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;
+ border-radius:0 4px 4px 0;background:#ffe62e}
+/* খোলার সময় ধাপে ধাপে ওঠা */
+@keyframes bmSbRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+#bmSideWrap.open #bmSidebar .sb-hero{animation:bmSbRise .38s cubic-bezier(.22,.9,.28,1) both}
+#bmSideWrap.open #bmSidebar .sb-group{animation:bmSbRise .38s cubic-bezier(.22,.9,.28,1) both;animation-delay:calc(40ms + var(--gi,0)*55ms)}
+#bmSidebar .sb-foot{margin-top:22px;padding:16px 10px 4px;border-top:1px dashed rgba(147,163,217,.35);
+ color:#93a3d9;font-size:12px;line-height:1.7;text-align:center}
+#bmSidebar .sb-foot b{font-size:13.5px;background:linear-gradient(90deg,#c084fc,#f472b6,#ffe62e);
+ -webkit-background-clip:text;background-clip:text;color:transparent}
+/* হালকা মোড */
+html.bm-light #bmSidebar{background:
+  radial-gradient(420px 300px at 115% -60px,rgba(240,64,154,.16),transparent 65%),
+  radial-gradient(380px 320px at -20% 34%,rgba(59,90,246,.14),transparent 65%),
+  linear-gradient(180deg,#ffffff,#eef1ff);border-right-color:#d9def5;color:#17204a;
+ box-shadow:28px 0 70px rgba(23,32,74,.28)}
+html.bm-light #bmSidebar .sb-glabel{color:#7a86b8}
+html.bm-light #bmSidebar .sb-glabel::after{background:linear-gradient(90deg,rgba(122,134,184,.5),rgba(122,134,184,0))}
+html.bm-light #bmSidebar .sb-glabel i{color:#e0368f}
+html.bm-light #bmSidebar .sb-item{background:#ffffff;border-color:#e1e6fa;color:#26315f;
+ box-shadow:0 6px 16px rgba(23,32,74,.06)}
+html.bm-light #bmSidebar .sb-tx small{color:#68739f}
+html.bm-light #bmSidebar .sb-chev{background:#eef1ff;color:#7a86b8}
+html.bm-light #bmSidebar .sb-item.on{color:#fff}
+html.bm-light #bmSidebar .sb-item.on .sb-tx small{color:#ffe3f2}
+html.bm-light #bmSidebar .sb-foot{color:#7a86b8;border-top-color:rgba(122,134,184,.4)}
+html.bm-light #bmSidebar .sb-item.on{background:linear-gradient(135deg,#8b12f5,#f0409a);border-color:rgba(255,255,255,.32);color:#fff;box-shadow:0 12px 26px rgba(224,54,143,.35)}
+html.bm-light #bmSidebar .sb-hero .sb-prof{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.30);color:#fff}
+html.bm-light #bmSidebar .sb-hero .sb-prof small{color:#ffe3f2}
+html.bm-light #bmSidebar .sb-hero #bmSideClose{background:rgba(20,6,60,.34);border-color:rgba(255,255,255,.4);color:#fff}
+@media (prefers-reduced-motion:reduce){
+ #bmSidebar,#bmSideBack{transition-duration:.01s}
+ #bmSideWrap.open #bmSidebar .sb-hero,#bmSideWrap.open #bmSidebar .sb-group{animation:none}}
+</style>
+<script id="bm-sidebar-pro-js">(()=>{/* সাইডবার প্রিমিয়াম ডিজাইন: হিরো কার্ড + গ্রুপ মেনু + চলমান পেজ চিহ্ন */
+const side=document.getElementById('bmSidebar'),wrap=document.getElementById('bmSideWrap');
+if(!side||!wrap||side.dataset.pro)return;side.dataset.pro='1';
+const nav=side.querySelector('#bmSideNav'),top=side.querySelector('.sb-top'),
+ logo=side.querySelector('.sb-logo'),close=side.querySelector('#bmSideClose'),
+ prof=side.querySelector('#bmSideProf'),foot=side.querySelector('.sb-foot');
+if(!nav||!logo||!prof)return;
+/* হিরো কার্ডে লোগো ও প্রোফাইল */
+const hero=document.createElement('div');hero.className='sb-hero';
+const card=document.createElement('div');card.className='sb-logoCard';card.append(logo);
+hero.append(card);
+if(close)hero.append(close);
+const img=prof.querySelector('img');
+if(img){const ava=document.createElement('span');ava.className='sb-ava';
+ img.before(ava);ava.append(img);
+ const dot=document.createElement('span');dot.className='sb-dot';ava.append(dot);}
+const ptx=[...prof.children].find(e=>e.tagName==='SPAN'&&!e.classList.contains('sb-ava'));if(ptx)ptx.className='sb-ptx';
+const pchev=document.createElement('span');pchev.className='sb-pchev';pchev.textContent='›';
+pchev.setAttribute('aria-hidden','true');prof.append(pchev);
+hero.append(prof);
+side.insertBefore(hero,nav);
+if(top)top.remove();
+/* মেনু: বিবরণ, আইকন-বাক্সের রঙ, গ্রুপ */
+const DESC={'হোম':'ড্যাশবোর্ড ও শুরু','ব্রাউজ / ক্যাটাগরি':'৯১ ক্যাটাগরি থেকে বাছুন',
+ 'ভিডিও তৈরি':'গল্প থেকে নতুন ভিডিও','প্রিভিউ':'ভিডিও দেখে ঠিক করুন',
+ 'ডাউনলোড':'ভিডিও নামিয়ে শেয়ার করুন','নোটিফিকেশন':'অ্যাপের খবর ও অবস্থা',
+ 'আমার ভিডিও':'সেভ করা সব ভিডিও','প্রোফাইল':'আপনার তথ্য ও ছবি',
+ 'সেটিংস':'অ্যাপ নিজের মতো সাজান','সাহায্য / গাইড':'ধাপে ধাপে গাইড',
+ 'সব ফিচার খুঁজুন':'যেকোনো ফিচার খুঁজুন'};
+const GRAD=[['#f59e0b','#ef4444','rgba(245,158,11,.42)'],['#06b6d4','#3b82f6','rgba(6,182,212,.42)'],
+ ['#8b12f5','#f0409a','rgba(180,18,245,.45)'],['#10b981','#06b6d4','rgba(16,185,129,.42)'],
+ ['#3b82f6','#8b12f5','rgba(59,130,246,.45)'],['#f59e0b','#f0409a','rgba(240,64,154,.42)'],
+ ['#e0368f','#8b12f5','rgba(224,54,143,.45)'],['#06b6d4','#10b981','rgba(6,182,212,.42)'],
+ ['#64748b','#334155','rgba(100,116,139,.45)'],['#10b981','#84cc16','rgba(16,185,129,.42)'],
+ ['#f0409a','#f59e0b','rgba(240,64,154,.42)']];
+const SCREEN={'হোম':'home','ব্রাউজ / ক্যাটাগরি':'prompt','ভিডিও তৈরি':'create',
+ 'প্রিভিউ':'preview','ডাউনলোড':'download'};
+const items=[...nav.querySelectorAll('.sb-item')];
+items.forEach((b,i)=>{
+ const label=(b.querySelector('span:not(.ic)')?.textContent||'').trim();
+ b.dataset.label=label;
+ const g=GRAD[i%GRAD.length];
+ b.style.setProperty('--g1',g[0]);b.style.setProperty('--g2',g[1]);b.style.setProperty('--gs',g[2]);
+ const tx=document.createElement('span');tx.className='sb-tx';
+ const bold=document.createElement('b');bold.textContent=label;tx.append(bold);
+ const small=document.createElement('small');small.textContent=DESC[label]||'';tx.append(small);
+ const old=b.querySelector('span:not(.ic)');if(old)old.replaceWith(tx);else b.append(tx);
+ const chev=document.createElement('span');chev.className='sb-chev';chev.textContent='›';
+ chev.setAttribute('aria-hidden','true');b.append(chev);
+ b.addEventListener('click',()=>{items.forEach(x=>x.classList.toggle('on',x===b))});
+});
+const GROUPS=[['✦','প্রধান',0,2],['🎬','ভিডিও তৈরি',2,5],['👤','আমার',5,8],['⚙️','অন্যান্য',8,11]];
+GROUPS.forEach(([ic,name,from,to],gi)=>{
+ const sec=document.createElement('section');sec.className='sb-group';
+ sec.style.setProperty('--gi',gi);
+ const lab=document.createElement('div');lab.className='sb-glabel';
+ const ii=document.createElement('i');ii.textContent=ic;lab.append(ii,document.createTextNode(name));
+ sec.append(lab);
+ items.slice(from,to).forEach(b=>sec.append(b));
+ nav.append(sec);
+});
+if(foot){const b=document.createElement('b');b.textContent='বাংলা মোশন';
+ foot.textContent='';foot.append(b,document.createElement('br'),
+  document.createTextNode('আপনার গল্প, জীবন্ত ভিডিও'));}
+/* চলমান পেজ চিহ্নিত */
+function mark(){
+ const pf=document.getElementById('pf');
+ const pfOpen=pf&&getComputedStyle(pf).display!=='none';
+ const cur=document.querySelector('.screen.active')?.dataset.screen||'';
+ items.forEach(b=>{
+  const on=pfOpen?b.dataset.label==='প্রোফাইল':SCREEN[b.dataset.label]===cur;
+  b.classList.toggle('on',!!on);
+  if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+ });
+}
+mark();
+const mo=new MutationObserver(mark);
+document.querySelectorAll('.screen').forEach(el=>mo.observe(el,{attributes:true,attributeFilter:['class']}));
+const pf=document.getElementById('pf');
+if(pf)mo.observe(pf,{attributes:true,attributeFilter:['style','class']});
+mo.observe(wrap,{attributes:true,attributeFilter:['class']});
+window.__sidebarPro={mark,items:()=>items.map(b=>b.dataset.label)};
+})();</script>
+<style id="bm-preview-clean-style">
+/* প্রিভিউ পরিষ্কার / এডিট মোড (Abu, 2026-12-30):
+   ডিফল্টে ভিডিওর উপরে অতিরিক্ত কিছু নয়; ✏️ এডিট চালু করলেই
+   টেনে সাজান, পুরো পর্দা, নিরাপদ-এলাকার গাইডসহ এডিটের জিনিস আসে */
+body:not(.bm-edit-on) #dragCharToggle,
+body:not(.bm-edit-on) #bmFsBtn,
+body:not(.bm-edit-on) #safeGuide,
+body:not(.bm-edit-on) #dragCharOverlay,
+body:not(.bm-edit-on) #kfPathGuide{display:none!important}
+#bmEditToggle{order:0!important}
+#bmEditToggle .ed-ic{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;
+ font-size:17px;line-height:1;background:rgba(255,230,46,.14);
+ border:1px solid rgba(255,230,46,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);
+ transition:background .18s ease,box-shadow .18s ease,transform .16s ease}
+#bmEditToggle:active{transform:scale(.93)}
+#bmEditToggle[aria-pressed="true"]{color:#fff!important}
+#bmEditToggle[aria-pressed="true"] .ed-ic{background:linear-gradient(135deg,#8b12f5,#f0409a);
+ border-color:rgba(255,255,255,.4);box-shadow:0 8px 20px rgba(224,54,143,.45)}
+html.bm-light #bmEditToggle .ed-ic{background:#fff8d6;border-color:#ecd97a}
+html.bm-light #bmEditToggle[aria-pressed="true"] .ed-ic{background:linear-gradient(135deg,#8b12f5,#f0409a)}
+</style>
+<script id="bm-preview-clean-js">(()=>{/* প্রিভিউ পরিষ্কার ডিফল্ট + ✏️ এডিট চালু/বন্ধ */
+const scr=document.querySelector('.screen[data-screen=preview]');
+if(!scr||document.getElementById('bmEditToggle'))return;
+const bar=scr.querySelector('.pv-bar');if(!bar)return;
+const btn=document.createElement('button');
+btn.type='button';btn.id='bmEditToggle';
+btn.setAttribute('aria-pressed','false');
+btn.setAttribute('aria-label','এডিট মোড চালু বা বন্ধ করুন');
+btn.title='এডিট মোড';
+btn.innerHTML='<span class="ed-ic" aria-hidden="true">✏️</span>এডিট';
+bar.prepend(btn);
+function setEdit(on){
+ document.body.classList.toggle('bm-edit-on',!!on);
+ btn.setAttribute('aria-pressed',on?'true':'false');
+ btn.classList.toggle('ed-on',!!on);
+ if(!on){
+  /* চরিত্র টেনে-সাজানো চালু থাকলে বন্ধ করে পরিষ্কার ভিডিওতে ফেরো */
+  const drag=document.getElementById('dragCharToggle');
+  if(drag&&drag.getAttribute('aria-pressed')==='true')drag.click();
+ }
+}
+btn.onclick=()=>setEdit(!document.body.classList.contains('bm-edit-on'));
+/* টুলবারের যেকোনো এডিটিং দলে চাপ দিলে এডিট মোড নিজে চালু হয় */
+bar.addEventListener('click',e=>{
+ const b=e.target.closest('button');
+ if(b&&b!==btn&&b.dataset.edGroup)setEdit(true);
+});
+window.__previewEdit={set:setEdit,get on(){return document.body.classList.contains('bm-edit-on')}};
+})();</script>
 </body>
 
 
