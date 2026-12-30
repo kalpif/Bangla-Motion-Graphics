@@ -66810,6 +66810,126 @@ if(typeof drawFrame==='function'){
 }
 window.__bmsLogo={icon:ICON};
 }catch(e){console.error('bmsLogo',e)}})();</script>
+<style id="bm-header-sidebar-style">
+/* হেডার প্রফেশনাল লাইন + সাইডবার (Abu, 2026-12-30): নাম “বাংলা মোশন”, স্লোগান পুরো দেখা যাবে, কাটবে না */
+#appbar{gap:6px!important;padding-left:12px!important;padding-right:12px!important}
+#appbar .alogo{width:44px!important;height:40px!important;flex:0 0 44px!important}
+#appbar .ttl{flex:1 1 auto!important;min-width:0!important}
+#appbar h1{font-size:19px!important;line-height:1.25!important;letter-spacing:.1px!important;white-space:nowrap}
+#screenSub{font-size:11px!important;line-height:1.35!important;white-space:nowrap;color:#ffe62e!important}
+#appbar .hb,#featBtn,#themeBtn{flex:0 0 36px!important;width:36px!important;height:40px!important;padding:0!important}
+#appbar .hb img{width:36px!important;height:36px!important;margin:0 auto}
+#appbar .hb[aria-label="প্রোফাইল"] img{width:38px!important;height:38px!important}
+#featBtn,#themeBtn{font-size:18px!important;border-radius:12px!important}
+#appbar .hb[aria-label="নোটিফিকেশন"]{display:none!important}
+#bmMenuBtn{flex:0 0 38px;width:38px;height:40px;padding:0;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:rgba(255,255,255,.07);color:#fff;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}
+#bmMenuBtn:active{transform:scale(.94)}
+html.bm-light #bmMenuBtn{background:#fff;border-color:#d9def5;color:#17204a}
+html.bm-light #screenSub{color:#b3127f!important}
+/* বড় লেখা মোডেও নাম-স্লোগান কাটবে না: বাটন ছোট হয়ে জায়গা ছাড়ে */
+html.bm-bigtext #appbar{gap:4px!important;padding-left:8px!important;padding-right:8px!important}
+html.bm-bigtext #bmMenuBtn{flex-basis:32px;width:32px}
+html.bm-bigtext #appbar .alogo{width:34px!important;flex-basis:34px!important}
+html.bm-bigtext #appbar .hb,html.bm-bigtext #featBtn,html.bm-bigtext #themeBtn{flex-basis:30px!important;width:30px!important}
+html.bm-bigtext #appbar .hb img,html.bm-bigtext #appbar .hb[aria-label="প্রোফাইল"] img{width:30px!important;height:30px!important}
+/* সাইডবার */
+#bmSideWrap{position:fixed;inset:0;z-index:120;visibility:hidden}
+#bmSideWrap.open{visibility:visible}
+#bmSideBack{position:absolute;inset:0;background:rgba(3,5,20,.55);opacity:0;transition:opacity .3s ease}
+#bmSideWrap.open #bmSideBack{opacity:1}
+#bmSidebar{position:absolute;top:0;left:0;bottom:0;width:min(84vw,322px);background:linear-gradient(180deg,#0d1440,#070b28);border-right:1px solid rgba(255,255,255,.12);box-shadow:24px 0 60px rgba(0,0,0,.5);transform:translate3d(-105%,0,0);transition:transform .34s cubic-bezier(.22,.9,.28,1);display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;padding:calc(14px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));box-sizing:border-box;color:#fff}
+#bmSideWrap.open #bmSidebar{transform:translate3d(0,0,0)}
+#bmSidebar .sb-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+#bmSidebar .sb-logo{width:168px;height:158px;background:var(--bms-logo-full) left center/contain no-repeat;flex:none}
+#bmSideClose{flex:none;width:38px;height:38px;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:12px;background:rgba(255,255,255,.07);color:#fff;font-size:17px;cursor:pointer}
+#bmSidebar .sb-prof{display:flex;align-items:center;gap:12px;margin:8px 0 16px;padding:12px;border:1px solid rgba(255,255,255,.13);border-radius:18px;background:rgba(255,255,255,.06);cursor:pointer;text-align:left;width:100%;box-sizing:border-box;color:#fff;font:inherit}
+#bmSidebar .sb-prof img{width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid #2dd4bf;flex:none;background:#18225c}
+#bmSidebar .sb-prof b{display:block;font-size:16px;line-height:1.3}
+#bmSidebar .sb-prof small{display:block;color:#c6d2f5;font-size:12px;margin-top:2px;line-height:1.4}
+#bmSidebar nav{display:grid;gap:6px}
+#bmSidebar .sb-item{display:flex;align-items:center;gap:13px;width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid transparent;border-radius:15px;background:none;color:#eef1ff;font:700 15px/1.3 inherit;text-align:left;cursor:pointer}
+#bmSidebar .sb-item .ic{font-size:20px;width:26px;text-align:center;flex:none}
+#bmSidebar .sb-item:active,#bmSidebar .sb-item.on{background:linear-gradient(135deg,rgba(139,18,245,.85),rgba(240,64,154,.75));border-color:rgba(255,255,255,.2);color:#fff}
+#bmSidebar .sb-foot{margin-top:auto;padding-top:18px;color:#93a3d9;font-size:12px;line-height:1.6;text-align:center}
+html.bm-light #bmSidebar{background:linear-gradient(180deg,#ffffff,#f0f3ff);border-right-color:#d9def5;color:#17204a}
+html.bm-light #bmSideClose{background:#fff;border-color:#d9def5;color:#17204a}
+html.bm-light #bmSidebar .sb-prof{background:#f7f8ff;border-color:#d9def5;color:#17204a}
+html.bm-light #bmSidebar .sb-prof small{color:#55628f}
+html.bm-light #bmSidebar .sb-item{color:#26315f}
+html.bm-light #bmSidebar .sb-item.on{color:#fff}
+html.bm-light #bmSidebar .sb-foot{color:#7a86b8}
+@media (prefers-reduced-motion:reduce){#bmSidebar,#bmSideBack{transition-duration:.01s}}
+</style>
+<script id="bm-header-sidebar-js">(()=>{/* হেডার নাম-স্লোগান + সাইডবার (Abu, 2026-12-30) */
+const bar=document.getElementById('appbar');if(!bar||document.getElementById('bmSidebar'))return;
+const NAME='বাংলা <span class="pink">মোশন</span>',SLOGAN='আপনার গল্প, জীবন্ত ভিডিও';
+const paintTitle=()=>{const back=document.getElementById('backBtn');
+  if(back&&back.classList.contains('show'))return;
+  const h=document.getElementById('screenTitle'),p=document.getElementById('screenSub');
+  if(h&&h.innerHTML!==NAME)h.innerHTML=NAME;
+  if(p&&p.textContent!==SLOGAN)p.textContent=SLOGAN;};
+paintTitle();
+const ttl=bar.querySelector('.ttl');
+if(ttl)new MutationObserver(paintTitle).observe(ttl,{childList:true,subtree:true,characterData:true});
+/* মেনু বাটন */
+const menuBtn=document.createElement('button');
+menuBtn.type='button';menuBtn.id='bmMenuBtn';menuBtn.textContent='☰';
+menuBtn.setAttribute('aria-label','মেনু খুলুন');menuBtn.title='মেনু';
+bar.insertBefore(menuBtn,bar.firstChild);
+/* সাইডবার */
+const wrap=document.createElement('div');wrap.id='bmSideWrap';wrap.setAttribute('aria-hidden','true');
+wrap.innerHTML='<div id="bmSideBack"></div><aside id="bmSidebar" role="dialog" aria-label="মেনু">'
+ +'<div class="sb-top"><div class="sb-logo" role="img" aria-label="Bangla Motion Studio লোগো"></div>'
+ +'<button type="button" id="bmSideClose" aria-label="মেনু বন্ধ করুন">✕</button></div>'
+ +'<button type="button" class="sb-prof" id="bmSideProf"><img alt=""><span><b id="bmSideName">আমার প্রোফাইল</b><small id="bmSideBio">প্রোফাইল দেখুন</small></span></button>'
+ +'<nav id="bmSideNav"></nav>'
+ +'<div class="sb-foot">বাংলা মোশন<br>'+SLOGAN+'</div></aside>';
+document.body.append(wrap);
+const nav=wrap.querySelector('#bmSideNav');
+const openSide=()=>{paintProf();wrap.classList.add('open');wrap.setAttribute('aria-hidden','false')};
+const closeSide=()=>{wrap.classList.remove('open');wrap.setAttribute('aria-hidden','true')};
+menuBtn.onclick=openSide;
+wrap.querySelector('#bmSideBack').onclick=closeSide;
+wrap.querySelector('#bmSideClose').onclick=closeSide;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSide()});
+function paintProf(){
+  let d={};try{d=JSON.parse(localStorage.getItem('bms_profile'))||{}}catch(e){}
+  const img=wrap.querySelector('.sb-prof img');
+  const headImg=bar.querySelector('.hb[aria-label="প্রোফাইল"] img');
+  const src=d.photo||(headImg&&headImg.src)||'';
+  if(src)img.src=src;img.style.visibility=src?'visible':'hidden';
+  wrap.querySelector('#bmSideName').textContent=d.name||'আমার প্রোফাইল';
+  wrap.querySelector('#bmSideBio').textContent=d.bio||'প্রোফাইল দেখুন';
+}
+const goScreen=name=>{const b=document.querySelector('#bottomnav button[data-nav="'+name+'"]');
+  if(b)b.click();else if(typeof showScreen==='function')showScreen(name);};
+const openProfile=tab=>{const b=document.getElementById('profBtn');if(b)b.click();
+  if(tab)setTimeout(()=>{const t=[...document.querySelectorAll('#pf .tabs button')].find(x=>x.textContent.trim()===tab);if(t)t.click()},80);};
+const ITEMS=[
+ ['🏠','হোম',()=>goScreen('home')],
+ ['🧭','ব্রাউজ / ক্যাটাগরি',()=>goScreen('prompt')],
+ ['🎬','ভিডিও তৈরি',()=>goScreen('create')],
+ ['▶️','প্রিভিউ',()=>goScreen('preview')],
+ ['⬇️','ডাউনলোড',()=>goScreen('download')],
+ ['🔔','নোটিফিকেশন',()=>{const b=bar.querySelector('.hb[aria-label="নোটিফিকেশন"]');if(b)b.click()}],
+ ['🎞️','আমার ভিডিও',()=>openProfile('ভিডিও')],
+ ['👤','প্রোফাইল',()=>openProfile()],
+ ['⚙️','সেটিংস',()=>openProfile('সেটিংস')],
+ ['📘','সাহায্য / গাইড',()=>{goScreen('prompt');setTimeout(()=>{
+    const g=document.querySelector('[data-screen=prompt] .bm-guide');
+    if(g){if(g.classList.contains('closed')){const t=g.querySelector('.bm-guide-toggle');if(t)t.click()}
+      g.scrollIntoView({behavior:'smooth',block:'start'})}},120)}],
+ ['🔍','সব ফিচার খুঁজুন',()=>{const b=document.getElementById('featBtn');if(b)b.click()}]
+];
+ITEMS.forEach(([ic,label,fn])=>{
+  const b=document.createElement('button');b.type='button';b.className='sb-item';
+  b.innerHTML='<span class="ic" aria-hidden="true">'+ic+'</span><span>'+label+'</span>';
+  b.onclick=()=>{closeSide();setTimeout(fn,60)};
+  nav.append(b);
+});
+wrap.querySelector('#bmSideProf').onclick=()=>{closeSide();setTimeout(()=>openProfile(),60)};
+window.__sidebar={open:openSide,close:closeSide,get isOpen(){return wrap.classList.contains('open')}};
+})();</script>
 </body>
 
 
