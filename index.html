@@ -92235,6 +92235,495 @@ let tries=0;
 const iv=setInterval(()=>{setup();if(++tries>12)clearInterval(iv)},800);
 window.__bmBrowsePro={setup};
 }catch(e){console.error('bmBrowsePro',e)}})();</script>
+<script id="bm-nav-close-top-js">(()=>{try{
+/* Abu (2026-12-31): রেডিমেট স্টক পেজ খোলা থাকা অবস্থায় নিচের
+   মেনুর বাটনে (ব্রাউজ/হোম/ভিডিও তৈরি/আমার ভিডিও/প্রোফাইল)
+   ক্লিক করলে স্টক লিস্ট উপরে রয়ে যেত। কারণ: #rsPage উপরে
+   ভাসমান স্তর, showScreen শুধু নিচের পেজ বদলাত, স্তর বন্ধ
+   করত না। এখন মেনু ক্লিক বা যেকোনো পেজ বদলের আগে খোলা
+   উপরের পেজ বন্ধ হয়, তারপর সেই পেজ দেখায়। */
+function closeTopPages(){
+ var rs=document.getElementById('rsPage');
+ if(rs&&rs.classList.contains('open')){
+  if(window.__readyStockPage&&__readyStockPage.close){
+   __readyStockPage.close.only=true;
+   try{__readyStockPage.close()}catch(e){rs.classList.remove('open')}
+  }else rs.classList.remove('open');
+ }
+ var stock=document.getElementById('stock');
+ if(stock&&stock.style.display&&stock.style.display!=='none')
+  stock.style.display='none';
+}
+document.addEventListener('click',function(e){
+ if(e.target.closest&&e.target.closest('#bottomnav button'))
+  closeTopPages();
+},true);
+if(typeof showScreen==='function'&&!showScreen.__bmNavClose){
+ var orig=showScreen;
+ var wrapped=function(name,push){
+  var rs=document.getElementById('rsPage');
+  if(rs&&rs.classList.contains('open'))closeTopPages();
+  return orig.apply(this,arguments);
+ };
+ wrapped.__bmNavClose=true;
+ showScreen=wrapped;
+}
+window.__bmNavClose={closeTopPages:closeTopPages};
+}catch(e){console.error('bmNavCloseTop',e)}})();</script>
+<script id="bm-audio-upload-safe">
+/* ভয়েস আপলোড ক্র্যাশ ঠিক: আগে পুরো অডিও ফাইল ফোনের আসল
+   স্যাম্পল রেটে (48kHz, স্টেরিও) মেমোরিতে খোলা হতো — লম্বা/বড়
+   ফাইলে মেমোরি শেষ হয়ে ব্রাউজার অ্যাপ বন্ধ করে দিত, Abu বের
+   হয়ে যেতেন। এখন: আগে মাপ/সময় যাচাই, তারপর হালকা রেটে
+   (22kHz) খোলা হয়, বড়/ভুল ফাইলে বাংলায় বার্তা, ক্র্যাশ নয়।
+   বাতিল করলে আগের জায়গায়ই থাকে। */
+(function(){try{
+var MAXMB=80, MAXSEC=1800;
+function bn(n){return String(n).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d]})}
+function msg(kind,text){try{showMsg('voiceMsg',kind,text)}catch(e){}}
+function tst(t){try{toast(t)}catch(e){}}
+function isAudio(f){
+ return (f.type&&f.type.indexOf('audio/')===0)||/\.(mp3|m4a|aac|ogg|oga|wav|webm|opus|flac|amr|3gp)$/i.test(f.name||'');
+}
+function durationOf(f){
+ return new Promise(function(res){
+  var url;try{url=URL.createObjectURL(f)}catch(e){res(0);return}
+  var a=new Audio();var done=false;
+  function fin(v){if(done)return;done=true;try{URL.revokeObjectURL(url)}catch(e){}res(v)}
+  a.preload='metadata';
+  a.onloadedmetadata=function(){fin(isFinite(a.duration)?a.duration:0)};
+  a.onerror=function(){fin(-1)};
+  setTimeout(function(){fin(0)},8000);
+  a.src=url;
+ });
+}
+async function safeVoice(f,input){
+ if(!isAudio(f)){msg('err','এটা অডিও ফাইল নয়। MP3 বা M4A অডিও ফাইল বাছুন।');tst('অডিও ফাইল বাছুন');return}
+ if(f.size>MAXMB*1024*1024){
+  msg('err','ফাইলটা বেশি বড় ('+bn(Math.round(f.size/1048576))+' MB)। '+bn(MAXMB)+' MB-এর ছোট অডিও দিন, না হলে ফোনের মেমোরি শেষ হয়ে অ্যাপ বন্ধ হয়ে যায়।');
+  tst('ফাইল বেশি বড়');return;
+ }
+ msg('warn','⏳ ভয়েস পড়া হচ্ছে, একটু অপেক্ষা করুন…');
+ var dur=await durationOf(f);
+ if(dur>MAXSEC){
+  msg('err','অডিওটা বেশি লম্বা (প্রায় '+bn(Math.round(dur/60))+' মিনিট)। '+bn(MAXSEC/60)+' মিনিটের ছোট অডিও দিন।');
+  tst('অডিও বেশি লম্বা');return;
+ }
+ try{
+  if(typeof ensureAudio==='function')ensureAudio();
+  var ab=await f.arrayBuffer();
+  var buf=null;
+  /* হালকা রেটে খোলা — মেমোরি প্রায় চার ভাগের এক ভাগ */
+  try{
+   var OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+   if(OC)buf=await new OC(1,1,22050).decodeAudioData(ab.slice(0));
+  }catch(e){buf=null}
+  if(!buf){
+   if(typeof ac==='undefined'||!ac)throw new Error('audio');
+   buf=await ac.decodeAudioData(ab);
+  }
+  ab=null;
+  voiceBuf=(typeof padIntro==='function')?padIntro(buf):buf;
+  msg('ok','✅ আপনার ভয়েস যোগ হয়েছে ('+((typeof fmtTime==='function')?fmtTime(voiceBuf.duration):bn(Math.round(voiceBuf.duration))+' সেকেন্ড')+')। প্রিভিউ ও ডাউনলোড দুটোতেই এই ভয়েস থাকবে।');
+  tst('ভয়েস যোগ হয়েছে 🎙️');
+  try{if(typeof updateHomeStatus==='function')updateHomeStatus()}catch(e){}
+ }catch(err){
+  msg('err','এই অডিও ফাইল পড়া গেল না। অন্য MP3 বা M4A ফাইল দিয়ে আবার চেষ্টা করুন। অ্যাপ ঠিক আছে, আগের জায়গায়ই আছেন।');
+  tst('অডিও পড়া গেল না');
+ }
+}
+document.addEventListener('change',function(e){
+ var t=e.target;
+ if(!t||t.type!=='file'||!t.files||!t.files.length)return;
+ var f=t.files[0];
+ if(t.id==='voiceFile'){
+  e.stopPropagation();e.stopImmediatePropagation();
+  var input=t;
+  safeVoice(f,input).then(function(){try{input.value=''}catch(err){}});
+  return;
+ }
+ /* বাকি অডিও ইনপুট (গান, দৃশ্যের কণ্ঠ, তাল) — বেশি বড় ফাইলে আগেই থামানো */
+ var acc=(t.getAttribute&&t.getAttribute('accept'))||'';
+ if(acc.indexOf('audio')>-1&&f.size>MAXMB*1024*1024){
+  e.stopPropagation();e.stopImmediatePropagation();
+  tst('ফাইল বেশি বড় ('+bn(Math.round(f.size/1048576))+' MB) — '+bn(MAXMB)+' MB-এর ছোট অডিও দিন');
+  try{t.value=''}catch(err){}
+ }
+},true);
+document.addEventListener('cancel',function(e){
+ if(e.target&&e.target.id==='voiceFile')tst('ভয়েস বাছাই বাতিল হয়েছে');
+},true);
+window.__bmAudioSafe={safeVoice:safeVoice};
+}catch(e){console.error('bmAudioSafe',e)}})();
+</script>
+<!-- অডিও-ভিডিও মেলানো (Abu, 2026-12-31): অডিও ফাইল যুক্ত করার পর
+     ভিডিওর সাথে মেলানোর অপশন ছিল না। এখন ভয়েস প্যানেলে স্পষ্ট
+     "🎚️ ভিডিওর সাথে অডিও মেলান" অংশ: শুরু আগে-পরে সরানো, গতি
+     কমিয়ে-বাড়িয়ে মেলানো, শুরু/শেষ ছাঁটাই, এক বাটনে অটো মেলানো।
+     অডিও যোগ করলেই অ্যাপ নিজে ভিডিওর সময়ের সাথে মিলিয়ে দেয়
+     (অটো ডিফল্ট), চাইলে হাতে বদলানো যায়। মেলানো অডিওই voiceBuf-এ
+     যায়, তাই প্রিভিউ ও সব ডাউনলোড পথে একই মেলানো অডিও থাকে। -->
+<style id="bm-audio-sync-css">
+#bmAudioSyncBox{margin:12px 0;padding:14px;border-radius:18px;
+ background:linear-gradient(160deg,rgba(139,18,245,.20),rgba(240,64,154,.12));
+ border:1.5px solid rgba(240,64,154,.45);color:#fff}
+#bmAudioSyncBox .as-head{display:flex;align-items:center;gap:8px}
+#bmAudioSyncBox .as-head b{font-size:15.5px}
+#bmAudioSyncBox .as-badge{margin-left:auto;font-size:11px;font-weight:800;
+ padding:3px 10px;border-radius:999px;background:linear-gradient(90deg,#8b12f5,#f0409a)}
+#bmAudioSyncBox .as-note{font-size:12.5px;line-height:1.55;opacity:.88;margin:7px 0 4px}
+#bmAudioSyncBox .as-status{font-size:13px;font-weight:800;margin:8px 0 2px;
+ padding:9px 11px;border-radius:12px;background:rgba(7,11,44,.55)}
+#bmAudioSyncBox .as-row{margin-top:11px}
+#bmAudioSyncBox .as-row label{display:flex;justify-content:space-between;align-items:center;
+ font-size:13.5px;font-weight:700;gap:8px}
+#bmAudioSyncBox .as-row input[type=number]{width:74px;flex:none;padding:7px 8px;
+ border-radius:10px;border:1.5px solid rgba(160,175,255,.5);
+ background:#0b1141;color:#fff;font:700 14px inherit;text-align:center}
+#bmAudioSyncBox .as-row input[type=range]{width:100%;height:32px;margin:2px 0 0;
+ accent-color:#f0409a;touch-action:pan-y}
+#bmAudioSyncBox .as-scale{display:flex;justify-content:space-between;
+ font-size:11px;opacity:.7;font-weight:700}
+#bmAudioSyncBox .as-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}
+#bmAudioSyncBox .as-btns button{min-height:48px;border-radius:14px;border:0;
+ font:800 14px inherit;font-family:inherit;color:#fff;cursor:pointer;padding:8px 6px}
+#bmAudioSyncBox .as-auto{grid-column:1/-1;
+ background:linear-gradient(90deg,#059669,#10c98a)!important}
+#bmAudioSyncBox .as-play{background:linear-gradient(90deg,#8b12f5,#f0409a)!important}
+#bmAudioSyncBox .as-reset{background:rgba(255,255,255,.12)!important;
+ border:1.5px solid rgba(160,175,255,.5)!important}
+#bmAudioSyncBox.as-off .as-row,#bmAudioSyncBox.as-off .as-btns{opacity:.45;pointer-events:none}
+html.bm-light #bmAudioSyncBox{color:#17204a;
+ background:linear-gradient(160deg,rgba(139,18,245,.12),rgba(240,64,154,.08))}
+html.bm-light #bmAudioSyncBox .as-status{background:rgba(255,255,255,.75)}
+html.bm-light #bmAudioSyncBox .as-row input[type=number]{background:#fff;color:#17204a}
+</style>
+<script id="bm-audio-sync-js">(function(){try{
+var original=null,ourOut=null,pendingUpload=0,applyTimer=null;
+var st={offset:0,rate:1,trimStart:0,trimEnd:0}; /* trimEnd 0 = শেষ পর্যন্ত */
+function bn(n){return String(n).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d]})}
+function fmt(s){s=Math.max(0,Math.round(s*10)/10);
+ var m=Math.floor(s/60),r=s-m*60;
+ return bn(m)+':'+bn(String(Math.floor(r)).padStart(2,'0'))+(r%1?'.'+bn(Math.round(r%1*10)):'')}
+function clamp(v,a,b){return Math.min(b,Math.max(a,v))}
+function videoTotal(){try{return (typeof project!=='undefined'&&project)?project.total:0}catch(e){return 0}}
+function origDur(){return original?original.duration:0}
+function trimDur(){if(!original)return 0;
+ var e=st.trimEnd>0?Math.min(st.trimEnd,origDur()):origDur();
+ return Math.max(.1,e-Math.min(st.trimStart,origDur()-.1))}
+function syncedDur(){return Math.max(0,st.offset)+trimDur()/st.rate}
+
+/* ---------- বাক্স ---------- */
+var box=document.createElement('div');box.id='bmAudioSyncBox';box.className='as-off';
+box.innerHTML=
+ '<div class="as-head"><b>🎚️ ভিডিওর সাথে অডিও মেলান</b><span class="as-badge">অটো</span></div>'+
+ '<div class="as-note">অডিও ফাইল যোগ করলেই অ্যাপ নিজে ভিডিওর সময়ের সাথে মিলিয়ে দেবে। '+
+ 'চাইলে নিচে হাতে আগে-পরে সরিয়ে, গতি বদলে বা কেটে ঠিক করে নিন — '+
+ 'প্রিভিউতে শুনে যাচাই করুন, ডাউনলোডেও এই মেলানো অডিওই যাবে।</div>'+
+ '<div class="as-status" id="asStatus">আগে উপরে অডিও ফাইল যোগ করুন</div>'+
+ '<div class="as-row"><label>⏩ অডিও শুরু আগে-পরে (সেকেন্ড)'+
+ '<input type="number" id="asOffsetNum" step="0.1" min="-10" max="10" value="0"></label>'+
+ '<input type="range" id="asOffset" min="-10" max="10" step="0.1" value="0" aria-label="অডিও শুরু আগে-পরে">'+
+ '<div class="as-scale"><span>আগে শুরু</span><span>পরে শুরু</span></div></div>'+
+ '<div class="as-row"><label>🐢🐇 অডিওর গতি (%)'+
+ '<input type="number" id="asRateNum" step="1" min="40" max="250" value="100"></label>'+
+ '<input type="range" id="asRate" min="40" max="250" step="1" value="100" aria-label="অডিওর গতি">'+
+ '<div class="as-scale"><span>ধীরে (লম্বা)</span><span>তাড়াতাড়ি (ছোট)</span></div></div>'+
+ '<div class="as-row"><label>✂️ শুরুর দিক কাটুন (সেকেন্ড)'+
+ '<input type="number" id="asTrimSNum" step="0.1" min="0" value="0"></label>'+
+ '<input type="range" id="asTrimS" min="0" max="10" step="0.1" value="0" aria-label="শুরুর দিক কাটুন"></div>'+
+ '<div class="as-row"><label>✂️ শেষের দিক কাটুন — অডিও শেষ হবে (সেকেন্ডে)'+
+ '<input type="number" id="asTrimENum" step="0.1" min="0" value="0"></label>'+
+ '<input type="range" id="asTrimE" min="0" max="10" step="0.1" value="0" aria-label="শেষের দিক কাটুন">'+
+ '<div class="as-scale"><span>আগে শেষ</span><span>পুরোটা</span></div></div>'+
+ '<div class="as-btns">'+
+ '<button type="button" class="as-auto" id="asAutoBtn">✅ ভিডিওর সময়ের সাথে অটো মেলান</button>'+
+ '<button type="button" class="as-play" id="asPlayBtn">▶ শুনে যাচাই করুন</button>'+
+ '<button type="button" class="as-reset" id="asResetBtn">↩ আগের মতো ফেরান</button>'+
+ '</div>';
+function place(){
+ /* সহজ ধাপের ভয়েস প্যানেল খোলা থাকলে বাক্স সেখানেই থাকবে */
+ var sheet=document.getElementById('bmSheet'),body=document.getElementById('bmSheetB'),
+     title=document.getElementById('bmSheetT');
+ if(sheet&&body&&sheet.classList.contains('open')&&title&&
+    title.textContent.indexOf('ভয়েস দিন')>-1){
+  if(box.parentNode!==body)body.append(box);
+  return true;
+ }
+ if(box.isConnected&&box.parentNode!==body)return true;
+ var msg=document.getElementById('voiceMsg');
+ if(msg&&msg.parentNode){msg.after(box);return true}
+ var vf=document.getElementById('voiceFile');
+ if(vf&&vf.parentNode){vf.after(box);return true}
+ return false;
+}
+place();addEventListener('load',place);
+var placeTries=0,placeIv=setInterval(function(){if(place()||++placeTries>15)clearInterval(placeIv)},700);
+function $(id){return document.getElementById(id)}
+
+/* ---------- মেলানো অডিও তৈরি ---------- */
+function render(){
+ if(!original)return null;
+ var sr=original.sampleRate;
+ var startS=clamp(st.trimStart,0,Math.max(0,origDur()-.1));
+ var endS=st.trimEnd>0?clamp(st.trimEnd,startS+.1,origDur()):origDur();
+ var offS=Math.max(0,st.offset);
+ /* ঋণাত্মক offset = অডিওর শুরু থেকে ততটুকু বাদ দিয়ে আগে শুরু */
+ if(st.offset<0)startS=clamp(startS-st.offset,0,Math.max(0,endS-.1));
+ var segLen=Math.max(.1,endS-startS);
+ var outDur=offS+segLen/st.rate;
+ var total=videoTotal();
+ if(total>0)outDur=Math.max(outDur,Math.min(total,outDur));
+ var outLen=Math.max(1,Math.ceil(outDur*sr));
+ var ctx=(typeof ac!=='undefined'&&ac)?ac:null;
+ if(!ctx)return null;
+ var out=ctx.createBuffer(1,outLen,sr),dst=out.getChannelData(0);
+ var chans=[];
+ for(var c=0;c<original.numberOfChannels;c++)chans.push(original.getChannelData(c));
+ var startI=Math.floor(startS*sr),offI=Math.floor(offS*sr);
+ var segI=Math.floor(segLen*sr);
+ for(var i=0;i<outLen-offI;i++){
+  var pos=i*st.rate;
+  if(pos>=segI)break;
+  var i0=startI+Math.floor(pos),frac=pos-Math.floor(pos),v=0;
+  for(var k=0;k<chans.length;k++){
+   var d=chans[k];
+   v+=(d[i0]*(1-frac)+(d[Math.min(i0+1,d.length-1)]||0)*frac)/chans.length;
+  }
+  dst[offI+i]=clamp(v,-1,1);
+ }
+ return out;
+}
+function apply(auto){
+ if(!original)return;
+ var out=render();if(!out)return;
+ ourOut=out;voiceBuf=out;
+ paint();
+ try{if(typeof updateHomeStatus==='function')updateHomeStatus()}catch(e){}
+ if(auto){try{toast('🎚️ অডিও ভিডিওর সময়ের সাথে মেলানো হয়েছে')}catch(e){}}
+}
+function scheduleApply(){
+ clearTimeout(applyTimer);
+ applyTimer=setTimeout(function(){apply(false)},180);
+}
+function autoFit(){
+ if(!original)return;
+ var total=videoTotal();
+ if(total>0){
+  st.rate=clamp(trimDur()/Math.max(.5,total-Math.max(0,st.offset)),.4,2.5);
+ }else st.rate=1;
+ syncControls();apply(true);
+}
+
+/* ---------- নিয়ন্ত্রণ ---------- */
+function paint(){
+ var s=$('asStatus');if(!s)return;
+ if(!original){s.textContent='আগে উপরে অডিও ফাইল যোগ করুন';box.classList.add('as-off');return}
+ box.classList.remove('as-off');
+ var total=videoTotal();
+ s.textContent='🎬 ভিডিও '+(total?fmt(total):'—')+' · 🎙️ অডিও '+fmt(origDur())+
+  ' · ✅ মেলানো '+fmt(syncedDur())+' (গতি '+bn(Math.round(st.rate*100))+'%)';
+}
+function syncControls(){
+ if(!$('asOffset'))return;
+ $('asOffset').value=st.offset;$('asOffsetNum').value=Math.round(st.offset*10)/10;
+ $('asRate').value=Math.round(st.rate*100);$('asRateNum').value=Math.round(st.rate*100);
+ var d=origDur();
+ $('asTrimS').max=Math.max(1,Math.floor(d));$('asTrimE').max=Math.max(1,Math.ceil(d));
+ $('asTrimS').value=st.trimStart;$('asTrimSNum').value=Math.round(st.trimStart*10)/10;
+ var e=st.trimEnd>0?st.trimEnd:d;
+ $('asTrimE').value=e;$('asTrimENum').value=Math.round(e*10)/10;
+ paint();
+}
+function bind(rangeId,numId,get,set){
+ var r=$(rangeId),n=$(numId);if(!r||!n)return;
+ /* স্লাইডারে স্ক্রল করলে মান বদলাবে না — শুধু ধরে টানলে (touch-action:pan-y) */
+ r.addEventListener('input',function(){set(parseFloat(r.value));n.value=r.value;paint();scheduleApply()});
+ n.addEventListener('change',function(){
+  var v=parseFloat(n.value);if(!isFinite(v))v=get();
+  set(v);syncControls();apply(false);
+ });
+}
+bind('asOffset','asOffsetNum',function(){return st.offset},
+ function(v){st.offset=clamp(v,-10,10)});
+bind('asRate','asRateNum',function(){return st.rate*100},
+ function(v){st.rate=clamp(v,40,250)/100});
+bind('asTrimS','asTrimSNum',function(){return st.trimStart},
+ function(v){st.trimStart=clamp(v,0,Math.max(0,origDur()-.1))});
+bind('asTrimE','asTrimENum',function(){return st.trimEnd>0?st.trimEnd:origDur()},
+ function(v){st.trimEnd=(v>=origDur()-.05)?0:clamp(v,st.trimStart+.1,origDur())});
+$('asAutoBtn').addEventListener('click',function(){
+ if(!original){try{toast('আগে অডিও ফাইল যোগ করুন')}catch(e){}return}
+ if(!videoTotal()){try{toast('আগে ভিডিও তৈরি করুন, তারপর অটো মেলান')}catch(e){}return}
+ autoFit();
+});
+$('asResetBtn').addEventListener('click',function(){
+ if(!original)return;
+ st={offset:0,rate:1,trimStart:0,trimEnd:0};
+ syncControls();apply(false);
+ try{toast('অডিও আগের মতো ফেরানো হয়েছে')}catch(e){}
+});
+$('asPlayBtn').addEventListener('click',function(){
+ if(!original){try{toast('আগে অডিও ফাইল যোগ করুন')}catch(e){}return}
+ apply(false);
+ try{
+  if(typeof seekTo==='function')seekTo(0);
+  if(typeof startPlay==='function')startPlay(0);
+ }catch(e){}
+});
+
+/* ---------- অডিও যোগ ধরো, অটো মেলাও ---------- */
+window.addEventListener('change',function(e){
+ if(e.target&&e.target.id==='voiceFile'&&e.target.files&&e.target.files.length)
+  pendingUpload=Date.now();
+},true);
+setInterval(function(){
+ place();
+ if(typeof voiceBuf==='undefined'||!voiceBuf)return;
+ if(pendingUpload&&Date.now()-pendingUpload<90000&&voiceBuf!==original&&voiceBuf!==ourOut){
+  /* নতুন আপলোড করা অডিও এসেছে — এটাই আসল, অটো মেলাও */
+  pendingUpload=0;original=voiceBuf;
+  st={offset:0,rate:1,trimStart:0,trimEnd:0};
+  place();syncControls();
+  if(videoTotal()>0)autoFit();else{apply(false);paint()}
+  return;
+ }
+ if(pendingUpload&&Date.now()-pendingUpload>=90000)pendingUpload=0;
+},600);
+paint();
+window.__bmAudioSync={
+ get state(){return Object.assign({},st)},
+ get hasOriginal(){return !!original},
+ get syncedDuration(){return syncedDur()},
+ autoFit:autoFit,apply:function(){apply(false)},
+ set:function(p){Object.assign(st,p||{});syncControls();apply(false)}
+};
+}catch(e){console.error('bmAudioSync',e)}})();</script>
+
+<!-- টোস্ট বার্তা: ছোট প্রফেশনাল বার (Abu, 2026-12-31) -->
+<style>
+#toast{position:fixed!important;left:50%!important;bottom:calc(82px + env(safe-area-inset-bottom))!important;
+transform:translate(-50%,10px)!important;z-index:200!important;background:rgba(17,23,56,.96)!important;
+color:#fff!important;font-weight:600!important;font-size:12.5px!important;line-height:1.4!important;
+padding:8px 14px!important;border-radius:12px!important;border:1px solid rgba(255,255,255,.16)!important;
+box-shadow:0 8px 22px rgba(0,0,0,.38)!important;opacity:0;pointer-events:none!important;
+transition:opacity .22s ease,transform .22s ease!important;max-width:min(92vw,420px)!important;
+width:max-content!important;text-align:center!important;display:-webkit-box!important;
+-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important}
+#toast.show{opacity:1!important;transform:translate(-50%,0)!important}
+html.bm-light #toast{background:rgba(23,32,74,.96)!important;color:#fff!important;
+border-color:rgba(23,32,74,.25)!important;box-shadow:0 8px 22px rgba(23,32,74,.30)!important}
+</style>
+<script>
+(function(){try{
+var prevToast=window.toast,timer=null;
+function shorten(t){
+ t=String(t==null?'':t).trim();
+ t=t.replace(/\s*—\s*এখন[^—]*করা যাবে\s*$/,'');
+ t=t.replace(/\s*—\s*চাপলেই[^—]*$/,'');
+ if(t.length>72){
+  var cut=t.split(/\s+—\s+/)[0];
+  if(cut.length>=18&&cut.length<=72)t=cut;
+  else t=t.slice(0,69).trim()+'…';
+ }
+ return t;
+}
+window.toast=function(text){
+ var t=shorten(text);
+ if(t==='আগে ভিডিওর বিষয় লিখুন'&&prevToast)return prevToast.apply(this,arguments);
+ var el=document.getElementById('toast');if(!el)return;
+ el.textContent=t;el.classList.add('show');
+ clearTimeout(timer);
+ timer=setTimeout(function(){el.classList.remove('show')},t.length>42?2600:2000);
+};
+window.__bmToast={shorten:shorten};
+}catch(e){console.error('bmToast',e)}})();
+</script>
+
+<!-- বার্তা ও লোডিং: প্রফেশনাল ছোট ডিজাইন (Abu, 2026-12-31) -->
+<style>
+#toast{background:linear-gradient(135deg,rgba(23,32,74,.97),rgba(17,23,56,.97))!important;
+color:#fff!important;font-size:13px!important;font-weight:600!important;line-height:1.45!important;
+padding:9px 15px!important;border-radius:14px!important;max-width:min(88vw,360px)!important;
+border:1px solid rgba(255,255,255,.18)!important;border-left:3px solid #f0409a!important;
+box-shadow:0 10px 26px rgba(0,0,0,.42)!important;bottom:calc(84px + env(safe-area-inset-bottom))!important}
+html.bm-light #toast{background:linear-gradient(135deg,rgba(23,32,74,.97),rgba(30,41,96,.97))!important;color:#fff!important}
+#bmLoadBar{position:fixed;top:0;left:0;height:3px;width:100%;z-index:300;pointer-events:none;
+overflow:hidden;opacity:0;transition:opacity .2s ease}
+#bmLoadBar.on{opacity:1}
+#bmLoadBar i{display:block;height:100%;width:38%;border-radius:99px;
+background:linear-gradient(90deg,#7c4dff,#f0409a,#ffb020);animation:bmLoadSlide 1.05s ease-in-out infinite}
+@keyframes bmLoadSlide{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
+button.bm-busy{position:relative!important}
+button.bm-busy::after{content:"";position:absolute;right:9px;top:50%;width:15px!important;height:15px!important;min-width:15px!important;max-width:15px!important;min-height:15px!important;max-height:15px!important;aspect-ratio:1!important;margin-top:-8px;
+border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;
+animation:bmBtnSpin .7s linear infinite;pointer-events:none;z-index:2}
+@keyframes bmBtnSpin{to{transform:rotate(360deg)}}
+</style>
+<script>
+(function(){try{
+var bar=document.createElement('div');bar.id='bmLoadBar';bar.innerHTML='<i></i>';
+document.body.appendChild(bar);
+var count=0,shownAt=0,hideTimer=null,showTimer=null;
+function paint(){
+ if(count>0){clearTimeout(hideTimer);hideTimer=null;
+  if(!bar.classList.contains('on')){shownAt=Date.now();bar.classList.add('on')}}
+ else{var wait=Math.max(0,550-(Date.now()-shownAt));
+  clearTimeout(hideTimer);hideTimer=setTimeout(function(){bar.classList.remove('on')},wait)}
+}
+function show(){count++;paint()}
+function hide(){count=Math.max(0,count-1);paint()}
+window.__bmLoading={show:show,hide:hide,get active(){return count>0}};
+/* নেটওয়ার্ক কাজে লোডিং দাগ */
+if(window.fetch&&!window.__bmFetchWrapped){window.__bmFetchWrapped=1;
+ var of=window.fetch;
+ window.fetch=function(){show();var p;
+  try{p=of.apply(this,arguments)}catch(e){hide();throw e}
+  return Promise.resolve(p).then(function(r){hide();return r},function(e){hide();throw e})};
+}
+/* ক্লিকের পর কাজ চললে বাটনে ছোট ঘূর্ণি + উপরে দাগ; বড় বার্তা নয় */
+var busyBtns=[],clickShown=false;
+function clearBusy(){busyBtns.forEach(function(b){b.classList.remove('bm-busy')});busyBtns=[];
+ clearTimeout(showTimer);showTimer=null;if(clickShown){clickShown=false;hide()}}
+document.addEventListener('click',function(e){
+ var b=e.target&&e.target.closest?e.target.closest('button,[role="button"]'):null;
+ if(!b||b.disabled||b.closest('#bottomnav'))return;
+ clearTimeout(showTimer);
+ showTimer=setTimeout(function(){
+  if(!document.body.contains(b))return;
+  b.classList.add('bm-busy');if(busyBtns.indexOf(b)<0)busyBtns.push(b);if(!clickShown){clickShown=true;show()}
+  setTimeout(clearBusy,9000);
+ },260);
+},true);
+/* টোস্ট: সব পথেই ছোট, লম্বা লেখা কাটা, ইনলাইন স্টাইল মুছে ফেলা */
+var prevToast=window.toast;
+function shorten(t){
+ t=String(t==null?'':t).trim();
+ t=t.replace(/\s*—\s*এখন[^—]*করা যাবে\s*$/,'');
+ t=t.replace(/\s*—\s*চাপলেই[^—]*$/,'');
+ t=t.replace(/\s*—\s*শেষ হলে[^—]*$/,'');
+ if(t.length>64){var cut=t.split(/\s+—\s+/)[0];
+  t=(cut.length>=14&&cut.length<=64)?cut:t.slice(0,61).trim()+'…'}
+ return t;
+}
+window.toast=function(text){
+ clearBusy();
+ var t=shorten(text);
+ if(t==='আগে ভিডিওর বিষয় লিখুন'&&prevToast)return prevToast.apply(this,arguments);
+ var el=document.getElementById('toast');if(!el)return;
+ el.removeAttribute('style');el.textContent=t;el.classList.add('show');
+ clearTimeout(window.__bmToastTimer);
+ window.__bmToastTimer=setTimeout(function(){el.classList.remove('show')},t.length>40?2400:1900);
+};
+/* অন্য কোনো স্তর ইনলাইন স্টাইল বসালেও সাদা বড় আকার ফিরবে না */
+var tel=document.getElementById('toast');
+if(tel&&window.MutationObserver){
+ new MutationObserver(function(){if(tel.hasAttribute('style'))tel.removeAttribute('style')})
+  .observe(tel,{attributes:true,attributeFilter:['style']});
+}
+window.__bmToast2={shorten:shorten};
+}catch(e){console.error('bmLoading',e)}})();
+</script>
 </body>
 
 
