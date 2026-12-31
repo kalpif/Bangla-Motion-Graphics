@@ -81379,8 +81379,11 @@ function buildPage(){
 function buildEntry(){
  const home=document.querySelector('[data-screen="home"]');
  if(!home)return null;
+ /* Abu (2026-12-31): রেডিমেট স্টক JSON Prompts ও স্টক লাইব্রেরি
+    কার্ডের ঠিক নিচে, ক্যাটাগরির উপরে থাকবে। */
+ const two=home.querySelector('#nh .two')||home.querySelector('.two');
  let e=$id('rsEntry');
- if(e)return e;
+ if(e){if(two&&e.previousElementSibling!==two)two.after(e);return e}
  e=document.createElement('button');e.type='button';e.id='rsEntry';
  e.setAttribute('aria-label','রেডিমেট ভিডিও স্টক খুলুন');
  e.innerHTML='<span class="rs-eic">🎬</span>'+
@@ -81390,8 +81393,9 @@ function buildEntry(){
   '<span class="rs-ecount"></span></span>'+
   '<span class="rs-earr">›</span>';
  e.onclick=openPage;
- const anchor=home.querySelector('.steps4');
- if(anchor&&anchor.parentNode===home)anchor.after(e);else home.append(e);
+ if(two)two.after(e);
+ else{const anchor=home.querySelector('.steps4');
+  if(anchor&&anchor.parentNode===home)anchor.after(e);else home.append(e)}
  return e;
 }
 function place(){
@@ -91861,7 +91865,11 @@ if(pv&&card&&!$('bmSteps')){
           ()=>{closeSheet();if(typeof showScreen==='function')showScreen('download')}),
         act('🖼️','থাম্বনেইল ছবি','ভিডিওর কভার ছবি নামান','',
           ()=>{closeSheet();if(typeof showScreen==='function')showScreen('download');
-            setTimeout(()=>{const t=$('thumbBtn');if(t)t.scrollIntoView({block:'center'})},350)}));
+            setTimeout(()=>{const t=$('thumbBtn');if(t)t.scrollIntoView({block:'center'})},350)}),
+        act('📐','ভিডিওর সাইজ (Ratio)','9:16, 16:9, 1:1 — সাইজ বদলান','',
+          ()=>openGroup('ratio')),
+        act('⚙️','সব ডাউনলোড অপশন','মান, SRT, অডিও, সব সাইজ, শেয়ার','',
+          ()=>{closeSheet();if(typeof showScreen==='function')showScreen('download')}));
     }}
   };
   function openPanel(key){
@@ -91944,6 +91952,289 @@ try{
   }
 }catch(e){console.error('bmTidyHome',e)}
 }catch(e){console.error('bmTidy',e)}})();</script>
+<style id="bm-editor-buttons-pro-style">
+/* এডিটর টুলবারের সব বাটন প্রফেশনাল ডিজাইন (Abu, 2026-12-31):
+   সমান মাপের টাইল, একই ধাঁচের লাইন আইকন রঙিন চিপে, স্পষ্ট লেখা,
+   সক্রিয় বাটনে গ্রেডিয়েন্ট আভা। স্লাইডে শেষ বাটন পর্যন্ত পুরো দেখা যায়,
+   অর্ধেক কাটা আটকে থাকে না (আগের ফেড-মাস্ক সরানো)। */
+#app .pv-ed .pv-bar{gap:6px!important;padding:8px!important;
+  -webkit-mask-image:none!important;mask-image:none!important;
+  scroll-padding:8px;border-radius:20px!important;
+  background:linear-gradient(180deg,#131b52,#0b1240)!important;
+  border:1px solid #2c3880!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 10px 26px rgba(0,0,0,.35)}
+#app .pv-ed .pv-bar::after{content:'';flex:0 0 2px}
+#app .pv-ed .pv-bar button{flex:0 0 68px!important;width:68px!important;
+  height:68px!important;min-height:68px!important;padding:7px 2px 6px!important;
+  display:flex!important;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;border-radius:16px!important;position:relative;
+  background:rgba(255,255,255,.04)!important;
+  border:1px solid rgba(160,175,255,.16)!important;
+  color:#dbe2ff!important;box-shadow:none!important;
+  transition:background .18s ease,box-shadow .18s ease,transform .14s ease}
+#app .pv-ed .pv-bar button:active{transform:scale(.93)}
+#app .pv-ed .pv-bar button .ed-chip{display:grid;place-items:center;
+  width:37px;height:37px;border-radius:12px;flex:0 0 auto;
+  background:linear-gradient(145deg,
+    color-mix(in srgb,var(--tc,#8fa0e8) 34%,transparent),
+    color-mix(in srgb,var(--tc,#8fa0e8) 15%,transparent));
+  border:1px solid color-mix(in srgb,var(--tc,#8fa0e8) 48%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 10px rgba(0,0,0,.28);
+  transition:background .18s ease,box-shadow .18s ease}
+#app .pv-ed .pv-bar button .ed-chip svg{width:21px;height:21px;margin:0!important;
+  fill:none;stroke:var(--tc,#c9d2f7);stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round}
+#app .pv-ed .pv-bar button .ed-lb{display:block;font-size:10.5px!important;
+  font-weight:800!important;line-height:1.2;white-space:nowrap}
+#app .pv-ed .pv-bar button.ed-on{background:linear-gradient(135deg,#8b12f5,#f0409a)!important;
+  border-color:rgba(255,255,255,.35)!important;color:#fff!important;
+  box-shadow:0 8px 20px rgba(240,64,154,.5)!important;transform:translateY(-1px)}
+#app .pv-ed .pv-bar button.ed-on .ed-chip{background:rgba(255,255,255,.24);
+  border-color:rgba(255,255,255,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+#app .pv-ed .pv-bar button.ed-on .ed-chip svg{stroke:#fff!important}
+#app .pv-ed .pv-bar #bmEditToggle .ed-dot{top:6px;right:6px;z-index:2}
+#app .pv-ed.ed-open .pv-bar button{min-height:68px!important}
+html.bm-light #app .pv-ed .pv-bar{background:linear-gradient(180deg,#ffffff,#eef1ff)!important;
+  border-color:#d9def5!important;box-shadow:0 8px 22px rgba(60,70,140,.14)}
+html.bm-light #app .pv-ed .pv-bar button{background:#f4f6ff!important;
+  border-color:#dfe5f8!important;color:#33406e!important}
+html.bm-light #app .pv-ed .pv-bar button.ed-on{
+  background:linear-gradient(135deg,#8b12f5,#f0409a)!important;color:#fff!important}
+@media (prefers-reduced-motion:reduce){
+  #app .pv-ed .pv-bar button{transition:none}}
+</style>
+<script id="bm-editor-buttons-pro-js">(()=>{try{
+/* সব টুলবার বাটনে একই ধাঁচের লাইন আইকন + রঙিন চিপ + নাম।
+   বাটন বদলানো হয় না, শুধু ভিতরের সাজ — সব হ্যান্ডলার আগের মতোই। */
+const scr=document.querySelector('.screen[data-screen=preview]');
+if(!scr)return;
+const bar=scr.querySelector('.pv-bar');if(!bar)return;
+const ICONS={
+ edit:['#f5c542','<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'],
+ scene:['#ff6fae','<path d="M4 5h16v14H4z"/><path d="M4 9.5h16M8.5 5v4.5M15.5 5v4.5"/>'],
+ voice:['#35d0ff','<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'],
+ subtitle:['#2ee6a0','<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/>'],
+ color:['#c77dff','<path d="M12 3a9 9 0 1 0 0 18c1.3 0 2-.9 2-2 0-.8-.5-1.4.3-2.2.7-.7 1.7-.8 2.7-.8A4 4 0 0 0 21 12c0-5-4-9-9-9z"/><circle cx="7.5" cy="10.5" r=".6"/><circle cx="12" cy="7.5" r=".6"/><circle cx="16.5" cy="10.5" r=".6"/>'],
+ bg:['#38bdf8','<path d="M4 5h16v14H4z"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17.5l5-4.5 4 3 3-2.5 4 3.5"/>'],
+ char:['#fb923c','<circle cx="12" cy="8" r="3.6"/><path d="M5 20.5c1.4-3.6 4-5.5 7-5.5s5.6 1.9 7 5.5"/>'],
+ camera:['#60a5fa','<path d="M3 8h12v8H3z"/><path d="M15 11.2 21 8v8l-6-3.2"/>'],
+ music:['#f0409a','<path d="M9.5 18V6l10-2v11"/><circle cx="7" cy="18" r="2.6"/><circle cx="17" cy="15" r="2.6"/>'],
+ media:['#fbbf24','<path d="M4 5h16v14H4z"/><path d="M12 9v6M9 12h6"/>'],
+ story:['#a3e635','<path d="M12 6.5C10 5 7.5 4.3 4 4.3v14c3.5 0 6 .7 8 2.2 2-1.5 4.5-2.2 8-2.2v-14c-3.5 0-6 .7-8 2.2z"/><path d="M12 6.5v14"/>'],
+ ratio:['#2dd4bf','<path d="M4 6h16v12H4z"/><path d="M8 10V9h2M16 14v1h-2"/>'],
+ download:['#34d399','<path d="M12 4v10.5M7.5 11 12 15.5 16.5 11"/><path d="M5 20h14"/>'],
+ options:['#a5b4fc','<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><path d="M15 4.5v5M9 14.5v5"/>'],
+ help:['#fde047','<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5A2.5 2.5 0 1 1 13 11.8c-.7.3-1 .8-1 1.7"/><path d="M12 17h.01"/>']
+};
+const clean=s=>(s||'').replace(/[^\p{L}\p{M}\p{N} ]/gu,'').replace(/\s+/g,' ').trim();
+[...bar.querySelectorAll('button')].forEach(b=>{
+ const key=b.id==='bmEditToggle'?'edit':b.dataset.edGroup;
+ const spec=ICONS[key];if(!spec)return;
+ const label=clean(b.textContent)||key;
+ b.style.setProperty('--tc',spec[0]);
+ b.innerHTML=(key==='edit'?'<span class="ed-dot" aria-hidden="true"></span>':'')+
+  '<span class="ed-chip" aria-hidden="true"><svg viewBox="0 0 24 24">'+spec[1]+'</svg></span>'+
+  '<span class="ed-lb">'+label+'</span>';
+});
+/* সক্রিয় বাটন যেন কাটা অবস্থায় না থাকে — নিজে স্লাইড করে পুরো দেখায় */
+bar.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ setTimeout(()=>b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'}),60);
+});
+window.__editorButtonsPro={count:bar.querySelectorAll('button .ed-chip').length};
+}catch(e){console.error('editorButtonsPro',e)}})();</script>
+<style id="bm-preview-compact-style">
+/* প্রিভিউতে ভিডিও সবচেয়ে বড়, বাটন ছোট ও মানানসই (Abu, 2026-12-31):
+   গাইড/ধাপ/ভয়েস আপলোড/টুলবার ছোট করে জায়গা ভিডিওকে দেওয়া।
+   নিচের বড় "ডাউনলোডে যান" সরানো — ডাউনলোড শুধু সহজ ধাপের
+   ৫ নম্বর বাটনে, একই ফাংশন দুই জায়গায় নয়। */
+#app .pv-ed #previewCard>[data-go=download]{display:none!important}
+#app .pv-ed>.guide.bm-guide{margin:0 0 6px!important;padding:6px 10px!important;
+  border-radius:16px!important}
+#app .pv-ed>.guide.bm-guide .bm-guide-head{min-height:34px!important}
+#app .pv-ed #filmstripBox{margin:6px 0 0!important;padding:5px 10px!important;
+  border-radius:14px!important}
+#app .pv-ed .controls{margin:6px 0 0!important;gap:7px!important}
+#app .pv-ed .controls button{min-height:42px!important;padding:6px 8px!important;
+  font-size:13.5px!important;border-radius:14px!important}
+#app .pv-ed #seek{margin:8px 0 2px!important}
+#app .pv-ed .pv-time{padding:6px 10px 8px!important;margin-top:6px!important;
+  border-radius:16px!important}
+#app .pv-ed .bm-steps{margin:6px 0 0!important}
+#app .pv-ed .bm-steps-t{font-size:12.5px!important;margin:0 2px 5px!important}
+#app .pv-ed .bm-steps-t small{font-size:10.5px!important}
+#app .pv-ed .bm-steps-row{gap:6px!important}
+#app .pv-ed .bm-step{min-height:48px!important;padding:5px 1px 4px!important;
+  border-radius:13px!important;font-size:10.5px!important;gap:2px!important}
+#app .pv-ed .bm-step .ic{font-size:17px!important}
+#app .pv-ed .bm-step .n{width:15px!important;height:15px!important;
+  top:4px!important;left:4px!important;font-size:9.5px!important}
+#app .pv-ed .bm-voice-up{min-height:40px!important;margin:6px 0 0!important;
+  padding:6px 10px!important;border-radius:13px!important;font-size:14.5px!important}
+#app .pv-ed .bm-voice-up small{font-size:10.5px!important}
+#app .pv-ed .pv-bar{margin:7px 0 0!important;padding:6px!important;
+  border-radius:17px!important}
+#app .pv-ed .pv-bar button{flex:0 0 62px!important;width:62px!important;
+  height:60px!important;min-height:60px!important;padding:5px 1px 4px!important;
+  border-radius:14px!important;gap:3px!important}
+#app .pv-ed .pv-bar button .ed-chip{width:32px!important;height:32px!important;
+  border-radius:10px!important}
+#app .pv-ed .pv-bar button .ed-chip svg{width:19px!important;height:19px!important}
+#app .pv-ed .pv-bar button .ed-lb{font-size:10px!important}
+#app .pv-ed.ed-open .pv-bar button{min-height:60px!important}
+#app .pv-ed .stagewrap{flex:1 1 auto!important;min-height:0!important}
+</style>
+<style id="bm-netbar-sidebar-style">
+/* ইন্টারনেট বার ডিসপ্লেতে নয়, শুধু সাইডবারে সেটিংসের নিচে (Abu, 2026-12-31) */
+#bmSidebar #netBar{margin:0 0 8px!important;width:100%;box-sizing:border-box;
+  border-radius:18px!important;padding:10px 10px 10px 14px!important}
+</style>
+<script id="bm-netbar-sidebar-js">(()=>{try{
+const strip=document.getElementById('netBar');
+const side=document.getElementById('bmSidebar');
+if(!strip||!side||strip.closest('#bmSidebar'))return;
+const items=[...side.querySelectorAll('.sb-item')];
+const settings=items.find(b=>(b.dataset.label||'').trim()==='সেটিংস');
+if(settings)settings.after(strip);
+else{const nav=side.querySelector('#bmSideNav');if(nav)nav.append(strip)}
+window.__netBarSidebar={moved:!!strip.closest('#bmSidebar')};
+}catch(e){console.error('netBarSidebar',e)}})();</script>
+<!-- ব্রাউজ প্রফেশনাল + রেডিমেট লোগো (Abu, 2026-12-31) -->
+<style id="bm-browse-pro-css">
+/* রেডিমেট ভিডিও স্টক: পাশে মেইন লোগো, ব্যাকগ্রাউন্ড ছাড়া */
+#rsEntry .rs-eic{width:68px!important;height:60px!important;border-radius:0!important;
+ background:var(--bms-logo-full) center/contain no-repeat!important;
+ font-size:0!important;color:transparent!important;box-shadow:none!important;
+ filter:drop-shadow(0 4px 9px rgba(139,18,245,.5))}
+#bmSidebar [data-rs-side] .ic{background:var(--bms-logo-full) center/contain no-repeat!important;
+ font-size:0!important;color:transparent!important;box-shadow:none!important}
+#rsPage .rs-ptx h2{display:flex;align-items:center;gap:9px}
+#rsPage .rs-ptx h2::before{content:"";flex:none;width:46px;height:42px;
+ background:var(--bms-logo-full) center/contain no-repeat;
+ filter:drop-shadow(0 3px 7px rgba(139,18,245,.5))}
+
+/* ব্রাউজ পেজ: প্রফেশনাল মোবাইল-অ্যাপ গোছানো */
+[data-screen="prompt"] #ph{height:74px!important;min-height:0!important;border-radius:18px;overflow:hidden}
+[data-screen="prompt"] #ph .phs{height:74px!important;min-height:0!important;padding:10px 14px!important}
+[data-screen="prompt"] #ph .phs b{font-size:19px!important;line-height:1.15!important}
+[data-screen="prompt"] #ph .phs em{font-size:19px!important}
+[data-screen="prompt"] #ph .phs small{font-size:11.5px!important;margin-top:2px!important}
+[data-screen="prompt"] #ps{margin:2px 2px 0}
+.bm-step-h{display:flex;align-items:center;gap:9px;grid-column:1/-1;margin:8px 2px 0}
+.bm-step-h:first-child{margin-top:0}
+.bm-step-h i{flex:none;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;
+ font-style:normal;font-weight:800;font-size:14px;color:#fff;
+ background:linear-gradient(145deg,#8b12f5,#f0409a);
+ box-shadow:0 4px 11px rgba(240,64,154,.45),inset 0 1px 0 rgba(255,255,255,.35)}
+.bm-step-h b{font-size:16.5px;letter-spacing:.1px}
+.bm-step-h small{margin-left:auto;font-size:11.5px;opacity:.72;font-weight:600;white-space:nowrap}
+[data-screen="prompt"] .card{row-gap:10px!important;column-gap:10px!important;padding:13px!important}
+[data-screen="prompt"] .card>.pn{grid-column:1/-1}
+[data-screen="prompt"] .card>.pn:not(.ai){padding:13px!important;border-radius:18px!important}
+[data-screen="prompt"] #bmDictRow{gap:9px!important}
+[data-screen="prompt"] #topic{min-height:52px!important;border-radius:15px!important;font-size:16px!important}
+[data-screen="prompt"] #bmDictBtn{min-height:52px!important;border-radius:15px!important}
+/* আইডিয়া ও সাম্প্রতিক বাক্স: ভাঁজ করা সারি, চাপলেই খোলে */
+#bmIdeaBox,#bmTopicsBox{border-radius:16px!important;padding:0!important;overflow:hidden;margin-top:10px!important}
+#bmIdeaBox .id-head,#bmTopicsBox .tp-head{display:flex;align-items:center;gap:8px;
+ padding:13px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#bmIdeaBox .id-title,#bmTopicsBox .tp-title{font-size:15.5px!important;font-weight:800}
+#bmIdeaBox .bm-chev,#bmTopicsBox .bm-chev{margin-left:auto;flex:none;width:26px;height:26px;
+ border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:800;
+ background:rgba(139,18,245,.28);color:#e9d5ff;transition:transform .2s ease}
+#bmIdeaBox.bm-open .bm-chev,#bmTopicsBox.bm-open .bm-chev{transform:rotate(180deg)}
+#bmIdeaBox:not(.bm-open)>*:not(.id-head),
+#bmTopicsBox:not(.bm-open)>*:not(.tp-head){display:none!important}
+#bmIdeaBox.bm-open>*:not(.id-head),#bmTopicsBox.bm-open>*:not(.tp-head){margin-left:14px;margin-right:14px}
+#bmIdeaBox.bm-open>:last-child,#bmTopicsBox.bm-open>:last-child{margin-bottom:14px}
+#bmIdeaBtn{min-height:50px!important;border-radius:15px!important;font-size:16px!important}
+#bmTpFavNow{min-height:40px!important;border-radius:13px!important}
+/* পছন্দের টাইল: সমান প্রফেশনাল কার্ড */
+[data-screen="prompt"] .tile{min-height:60px!important;border-radius:17px!important;
+ padding:9px 12px 9px 52px!important;position:relative;text-align:left;
+ border:1px solid rgba(148,130,255,.35)!important;
+ box-shadow:0 5px 14px rgba(4,6,30,.35),inset 0 1px 0 rgba(255,255,255,.07)}
+[data-screen="prompt"] .tile::before{position:absolute;left:10px;top:50%;transform:translateY(-50%);
+ width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-size:18px;
+ background:linear-gradient(145deg,rgba(139,18,245,.5),rgba(240,64,154,.4))}
+[data-screen="prompt"] .tile small{font-size:11.5px!important;opacity:.75;font-weight:700}
+[data-screen="prompt"] .tile strong{font-size:15.5px!important}
+[data-screen="prompt"] .tile.wide{grid-column:1/-1;min-height:54px!important}
+[data-screen="prompt"] .bm-fold{grid-column:1/-1;border-radius:17px!important}
+[data-screen="prompt"] .pn.ai{border-radius:18px!important;padding:13px!important;
+ border:1px solid rgba(148,130,255,.35)!important}
+[data-screen="prompt"] .airow{gap:9px!important}
+[data-screen="prompt"] .airow button{min-height:50px!important;border-radius:15px!important;
+ font-size:13px!important;padding-left:4px!important;padding-right:4px!important;font-weight:800;
+ box-shadow:0 6px 15px rgba(4,6,30,.4),inset 0 1px 0 rgba(255,255,255,.25)}
+[data-screen="prompt"] .airow button:active{transform:scale(.96)}
+[data-screen="prompt"] [data-go="create"]{grid-column:1/-1;min-height:52px!important;
+ border-radius:15px!important;font-size:16px!important;font-weight:800}
+[data-screen="prompt"] .card>details{grid-column:1/-1;border-radius:15px!important}
+[data-screen="prompt"] .card>details summary{padding:13px 14px!important;font-weight:700;cursor:pointer}
+[data-screen="prompt"] .msg{grid-column:1/-1}
+/* লাইট মোড */
+html.bm-light [data-screen="prompt"] .tile{border-color:rgba(109,40,217,.28)!important;
+ box-shadow:0 5px 14px rgba(76,29,149,.14)}
+html.bm-light #bmIdeaBox .bm-chev,html.bm-light #bmTopicsBox .bm-chev{
+ background:rgba(139,18,245,.16);color:#6d28d9}
+html.bm-light [data-screen="prompt"] .pn.ai{border-color:rgba(109,40,217,.25)!important}
+/* ভাঁজের মাথা ছোট ও সারিবদ্ধ */
+#bmIdeaBox .id-head,#bmTopicsBox .tp-head{flex-wrap:wrap;row-gap:8px}
+#bmIdeaBox .id-title,#bmTopicsBox .tp-title{flex:1 1 auto;order:1}
+#bmIdeaBox .bm-chev,#bmTopicsBox .bm-chev{order:2;margin-left:0}
+#bmIdeaCat{order:3}
+#bmTpFavNow{order:3;width:auto!important;min-height:36px!important;
+ padding:7px 14px!important;font-size:13.5px!important;border-radius:999px!important}
+[data-screen="prompt"] .tile::before{left:10px!important;top:50%!important;
+ transform:translateY(-50%)!important;margin-top:0!important;width:34px!important;height:34px!important}
+[data-screen="prompt"] .airow button{font-size:12.5px!important;white-space:nowrap!important;letter-spacing:0!important}
+
+
+</style>
+<script id="bm-browse-pro-js">(()=>{try{
+function stepH(n,title,sub){
+ const d=document.createElement('div');d.className='bm-step-h';d.dataset.bmStep=n;
+ d.innerHTML='<i>'+n+'</i><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'');
+ return d;
+}
+function setup(){
+ const sc=document.querySelector('[data-screen="prompt"]');
+ if(!sc)return;
+ const card=sc.querySelector('.card');
+ if(card&&!card.querySelector('[data-bm-step]')){
+  const pn=card.querySelector('.pn:not(.ai)');
+  const tile=card.querySelector('.tile');
+  const ai=card.querySelector('.pn.ai');
+  if(pn)pn.before(stepH('১','বিষয় লিখুন','ধাপ ১'));
+  if(tile)tile.before(stepH('২','পছন্দ ঠিক করুন','অটো আছে · ধাপ ২'));
+  if(ai)ai.before(stepH('৩','Prompt কপি করে AI-তে দিন','ধাপ ৩'));
+ }
+ [['bmIdeaBox','.id-head'],['bmTopicsBox','.tp-head']].forEach(([id,headSel])=>{
+  const box=document.getElementById(id);
+  if(!box||box.dataset.bmFold)return;
+  const head=box.querySelector(headSel);
+  if(!head)return;
+  box.dataset.bmFold='1';
+  const chev=document.createElement('span');
+  chev.className='bm-chev';chev.textContent='⌄';chev.setAttribute('aria-hidden','true');
+  head.append(chev);
+  head.setAttribute('role','button');
+  head.setAttribute('aria-expanded','false');
+  head.addEventListener('click',e=>{
+   if(e.target.closest('button')&&e.target.closest('button')!==head)return;
+   const open=box.classList.toggle('bm-open');
+   head.setAttribute('aria-expanded',open?'true':'false');
+  });
+ });
+}
+setup();
+addEventListener('load',setup);
+let tries=0;
+const iv=setInterval(()=>{setup();if(++tries>12)clearInterval(iv)},800);
+window.__bmBrowsePro={setup};
+}catch(e){console.error('bmBrowsePro',e)}})();</script>
 </body>
 
 
