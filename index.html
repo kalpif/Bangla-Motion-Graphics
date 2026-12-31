@@ -3,7 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#0d1226">
+<script id="bm-return-early">try{var _d=JSON.parse(localStorage.getItem("bm_return_state")||"null");if(_d&&_d.t&&Date.now()-_d.t<21600000){window.__bmReturning=1;document.write("<style>#splash{display:none!important}<\/style>")}}catch(e){}</script><style id="bm-nav-pro-css">
+#bottomnav{align-items:end;box-shadow:0 -6px 24px rgba(0,0,0,.35);left:8px!important;right:8px!important;width:auto!important;max-width:none!important;transform:none!important;margin-left:0!important;margin-right:0!important}
+#bottomnav button{min-width:0;min-height:56px;justify-content:flex-end}
+#bottomnav button span{white-space:nowrap}
+#bottomnav .plus{overflow:visible}
+#bottomnav .plus i.bm-nav-logo{display:block;width:62px!important;min-width:62px;height:62px!important;margin-top:-38px;border-radius:50%;
+ background:var(--bms-logo-full) center/contain no-repeat,#fff;
+ border:3px solid #8b12f5;box-shadow:0 6px 18px rgba(139,18,245,.55),0 0 0 4px rgba(13,18,48,.9);
+ font-style:normal;flex:none}
+#bottomnav .plus.on i.bm-nav-logo{border-color:#f0409a;box-shadow:0 6px 20px rgba(240,64,154,.65),0 0 0 4px rgba(13,18,48,.9)}
+#bottomnav .plus.on{background:none}
+html.bm-light #bottomnav .plus i.bm-nav-logo{box-shadow:0 6px 18px rgba(139,18,245,.4),0 0 0 4px #fff}
+</style><meta name="theme-color" content="#0d1226">
 <title>বাংলা মোশন গ্রাফিক্স — ক্যারেক্টারসহ ভিডিও স্টুডিও</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -558,7 +570,17 @@ html.bm-light #lg .wrap .logo{height:138px!important}
 </section>
 </main>
 
-<nav id="bottomnav"><button data-nav="home"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z"/></svg>হোম</button><button data-nav="prompt"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm4 6-2 6-6 2 2-6z"/></svg>ব্রাউজ</button><button data-nav="create" class="plus"><i>+</i>ভিডিও তৈরি</button><button data-nav="preview"><svg viewBox="0 0 24 24"><path d="M3 10h18v11H3zM3 5l17-3 1 4-17 3z"/></svg>আমার ভিডিও</button><button id="profBtn"><svg viewBox="0 0 24 24"><path d="M12 3a4.5 4.5 0 110 9 4.5 4.5 0 010-9zM3 21c0-10 18-10 18 0z"/></svg>প্রোফাইল</button></nav>
+<nav id="bottomnav"><button data-nav="home"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z"/></svg>হোম</button><button data-nav="prompt"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm4 6-2 6-6 2 2-6z"/></svg>ব্রাউজ</button><button data-nav="create" class="plus" aria-label="ভিডিও তৈরি"><i class="bm-nav-logo" aria-hidden="true"></i><span>ভিডিও তৈরি</span></button><button data-nav="preview"><svg viewBox="0 0 24 24"><path d="M3 10h18v11H3zM3 5l17-3 1 4-17 3z"/></svg>আমার ভিডিও</button><button id="profBtn"><svg viewBox="0 0 24 24"><path d="M12 3a4.5 4.5 0 110 9 4.5 4.5 0 010-9zM3 21c0-10 18-10 18 0z"/></svg>প্রোফাইল</button></nav><script id="bm-return-early2">try{var _d=JSON.parse(localStorage.getItem("bm_return_state")||"null");
+if(_d&&_d.t&&Date.now()-_d.t<21600000&&_d.screen){
+ document.querySelectorAll('.screen').forEach(function(el){el.classList.toggle('active',el.dataset.screen===_d.screen)});
+ document.querySelectorAll('#bottomnav button').forEach(function(el){el.classList.toggle('on',el.dataset.nav===_d.screen)});
+ var _sp=document.getElementById('splash');if(_sp)_sp.style.display='none';
+ var _scr=document.querySelector('.screen[data-screen="'+_d.screen+'"]');
+ var _top=(_d.scrolls&&_d.scrolls[_d.screen])||0;
+ if(_scr&&_top){var _set=function(){_scr.scrollTop=_top};_set();
+  requestAnimationFrame(_set);setTimeout(_set,300);setTimeout(_set,900)}
+ window.__bmEarlyScreen=_d.screen;
+}}catch(e){}</script>
 </div>
 <div id="toast"></div>
 
@@ -91537,6 +91559,123 @@ window.__bmMovement={version:'2026-12-31',emoOf};
 window.__bmHumanMove={version:'2026-12-31',
  features:['weight-shift','shoulder-tilt','elbow-wrist','head-turn','knee-walk','breath','talk-envelope']};
 }catch(e){console.error('bmHumanMove',e)}})();</script>
+<script id="bm-return-state-js">(()=>{try{
+/* ফিরে আসার অবস্থা (Abu, 2026-12-31): অন্য AI-তে গিয়ে ব্যাক এলে
+   অ্যাপ নতুন করে খুলবে না — একই পেজ, একই স্ক্রল, একই লেখা থাকবে।
+   কারণ ছিল: পেজ রিলোড হলে শুরুতে হোম+স্প্ল্যাশ দেখাত, কোন পেজে
+   ছিলেন ও স্ক্রল কোথায় ছিল তা সেভ হতো না। */
+var KEY='bm_return_state',MAXAGE=6*3600*1000;
+var $id=function(i){return document.getElementById(i)};
+function read(){try{var d=JSON.parse(localStorage.getItem(KEY)||'null');
+ return d&&d.t&&Date.now()-d.t<MAXAGE?d:null}catch(e){return null}}
+function curScreen(){try{if(window.__jvs&&__jvs.screen)return __jvs.screen}catch(e){}
+ var a=document.querySelector('.screen.active');return a?a.dataset.screen:'home'}
+var lastJson='';
+function collect(){
+ var scrolls={};
+ document.querySelectorAll('.screen').forEach(function(el){scrolls[el.dataset.screen]=el.scrollTop});
+ var rs=$id('rsPage');
+ var inputs={};
+ document.querySelectorAll('input[id],select[id],textarea[id]').forEach(function(el){
+  if(el.type==='password'||el.type==='file'||el.type==='checkbox'||el.type==='radio'||el.type==='range'||el.type==='color')return;
+  if(el.id==='jsonIn'||el.id==='promptOut')return;
+  var v=el.value;if(v==null||String(v).length>4000)return;
+  inputs[el.id]=v});
+ return {t:Date.now(),screen:curScreen(),scrolls:scrolls,winY:window.scrollY||0,
+  rsOpen:!!(rs&&rs.classList.contains('open')),rsScroll:rs?rs.scrollTop:0,inputs:inputs};
+}
+function save(){try{var d=collect();var j=JSON.stringify(d);
+ if(j===lastJson)return;lastJson=j;localStorage.setItem(KEY,j)}catch(e){}}
+var saveT=null;
+function saveSoon(){clearTimeout(saveT);saveT=setTimeout(save,120)}
+var _ls='';setInterval(function(){var sc=document.querySelector('.screen.active');var k=curScreen()+'|'+(sc?sc.scrollTop:0)+'|'+(($id('rsPage')||{}).classList&&$id('rsPage').classList.contains('open')); if(k!==_ls){_ls=k;save()}},900);
+document.addEventListener('click',function(){setTimeout(save,80)},true);
+document.addEventListener('input',saveSoon,true);
+document.addEventListener('change',saveSoon,true);
+document.addEventListener('scroll',saveSoon,true);
+document.addEventListener('visibilitychange',function(){if(document.hidden)save()});
+addEventListener('pagehide',save);
+addEventListener('beforeunload',save);
+
+/* বাইরের AI নতুন ট্যাবে: ক্লিকের মুহূর্তেই ট্যাব খুলে রাখা হয়, যাতে
+   কপির অপেক্ষার পর window.open ব্লক হয়ে একই ট্যাবে না যায়। */
+var preTab=null,preAt=0;
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('[data-ai]');
+ if(!b)return;save();
+ try{preTab=window.open('about:blank','_blank');preAt=Date.now();
+  if(preTab){try{preTab.document.write('<title>AI খুলছে…</title><body style="font-family:sans-serif;padding:24px">AI খুলছে… Prompt কপি হয়ে গেছে, সেখানে চেপে ধরে পেস্ট করুন।</body>')}catch(err){}}
+ }catch(err){preTab=null}
+ setTimeout(function(){if(preTab&&!preTab.closed&&Date.now()-preAt>4500){try{preTab.close()}catch(err){}preTab=null}},5000);
+},true);
+var open0=window.open.bind(window);
+window.open=function(url,target,features){
+ save();
+ if(url&&/^https?:/.test(url)){
+  if(preTab&&!preTab.closed&&Date.now()-preAt<6000){
+   var t=preTab;preTab=null;try{t.location.href=url;return t}catch(e){}
+  }
+  return open0(url,'_blank','noopener');
+ }
+ return open0(url,target,features);
+};
+
+/* ব্যাক বাটন: পেজ বদল ইতিহাসে থাকে, ব্যাক এলে আগের পেজেই ফেরে */
+var histScreen=curScreen(),userNav=false;
+document.addEventListener('click',function(e){
+ if(e.target.closest&&e.target.closest('#bottomnav button,[data-go],#backBtn'))userNav=true;
+},true);
+try{history.replaceState({bmScreen:histScreen},'')}catch(e){}
+setInterval(function(){var s=curScreen();
+ if(s!==histScreen){histScreen=s;
+  try{history.pushState({bmScreen:s},'')}catch(e){}}},700);
+addEventListener('popstate',function(e){
+ var s=e.state&&e.state.bmScreen;
+ if(s&&typeof showScreen==='function'){histScreen=s;showScreen(s,false);restoreScroll(read())}
+});
+
+/* ফিরে এলে একই জায়গায়: স্প্ল্যাশ নয়, হোম নয় */
+var saved=read(),restoring=false,userTouched=false;
+addEventListener('touchstart',function(){userTouched=true},{once:true,passive:true});
+function restoreScroll(d){
+ if(!d||userTouched)return;
+ var scr=document.querySelector('.screen[data-screen="'+d.screen+'"]');
+ if(scr&&d.scrolls&&d.scrolls[d.screen]!=null)scr.scrollTop=d.scrolls[d.screen];
+ var rs=$id('rsPage');if(rs&&d.rsOpen)rs.scrollTop=d.rsScroll||0;
+}
+function restore(){
+ if(!saved)return false;
+ restoring=true;
+ var sp=$id('splash');if(sp){sp.classList.add('hide');sp.style.display='none'}
+ var pf=$id('pf');if(pf)pf.style.display='none';
+ if(saved.inputs)Object.keys(saved.inputs).filter(function(id){return ['topic','category','duration','aspect','style','tvTitle','tvText','tvPlace','tvMusic'].indexOf(id)>=0}).forEach(function(id){
+  var el=$id(id);if(!el||el.value===saved.inputs[id])return;
+  if(el.tagName==='SELECT'){var ok=false;
+   for(var i=0;i<el.options.length;i++)if(el.options[i].value===saved.inputs[id])ok=true;
+   if(!ok)return}
+  el.value=saved.inputs[id];
+  el.dispatchEvent(new Event('input',{bubbles:true}));
+  el.dispatchEvent(new Event('change',{bubbles:true}));
+ });
+ if(typeof showScreen==='function'&&saved.screen)showScreen(saved.screen,false);
+ if(saved.rsOpen&&window.__readyStockPage&&__readyStockPage.open){
+  try{__readyStockPage.open()}catch(e){}}
+ restoreScroll(saved);
+ [250,700,1400,2400].forEach(function(ms){setTimeout(function(){
+  if(userNav||userTouched)return;
+  var pf2=$id('pf');if(pf2&&getComputedStyle(pf2).display!=='none')pf2.style.display='none';
+  if(curScreen()!==saved.screen&&typeof showScreen==='function')showScreen(saved.screen,false);
+  var rs=$id('rsPage');
+  if(saved.rsOpen&&rs&&!rs.classList.contains('open')&&window.__readyStockPage)__readyStockPage.open();
+  restoreScroll(saved);
+ },ms)});
+ setTimeout(function(){restoring=false},2600);
+ return true;
+}
+restore();
+window.__bmReturn={save:save,restore:restore,state:function(){return read()},
+ screen:curScreen};
+}catch(e){console.error('bmReturnState',e)}})();</script>
 </body>
 
 
