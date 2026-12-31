@@ -11672,7 +11672,7 @@ drawFrame=function(time){
     let idx=project.scenes.findIndex(sc=>t>=sc.start&&t<sc.start+sc.duration);
     if(idx<0)idx=project.scenes.length-1;
     const sc=project.scenes[idx];
-    if(!sc||sc.type!=='scene'||sc._village||sc._call||sc._life||sc._bus||sc._mahfil||sc._waz||sc._animal||sc._flat)return r;
+    if(!sc||sc.type!=='scene'||sc._village||sc._call||sc._life||sc._bus||sc._mahfil||sc._waz||sc._animal||sc._flat||sc._hisab)return r;
     const fresh=firstAppearances().get(idx);
     if(!fresh||!fresh.length)return r;
     const s=t-sc.start;
@@ -80062,6 +80062,1369 @@ window.__readyStock={version:'2026-12-31',
   flatScenes:(typeof project!=='undefined'&&project&&project.scenes||[])
    .filter(x=>x._flat).length})};
 }catch(e){console.error('readyStock',e)}})();</script>
+
+<style id="bm-engine9-css">
+#engine9Box{display:grid;gap:10px;margin:12px 0;padding:14px;
+ border-radius:18px;background:rgba(20,40,34,.55);color:#eafff3;
+ border:1px solid rgba(120,230,180,.35)}
+#engine9Box .e9-t{font-size:15px}
+#engine9Box .e9-sub{opacity:.85;line-height:1.5}
+#engine9Box .e9-row{display:flex;align-items:center;gap:10px}
+#engine9Box .e9-sw{flex:none;width:58px;min-height:34px;padding:4px;
+ border:0;border-radius:999px;background:rgba(255,255,255,.18);cursor:pointer}
+#engine9Box .e9-sw span{display:block;width:24px;height:24px;border-radius:50%;
+ background:#cfe8d8;transition:transform .2s}
+#engine9Box .e9-sw[aria-checked=true]{background:linear-gradient(135deg,#0f7a5c,#f5a623)}
+#engine9Box .e9-sw[aria-checked=true] span{transform:translateX(24px);background:#fff}
+html.bm-light #engine9Box{background:rgba(255,255,255,.75);color:#123528;
+ border-color:rgba(15,122,92,.3)}
+</style>
+<script id="bm-engine9-hisab-js">(()=>{try{
+/* এক-ইঞ্জিন ৯: হিসাব-গল্প / ব্যবসার গল্প ধাঁচ (Abu, 2026-12-31)।
+   আড়তে সাদা বস্তার সারি, ডিজিটাল দাঁড়িপাল্লা, হিসাবের বই, টুপি-লাল
+   দাড়ি-চশমার আড়তদার ও গামছা কাঁধে যুবক; জায়গার সাইনবোর্ড ব্যানার
+   ও রঙিন লেবেল কার্ডে টাকার অঙ্ক; মাছের বাজার; রপ্তানির মানচিত্র;
+   গাঢ় নীলে গোল আইকন কার্ড; “আসল হিসাব” কার্ডে লাইন ধরে অঙ্ক;
+   নম্বরসহ ধাপের কার্ড ও ভুলে লাল ক্রস; বাড়ির উঠান; টাকা দেওয়া ও
+   হাত মেলানো; শেষে কমেন্ট কার্ড। নিজস্ব আঁকা — রেফারেন্সের চরিত্র/
+   সংলাপ/নাম/লোগো কপি নয়। যেকোনো ব্যবসা/হিসাবের বিষয়ে চলবে। */
+const $id=id=>document.getElementById(id);
+const INK='#26303a';
+let cfg={on:true,cards:true,labels:true};
+try{cfg={...cfg,...JSON.parse(localStorage.getItem('bm_engine9')||'{}')}}catch(e){}
+const saveCfg=()=>{try{localStorage.setItem('bm_engine9',JSON.stringify(cfg))}catch(e){}};
+const clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
+const U=()=>Math.min(W,H)/720;
+const bnD=s=>String(s).replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+function ell(x,y,rx,ry,fill,stroke,lw,rot){ctx.beginPath();ctx.ellipse(x,y,rx,ry,rot||0,0,7);
+ if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||3;ctx.stroke()}}
+function rr(x,y,w,h,r,fill,stroke,lw){ctx.beginPath();ctx.roundRect(x,y,w,h,r);
+ if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||3;ctx.stroke()}}
+function path(pts,fill,stroke,lw){ctx.beginPath();
+ pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();
+ if(fill){ctx.fillStyle=fill;ctx.fill()}
+ if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||3;ctx.lineJoin='round';ctx.stroke()}}
+function ln(pts,w,color){ctx.strokeStyle=color;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';
+ ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke()}
+function txt(str,x,y,size,color,align,weight){ctx.font=(weight||800)+' '+Math.round(size)+'px '+FONT;
+ ctx.fillStyle=color;ctx.textAlign=align||'center';ctx.textBaseline='middle';ctx.fillText(str,x,y)}
+function wrap(str,maxW,size,weight){ctx.font=(weight||800)+' '+Math.round(size)+'px '+FONT;
+ const words=String(str||'').split(/\s+/).filter(Boolean),lines=[];let cur='';
+ words.forEach(wd=>{const t=cur?cur+' '+wd:wd;
+  if(ctx.measureText(t).width>maxW&&cur){lines.push(cur);cur=wd}else cur=t});
+ if(cur)lines.push(cur);return lines}
+const VIEWS9=['arat','market','map','icons','hisab','steps','home','end'];
+const ITEMS9=['sack','scale','ledger','fish','boti','tea','crow','drain',
+ 'map','cream','medicine','certificate','lab','container','money','handshake'];
+function amounts(d){const m=String(d||'').match(/[০-৯0-9][০-৯0-9,]*\s*(?:টাকা|লাখ|হাজার|কেজি|মন)?/g);
+ return (m||[]).map(x=>x.trim()).filter(x=>/[০-৯0-9]/.test(x)).slice(0,4)}
+function inferView9(sc){
+ if(sc._h&&VIEWS9.includes(sc._h.view))return sc._h.view;
+ const d=String(sc.dialogue||'');
+ if(/কমেন্ট|মতামত জানা|বিদায়|আবার দেখা/.test(d))return 'end';
+ if(/রপ্তানি|চীন|কোরিয়া|জাপান|বিদেশে পাঠ|বাইরের দেশ/.test(d))return 'map';
+ if(/ক্রিম|ওষুধ|সার্টিফিকেট|ল্যাব|কন্টেইনার|কাজে লাগে|ব্যবহার হয়/.test(d))return 'icons';
+ if(/আসল হিসাব|মোট খরচ|খরচ হলো|বিক্রি করে পেল|লাভ হলো|হিসাবটা/.test(d))return 'hisab';
+ if(/প্রথমে|তারপর|ধাপ|বার ধু|শুকাতে হবে|আলাদা কর|ভুল কর|করবে না/.test(d))return 'steps';
+ if(/বাজার|মাছ কাট|আঁশ কুড়|নালা|কাক/.test(d))return 'market';
+ if(/বাড়ি|উঠান|মা |মায়ের|বৃষ্টি|পুকুর|মাচা/.test(d))return 'home';
+ return 'arat';
+}
+function cardLines9(sc){
+ if(sc._h&&Array.isArray(sc._h.lines)&&sc._h.lines.length)return sc._h.lines.slice(0,5);
+ const d=String(sc.dialogue||'');
+ const parts=d.split(/[।,;]/).map(x=>x.trim()).filter(x=>x.length>2);
+ const withNum=parts.filter(x=>/[০-৯0-9]/.test(x));
+ return (withNum.length?withNum:parts).slice(0,4);
+}
+if(typeof normalizeProject==='function'){
+ const norm0=normalizeProject;
+ normalizeProject=function(raw){
+  const p=norm0.call(this,raw);
+  try{
+   const rawScenes=(raw&&Array.isArray(raw.scenes))?raw.scenes:[];
+   const rawChars=(raw&&Array.isArray(raw.characters))?raw.characters:[];
+   (p.characters||[]).forEach((ch,i)=>{
+    const rc=rawChars.find(c=>c&&c.id===ch.id)||rawChars[i]||{};
+    if(rc.main!==undefined)ch.main=!!rc.main;
+    if(rc.trader!==undefined)ch._hTrader=!!rc.trader;
+    if(rc.cap!==undefined)ch._hCap=!!rc.cap;
+    if(rc.glasses!==undefined)ch._hGlasses=!!rc.glasses;
+    if(rc.gamchha!==undefined)ch._hGamchha=!!rc.gamchha;
+    if(rc.beard!==undefined)ch._hBeard=rc.beard;
+    if(/^#[0-9a-fA-F]{6}$/.test(rc.coat||''))ch._hCoat=rc.coat;
+    if(/^#[0-9a-fA-F]{6}$/.test(rc.shirt||''))ch._hShirt=rc.shirt;
+    if(/^#[0-9a-fA-F]{6}$/.test(rc.lungi||''))ch._hLungi=rc.lungi;
+    if(/^#[0-9a-fA-F]{6}$/.test(rc.sari||''))ch._hSari=rc.sari;
+   });
+   const mine=(p.scenes||[]).filter(x=>!x.bumper);
+   const list=mine.length===rawScenes.length?mine:p.scenes;
+   list.forEach((sc,i)=>{
+    const rs=rawScenes[i]||{};sc._h={};
+    if(rs.hisab===true||rs.engine==='hisab'||rs.engine==='business')sc._hisab=1;
+    if(VIEWS9.includes(rs.view))sc._h.view=rs.view;
+    if(rs.placeLabel)sc._h.placeLabel=String(rs.placeLabel).slice(0,40);
+    if(rs.label)sc._h.label=String(rs.label).slice(0,60);
+    if(rs.cardTitle)sc._h.cardTitle=String(rs.cardTitle).slice(0,40);
+    if(Array.isArray(rs.cardLines))sc._h.lines=rs.cardLines.map(x=>String(x).slice(0,70));
+    if(Array.isArray(rs.steps))sc._h.steps=rs.steps.map(x=>String(x).slice(0,70));
+    if(Array.isArray(rs.icons))sc._h.icons=rs.icons.map(x=>String(x).toLowerCase())
+     .filter(x=>ITEMS9.includes(x)).slice(0,6);
+    if(Array.isArray(rs.items))sc._h.items=rs.items.map(x=>String(x).toLowerCase())
+     .filter(x=>ITEMS9.includes(x)).slice(0,3);
+    if(rs.wrong!==undefined)sc._h.wrong=!!rs.wrong;
+    if(rs.rain!==undefined)sc._h.rain=!!rs.rain;
+    if(rs.gesture)sc._h.gesture=String(rs.gesture).slice(0,20);
+   });
+   const sceneScenes=(p.scenes||[]).filter(x=>x.type==='scene'&&!x.bumper);
+   const allText=sceneScenes.map(x=>x.dialogue||'').join(' ');
+   const explicit=raw&&(raw.engine==='hisab'||raw.engine==='business'||raw.hisab===true);
+   const clearOthers=sc=>{delete sc._call;delete sc._village;delete sc._life;
+    delete sc._bus;delete sc._mahfil;delete sc._waz;delete sc._animal;delete sc._flat};
+   /* ব্যবসা/হিসাবের গল্প: স্পষ্ট নির্দেশ, অথবা ব্যবসা-আড়ত-রপ্তানির
+      সঙ্গে টাকা-খরচ-লাভের হিসাব থাকলে এই ধাঁচ */
+   const hisabStory=explicit||
+    (/ব্যবসা|আড়ত|রপ্তানি|পাইকারি/.test(allText)&&
+     /হিসাব|খরচ|লাভ|টাকা|বিক্রি/.test(allText)&&sceneScenes.length>=3);
+   if(hisabStory)sceneScenes.forEach(clearOthers);
+   else sceneScenes.forEach(sc=>{if(sc._hisab)clearOthers(sc)});
+   sceneScenes.forEach(sc=>{
+    if((hisabStory||sc._hisab)&&!sc._call&&!sc._village&&!sc._life&&
+       !sc._bus&&!sc._mahfil&&!sc._waz&&!sc._animal&&!sc._flat){
+     sc._hisab=1;sc.camera='static';
+     if(!['fade','none'].includes(sc.transition))sc.transition='fade';
+    }
+   });
+   if(hisabStory)p.engine='hisab';
+  }catch(e){console.error('engine9 norm',e)}
+  return p;
+ };
+}
+/* ---------- জিনিসপত্র ---------- */
+function sack9(x,y,w,h,stripe){const u=U();
+ rr(x-w/2,y-h,w,h,w*.22,'#f7f4ec',INK,3.6*u);
+ ctx.strokeStyle=stripe;ctx.lineWidth=5*u;ctx.beginPath();
+ ctx.moveTo(x-w/2+6*u,y-h*.62);ctx.lineTo(x+w/2-6*u,y-h*.62);ctx.stroke();
+ ell(x,y-h+4*u,w*.3,8*u,'#e9e2d2',INK,2.6*u)}
+function scale9(x,gy,t){const u=U();
+ rr(x-58*u,gy-26*u,116*u,26*u,6*u,'#374151',INK,3.6*u);
+ rr(x-40*u,gy-22*u,52*u,17*u,3*u,'#9fe8c8',INK,2.4*u);
+ txt('২৫.৫',x-14*u,gy-13*u,15*u,'#123528');
+ ell(x+34*u,gy-13*u,7*u,7*u,'#e03131',INK,2*u);
+ path([[x-52*u,gy-26*u],[x+52*u,gy-26*u],[x+38*u,gy-44*u],[x-38*u,gy-44*u]],
+  '#c7cedb',INK,3.4*u)}
+function ledger9(x,y,rot){const u=U();ctx.save();ctx.translate(x,y);ctx.rotate(rot||0);
+ rr(-52*u,-36*u,104*u,72*u,6*u,'#fff8e6',INK,3.6*u);
+ ln([[0,-36*u],[0,36*u]],3*u,'#c9b98a');
+ ctx.strokeStyle='rgba(90,120,180,.65)';ctx.lineWidth=2.6*u;
+ for(let i=0;i<4;i++){const ly=-20*u+i*15*u;
+  ctx.beginPath();ctx.moveTo(-42*u,ly);ctx.lineTo(-10*u,ly);
+  ctx.moveTo(10*u,ly);ctx.lineTo(42*u,ly);ctx.stroke()}
+ ctx.strokeStyle='#e03131';ctx.lineWidth=3.4*u;ctx.beginPath();
+ ctx.ellipse(26*u,14*u,20*u,12*u,-.15,0,7);ctx.stroke();ctx.restore()}
+function fish9(x,y,s,color,flip){const u=U()*s;ctx.save();ctx.translate(x,y);
+ if(flip)ctx.scale(-1,1);
+ ell(0,0,44*u,17*u,color,INK,3.4*u);
+ path([[-40*u,0],[-66*u,-20*u],[-66*u,20*u]],color,INK,3.4*u);
+ ell(28*u,-5*u,5*u,5*u,'#ffffff',INK,2.2*u);
+ ell(29*u,-5*u,2.4*u,2.4*u,INK);
+ ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=3*u;
+ [-8,8,22].forEach(dx=>{ctx.beginPath();
+  ctx.arc(dx*u,0,13*u,-1.1,1.1);ctx.stroke()});ctx.restore()}
+function money9(x,y,s){const u=U()*s;
+ for(let i=0;i<3;i++)rr(x-34*u+i*7*u,y-14*u-i*9*u,68*u,30*u,4*u,
+  i%2?'#7fc98a':'#a8dcb0',INK,3*u);
+ rr(x-8*u,y-40*u,16*u,44*u,3*u,'#e8c93a',INK,2.6*u);
+ ell(x,y-18*u,10*u,10*u,'#fff3c4',INK,2.4*u);txt('৳',x,y-17*u,15*u,'#7a5b12')}
+function banner9(sc,fallback){if(!cfg.labels)return;const u=U();
+ const label=(sc._h&&sc._h.placeLabel)||fallback;if(!label)return;
+ ctx.font='800 '+Math.round(30*u)+'px '+FONT;
+ const w=Math.min(W*.86,ctx.measureText(label).width+64*u);
+ rr((W-w)/2,26*u,w,54*u,16*u,'#0f7a5c','#ffffff',3.4*u);
+ txt(label,W/2,54*u,30*u,'#ffffff')}
+function labelCard9(sc){if(!cfg.labels)return;const u=U();
+ let label=sc._h&&sc._h.label;
+ if(!label){const a=amounts(sc.dialogue);
+  if(a.length)label=a[a.length-1]+(/টাকা/.test(a[a.length-1])?'':' টাকা')}
+ if(!label)return;
+ const lines=wrap(label,W*.34,27*u).slice(0,2);
+ const w=Math.max(...lines.map(l=>{ctx.font='800 '+Math.round(27*u)+'px '+FONT;
+  return ctx.measureText(l).width}))+44*u;
+ const h=lines.length*36*u+26*u,x=W-w-22*u,y=H*.13;
+ rr(x,y,w,h,16*u,'#f5a623','#ffffff',3.4*u);
+ lines.forEach((l,i)=>txt(l,x+w/2,y+24*u+i*36*u,27*u,'#4a2c05'))}
+/* ---------- চরিত্র ---------- */
+function person9(x,gy,h,ch,opt){
+ const u=U(),t=opt.t||0,skin=ch.skin||'#c98d63';
+ const trader=!!opt.trader,woman=!!opt.woman;
+ const shirt=ch._hShirt||(trader?'#f2ead8':'#2f7fd0');
+ const coat=ch._hCoat||'#6b4a2f';
+ const lungi=ch._hLungi||'#3a5a9c';
+ const sari=ch._hSari||'#2f5aa8';
+ const cap=ch._hCap!==undefined?ch._hCap:trader;
+ const glasses=ch._hGlasses!==undefined?ch._hGlasses:trader;
+ const gamchha=ch._hGamchha!==undefined?ch._hGamchha:!trader&&!woman;
+ const beard=ch._hBeard!==undefined?ch._hBeard:(trader?'red':false);
+ const bob=Math.sin(t*2+opt.phase)*h*.006,dir=opt.dir||1;
+ ctx.save();ctx.translate(x,gy-bob);
+ ell(0,8*u,h*.3,13*u,'rgba(0,0,0,.20)');
+ const hipY=-h*.44,shY=-h*.76,headR=h*.145,headY=shY-headR*.95;
+ if(woman){
+  path([[-h*.2,shY],[h*.2,shY],[h*.24,-h*.02],[-h*.24,-h*.02]],sari,INK,4.4*u);
+  path([[-h*.2,shY],[h*.08,shY],[-h*.1,-h*.02],[-h*.24,-h*.02]],
+   'rgba(255,255,255,.25)');
+  ln([[-h*.19,shY+h*.03],[h*.14,hipY+h*.1]],7*u,'#e8c93a');
+  ln([[-h*.24,-h*.05],[h*.24,-h*.05]],6*u,'#e8c93a');
+  ctx.beginPath();ctx.arc(0,shY+h*.02,h*.075,.3,Math.PI-.3);
+  ctx.strokeStyle='#e8c93a';ctx.lineWidth=4.4*u;ctx.stroke();
+  [-1,1].forEach(sd=>ell(sd*h*.1,-h*.012,h*.07,h*.026,'#7a4a2a',INK,3*u));
+ }else{
+  [-1,1].forEach(sd=>{
+   ln([[sd*h*.07,hipY+h*.08],[sd*h*.075,-h*.02]],h*.06,skin);
+   ell(sd*h*.075+dir*h*.035,-h*.012,h*.075,h*.028,'#7a4a2a',INK,3*u)});
+  ctx.save();
+  path([[-h*.17,hipY-h*.02],[h*.17,hipY-h*.02],[h*.15,-h*.09],[-h*.15,-h*.09]],
+   lungi,INK,4.4*u);ctx.clip();
+  ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=3.2*u;
+  for(let i=-3;i<=3;i++){ctx.beginPath();
+   ctx.moveTo(i*h*.055,hipY-h*.04);ctx.lineTo(i*h*.055,-h*.07);ctx.stroke()}
+  ctx.strokeStyle='rgba(20,40,90,.5)';
+  for(let i=0;i<4;i++){ctx.beginPath();
+   ctx.moveTo(-h*.18,hipY+h*.05+i*h*.09);
+   ctx.lineTo(h*.18,hipY+h*.05+i*h*.09);ctx.stroke()}
+  ctx.restore();
+  if(trader){
+   path([[-h*.19,shY],[h*.19,shY],[h*.17,hipY],[-h*.17,hipY]],coat,INK,4.6*u);
+   path([[-h*.07,shY],[h*.07,shY],[h*.055,hipY],[-h*.055,hipY]],shirt,INK,3.4*u);
+  }else{
+   path([[-h*.18,shY],[h*.18,shY],[h*.16,hipY],[-h*.16,hipY]],shirt,INK,4.6*u);
+   if(gamchha){ctx.save();
+    path([[dir*h*.05,shY-2*u],[dir*h*.17,shY+4*u],[dir*h*.15,hipY+h*.04],
+     [dir*h*.03,hipY]],'#d63a2e',INK,3.6*u);ctx.clip();
+    ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=3*u;
+    for(let i=0;i<6;i++){ctx.beginPath();
+     ctx.moveTo(dir*h*.0,shY+i*h*.07);ctx.lineTo(dir*h*.2,shY+i*h*.07);ctx.stroke()}
+    ctx.restore()}
+  }
+ }
+ /* হাত ও ইশারা */
+ const g=opt.gesture||'fold',wave=Math.sin(t*6+opt.phase)*h*.03;
+ const arm=(sd,ex,ey)=>{ln([[sd*h*.17,shY+h*.05],[ex,ey]],h*.062,
+   woman?sari:(trader?coat:shirt));
+  ln([[(sd*h*.17+ex)/2,(shY+h*.05+ey)/2],[ex,ey]],h*.052,skin);
+  ell(ex,ey,h*.045,h*.045,skin,INK,3*u)};
+ if(g==='point'){arm(dir,dir*h*.42,shY+h*.1);arm(-dir,-dir*h*.2,hipY+h*.02)}
+ else if(g==='money'){arm(dir,dir*h*.34,hipY-h*.02);
+  arm(-dir,-dir*h*.2,hipY+h*.02);money9(dir*h*.4,hipY-h*.06,h/430)}
+ else if(g==='handshake'){arm(dir,dir*h*.4,hipY-h*.04);
+  arm(-dir,-dir*h*.2,hipY+h*.02)}
+ else if(g==='wave'){arm(dir,dir*h*.3,shY-h*.24+wave);
+  arm(-dir,-dir*h*.2,hipY+h*.02)}
+ else if(g==='hip'){arm(dir,dir*h*.26,hipY-h*.04);
+  arm(-dir,-dir*h*.26,hipY-h*.04)}
+ else if(g==='chest'){arm(dir,dir*h*.05,shY+h*.17);
+  arm(-dir,-dir*h*.2,hipY+h*.02)}
+ else{arm(1,h*.2,hipY+h*.02);arm(-1,-h*.2,hipY+h*.02)}
+ /* মাথা */
+ ell(0,headY,headR*.92,headR,skin,INK,4.4*u);
+ ell(-headR*.92,headY+headR*.1,headR*.16,headR*.24,skin,INK,3*u);
+ ell(headR*.92,headY+headR*.1,headR*.16,headR*.24,skin,INK,3*u);
+ if(woman){
+  path([[-headR*1.02,headY+headR*.9],[-headR*1.05,headY-headR*.5],
+   [0,headY-headR*1.18],[headR*1.05,headY-headR*.5],
+   [headR*1.02,headY+headR*.9],[headR*.72,headY+headR*.55],
+   [headR*.8,headY-headR*.42],[0,headY-headR*.72],
+   [-headR*.8,headY-headR*.42],[-headR*.72,headY+headR*.55]],
+   '#2c2118',INK,3.6*u);
+  ell(headR*.78,headY-headR*.62,headR*.3,headR*.3,'#2c2118',INK,3*u);
+  ell(-headR*.55,headY-headR*.78,headR*.16,headR*.16,'#e936c8',INK,2.6*u);
+ }else if(cap){
+  ctx.beginPath();ctx.ellipse(0,headY-headR*.42,headR*.95,headR*.62,0,Math.PI,0);
+  ctx.closePath();ctx.fillStyle='#ffffff';ctx.fill();
+  ctx.strokeStyle=INK;ctx.lineWidth=3.8*u;ctx.stroke();
+  ctx.strokeStyle='rgba(15,122,92,.55)';ctx.lineWidth=2.6*u;
+  [-.5,0,.5].forEach(dx=>{ctx.beginPath();
+   ctx.moveTo(dx*headR,headY-headR*1.0);
+   ctx.lineTo(dx*headR,headY-headR*.42);ctx.stroke()});
+ }else{
+  ctx.beginPath();ctx.ellipse(0,headY-headR*.45,headR*.94,headR*.6,0,Math.PI,0);
+  ctx.closePath();ctx.fillStyle='#211a16';ctx.fill();
+  ctx.strokeStyle=INK;ctx.lineWidth=3.4*u;ctx.stroke();
+ }
+ if(beard){const bc=beard==='white'?'#f2f2f2':beard==='dark'?'#2c2118':'#b5502a';
+  ctx.beginPath();ctx.ellipse(0,headY+headR*.52,headR*.78,headR*.72,0,.15,Math.PI-.15);
+  ctx.closePath();ctx.fillStyle=bc;ctx.fill();
+  ctx.strokeStyle=INK;ctx.lineWidth=3.2*u;ctx.stroke()}
+ const look=opt.look||0,blink=(t+opt.phase)%3.4<.12;
+ [-1,1].forEach(sd=>{const ex=sd*headR*.36,ey=headY-headR*.02;
+  if(blink)ln([[ex-headR*.16,ey],[ex+headR*.16,ey]],4*u,INK);
+  else{ell(ex,ey,headR*.17,headR*.2,'#ffffff',INK,2.8*u);
+   ell(ex+look*headR*.07,ey,headR*.08,headR*.1,INK)}
+  const by=ey-headR*.34;
+  if(opt.emotion==='angry')
+   ln([[ex-headR*.2,by-headR*.08],[ex+headR*.2,by+headR*.1]],5*u,INK);
+  else if(opt.emotion==='surprise'||opt.emotion==='fear')
+   ln([[ex-headR*.2,by-headR*.12],[ex+headR*.2,by-headR*.16]],4.6*u,INK);
+  else ln([[ex-headR*.2,by],[ex+headR*.2,by-headR*.04]],4.6*u,INK);
+  if(glasses)rr(ex-headR*.3,ey-headR*.26,headR*.6,headR*.52,headR*.14,
+   'rgba(255,255,255,.14)',INK,3.6*u);
+ });
+ if(glasses)ln([[-headR*.06,headY-headR*.04],[headR*.06,headY-headR*.04]],3.6*u,INK);
+ ln([[look*headR*.08,headY+headR*.14],[look*headR*.08-headR*.09,headY+headR*.34]],
+  4*u,'rgba(120,70,40,.8)');
+ const my=headY+headR*(beard?.42:.62);
+ if(opt.speaking){const open=.35+Math.abs(Math.sin(t*9+opt.phase))*.65;
+  ell(0,my,headR*.19,headR*.19*open,'#7a2e2e',INK,3.2*u);
+  ell(0,my+headR*.07*open,headR*.11,headR*.06*open,'#e88a8a')}
+ else if(opt.emotion==='happy'||opt.emotion==='laugh'){
+  ctx.beginPath();ctx.arc(0,my-headR*.13,headR*.28,.25,Math.PI-.25);
+  ctx.strokeStyle=INK;ctx.lineWidth=4.6*u;ctx.lineCap='round';ctx.stroke()}
+ else if(opt.emotion==='sad'||opt.emotion==='cry'){
+  ctx.beginPath();ctx.arc(0,my+headR*.28,headR*.24,Math.PI+.4,-.4);
+  ctx.strokeStyle=INK;ctx.lineWidth=4.6*u;ctx.lineCap='round';ctx.stroke()}
+ else ln([[-headR*.18,my],[headR*.18,my]],4.6*u,INK);
+ if(opt.emotion==='cry')[-1,1].forEach(sd=>{
+  const ty=headY+headR*.3+((t*90+opt.phase*40)%(headR*1.1));
+  ell(sd*headR*.42,ty,headR*.09,headR*.15,'#5bb8e8',INK,2.6*u)});
+ if(opt.emotion==='angry'){const ax=headR*.95,ay=headY-headR*1.3,
+   pulse=1+Math.sin(t*10)*.12;
+  ctx.save();ctx.translate(ax,ay);ctx.scale(pulse,pulse);
+  ctx.strokeStyle='#e03131';ctx.lineWidth=7*u;ctx.lineCap='round';
+  [[-16,-16,-4,-4],[16,-16,4,-4],[-16,16,-4,4],[16,16,4,4]].forEach(([x1,y1,x2,y2])=>{
+   ctx.beginPath();ctx.moveTo(x1*u,y1*u);
+   ctx.quadraticCurveTo(0,0,x2*u,y2*u);ctx.stroke()});ctx.restore()}
+ ctx.restore();
+ return{x,headY:gy-bob+headY,headR};
+}
+/* ---------- দৃশ্যের পটভূমি ---------- */
+function aratBG(t){const u=U(),gy=H*.86;
+ const g=ctx.createLinearGradient(0,0,0,H);
+ g.addColorStop(0,'#8fa8b8');g.addColorStop(.6,'#b8c4c9');g.addColorStop(1,'#9aa7a8');
+ ctx.fillStyle=g;ctx.fillRect(-W*.2,-H*.2,W*1.4,H*1.4);
+ ctx.strokeStyle='rgba(255,255,255,.16)';ctx.lineWidth=3*u;
+ for(let x=0;x<W;x+=34*u){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,gy);ctx.stroke()}
+ /* ছাদের বাতির আলোর রেখা */
+ [[.25],[.75]].forEach(([fx])=>{path([[W*fx-16*u,0],[W*fx+16*u,0],
+   [W*fx+150*u,gy],[W*fx-150*u,gy]],'rgba(255,240,190,.16)')});
+ /* বস্তার সারি দুই পাশে */
+ const rows=W>H?4:3;
+ for(let r=0;r<rows;r++)for(let i=0;i<3;i++){
+  sack9(W*.09+i*W*.085,gy-r*64*u,86*u,66*u,i%2?'#2f6fd0':'#d63a2e');
+  sack9(W*.91-i*W*.085,gy-r*64*u,86*u,66*u,i%2?'#d63a2e':'#2f6fd0');
+ }
+ ctx.fillStyle='#7d8a8c';ctx.fillRect(-W*.2,gy,W*1.4,H-gy+H*.2);
+ ln([[-W*.2,gy],[W*1.2,gy]],4*u,INK);
+ /* টেবিলে হিসাবের বই ও দাঁড়িপাল্লা */
+ const tx=W*.5;
+ rr(tx-150*u,gy-58*u,300*u,20*u,6*u,'#8a5a34',INK,3.6*u);
+ [-128,128].forEach(dx=>rr(tx+dx*u-9*u,gy-38*u,18*u,38*u,4*u,'#6e4525',INK,3*u));
+ ledger9(tx-72*u,gy-78*u,-.06);
+ scale9(tx+84*u,gy-58*u,t);
+ return gy;
+}
+function marketBG(t){const u=U(),gy=H*.86;
+ const g=ctx.createLinearGradient(0,0,0,H);
+ g.addColorStop(0,'#cfe8f2');g.addColorStop(.55,'#e8f2e2');g.addColorStop(1,'#d8e4c8');
+ ctx.fillStyle=g;ctx.fillRect(-W*.2,-H*.2,W*1.4,H*1.4);
+ /* পেছনে দোকানের ছাউনি ও মানুষের ছায়া */
+ for(let i=0;i<4;i++){const x=(i+.5)/4*W;
+  path([[x-110*u,H*.3],[x,H*.2],[x+110*u,H*.3]],i%2?'#e07a2e':'#2e9e8a',INK,3.6*u);
+  ell(x,H*.42,30*u,36*u,'rgba(70,90,110,.4)');
+  path([[x-34*u,H*.62],[x+34*u,H*.62],[x+26*u,H*.47],[x-26*u,H*.47]],
+   'rgba(70,90,110,.4)')}
+ /* চায়ের দোকান ডানে */
+ const cx=W*.88;rr(cx-84*u,H*.4,168*u,150*u,8*u,'#fff3d6',INK,3.6*u);
+ path([[cx-96*u,H*.4],[cx,H*.32],[cx+96*u,H*.4]],'#c95a3a',INK,3.8*u);
+ rr(cx-70*u,H*.47,140*u,16*u,4*u,'#8a5a34',INK,3*u);
+ [-44,-14,16,46].forEach(dx=>rr(cx+dx*u-11*u,H*.47-30*u,22*u,30*u,5*u,
+  '#f2c14e',INK,2.6*u));
+ txt('চা',cx,H*.55,30*u,'#8a4a12');
+ ctx.fillStyle='#a8b89a';ctx.fillRect(-W*.2,gy-120*u,W*1.4,H-gy+120*u+H*.2);
+ /* মাছের থালার সারি */
+ const cols=W>H?5:3;
+ for(let i=0;i<cols;i++){const x=(i+.5)/cols*W*.72+W*.04,y=gy+6*u;
+  ell(x,y,74*u,20*u,'#c7cedb',INK,3.4*u);
+  fish9(x-16*u,y-14*u,.72,'#7fb3c9',i%2===0);
+  fish9(x+22*u,y-20*u,.6,'#a8c9d8',i%2!==0)}
+ /* নালা, আঁশ, ঝাড়ু, কাক */
+ ctx.fillStyle='#5b7a86';ctx.fillRect(-W*.2,gy+34*u,W*1.4,42*u);
+ ctx.fillStyle='rgba(255,255,255,.75)';
+ for(let i=0;i<22;i++)ell(((i*197)%100)/100*W,gy+(44+(i*37)%24)*u,
+  7*u,4*u,'rgba(255,255,255,.75)');
+ ln([[W*.06,gy+26*u],[W*.11,gy-52*u]],9*u,'#8a5a34');
+ path([[W*.11-26*u,gy-52*u],[W*.11+26*u,gy-52*u],[W*.11+12*u,gy-96*u],
+  [W*.11-12*u,gy-96*u]],'#d8b25e',INK,3.2*u);
+ const kx=W*.2+Math.sin(t*1.6)*14*u,ky=gy+16*u-Math.abs(Math.sin(t*3.2))*8*u;
+ ell(kx,ky,30*u,18*u,'#2c3138',INK,3*u);
+ ell(kx+28*u,ky-14*u,14*u,13*u,'#2c3138',INK,3*u);
+ path([[kx+40*u,ky-14*u],[kx+58*u,ky-9*u],[kx+40*u,ky-4*u]],'#f2a81e',INK,2.6*u);
+ ell(kx+31*u,ky-17*u,3.4*u,3.4*u,'#ffffff');
+ ln([[kx-6*u,ky+16*u],[kx-6*u,ky+30*u]],4*u,INK);
+ ln([[kx+8*u,ky+16*u],[kx+8*u,ky+30*u]],4*u,INK);
+ return gy;
+}
+function homeBG9(sc,t){const u=U(),gy=H*.86;
+ const rain=sc._h&&sc._h.rain||/বৃষ্টি/.test(sc.dialogue||'');
+ const g=ctx.createLinearGradient(0,0,0,H);
+ if(rain){g.addColorStop(0,'#7d97a8');g.addColorStop(1,'#a8bcc4')}
+ else{g.addColorStop(0,'#f7c98a');g.addColorStop(.55,'#fbe3b8');g.addColorStop(1,'#e8d8a8')}
+ ctx.fillStyle=g;ctx.fillRect(-W*.2,-H*.2,W*1.4,H*1.4);
+ if(!rain)ell(W*.84,H*.16,52*u,52*u,'#ffb347',INK,4*u);
+ else[ [.25,.13],[.6,.09],[.85,.15]].forEach(([fx,fy])=>{
+  ell(W*fx,H*fy,74*u,32*u,'#8fa5b2',INK,3.4*u);
+  ell(W*fx-52*u,H*fy+12*u,48*u,24*u,'#8fa5b2',INK,3.2*u)});
+ /* টিনের ঘর বাঁয়ে */
+ const hx=W*.16,hy=gy-120*u;
+ rr(hx-130*u,hy-190*u,260*u,190*u,6*u,'#e8dcc4',INK,4*u);
+ path([[hx-150*u,hy-186*u],[hx,hy-268*u],[hx+150*u,hy-186*u]],'#9db4bd',INK,4.2*u);
+ ctx.strokeStyle='rgba(90,110,120,.6)';ctx.lineWidth=3*u;
+ for(let i=-4;i<=4;i++){ctx.beginPath();
+  ctx.moveTo(hx+i*30*u,hy-196*u-Math.abs(i)*-8*u);
+  ctx.lineTo(hx+i*34*u,hy-186*u);ctx.stroke()}
+ rr(hx-34*u,hy-118*u,68*u,118*u,5*u,'#7a4a2a',INK,3.6*u);
+ rr(hx+56*u,hy-156*u,52*u,52*u,5*u,'#aee3f2',INK,3.4*u);
+ /* বাঁশের মাচায় শুকানো ডানে */
+ const mx=W*.8;
+ [-120,120].forEach(dx=>ln([[mx+dx*u,gy-30*u],[mx+dx*u,gy-210*u]],11*u,'#a87c4a'));
+ [-120,-40,40,120].forEach(dx=>ln([[mx+dx*u,gy-30*u],[mx+dx*u,gy-150*u]],8*u,'#b98c56'));
+ rr(mx-140*u,gy-222*u,280*u,16*u,5*u,'#c9a05e',INK,3.2*u);
+ for(let i=0;i<9;i++)for(let j=0;j<3;j++)
+  ell(mx-112*u+i*28*u,gy-(232+j*10)*u,13*u,6*u,
+   (i+j)%2?'#f2e2c4':'#e8d0a8',INK,2.2*u);
+ path([[mx-140*u,gy-150*u],[mx+140*u,gy-150*u],[mx+110*u,gy-118*u],
+  [mx-110*u,gy-118*u]],'rgba(90,140,90,.35)',INK,2.6*u);
+ ctx.fillStyle='#9cc47e';ctx.fillRect(-W*.2,gy-40*u,W*1.4,H-gy+40*u+H*.2);
+ /* পুকুরের সিঁড়ি ও হাঁস সামনে */
+ const px=W*.5;
+ for(let i=0;i<3;i++)rr(px-150*u+i*22*u,gy+6*u+i*22*u,300*u-i*44*u,20*u,4*u,
+  '#c7cedb',INK,3*u);
+ ctx.fillStyle='#6fb7d8';ctx.fillRect(-W*.2,gy+72*u,W*1.4,H-gy);
+ const dx2=W*.72+Math.sin(t*1.2)*20*u,dy=gy+96*u+Math.sin(t*3)*3*u;
+ ell(dx2,dy,34*u,19*u,'#ffffff',INK,3.2*u);
+ ell(dx2+32*u,dy-20*u,14*u,13*u,'#ffffff',INK,3*u);
+ path([[dx2+44*u,dy-20*u],[dx2+62*u,dy-15*u],[dx2+44*u,dy-10*u]],'#f2a81e',INK,2.6*u);
+ ell(dx2+35*u,dy-23*u,3.2*u,3.2*u,INK);
+ if(rain){ctx.strokeStyle='rgba(190,225,245,.85)';ctx.lineWidth=3.4*u;
+  ctx.lineCap='round';
+  for(let i=0;i<70;i++){const rx=((i*173+t*420)%(W+80))-40,
+    ry=((i*257+t*760)%(H*.9));
+   ctx.beginPath();ctx.moveTo(rx,ry);ctx.lineTo(rx-9*u,ry+30*u);ctx.stroke()}}
+ return gy-40*u;
+}
+/* ---------- তথ্যের দৃশ্য: মানচিত্র ও আইকন ---------- */
+function mapView9(sc,s,t){const u=U();
+ const g=ctx.createRadialGradient(W/2,H*.42,80*u,W/2,H*.42,W*.9);
+ g.addColorStop(0,'#17456e');g.addColorStop(1,'#0a2440');
+ ctx.fillStyle=g;ctx.fillRect(-W*.2,-H*.2,W*1.4,H*1.4);
+ ctx.fillStyle='rgba(255,255,255,.5)';
+ for(let i=0;i<40;i++)ell(((i*211)%100)/100*W,((i*137)%70)/100*H,2.4*u,2.4*u,
+  'rgba(255,255,255,.5)');
+ /* সরল নিজস্ব বাংলাদেশ আকৃতি */
+ const bx=W*.3,by=H*.58,bs=Math.min(W,H)/720;
+ path([[bx-70*bs,by-120*bs],[bx+10*bs,by-150*bs],[bx+80*bs,by-95*bs],
+  [bx+55*bs,by-20*bs],[bx+95*bs,by+55*bs],[bx+30*bs,by+95*bs],
+  [bx-15*bs,by+55*bs],[bx-60*bs,by+105*bs],[bx-95*bs,by+20*bs],
+  [bx-80*bs,by-55*bs]],'#2e9e5b','#bff0cf',4*bs);
+ ell(bx,by-10*bs,26*bs,26*bs,'#e03131','#ffffff',3.4*bs);
+ txt('বাংলাদেশ',bx,by+150*bs,32*bs,'#ffffff');
+ const dests=[['চীন',.62,.3],['কোরিয়া',.8,.42],['জাপান',.9,.58]];
+ const p=clampN(s/(sc.duration||5),0,1);
+ dests.forEach(([name,fx,fy],i)=>{
+  const dx=W*fx,dy=H*fy,seg=clampN(p*3-i,0,1);
+  ctx.strokeStyle='rgba(255,210,90,.9)';ctx.lineWidth=4.4*u;
+  ctx.setLineDash([12*u,10*u]);ctx.lineDashOffset=-t*40*u;
+  ctx.beginPath();ctx.moveTo(bx,by-10*bs);
+  ctx.quadraticCurveTo((bx+dx)/2,Math.min(by,dy)-H*.16,
+   bx+(dx-bx)*seg,by-10*bs+(dy-by+10*bs)*seg-Math.sin(seg*Math.PI)*H*.1);
+  ctx.stroke();ctx.setLineDash([]);
+  if(seg>.85){ell(dx,dy,30*u,30*u,'#f5a623','#ffffff',3.6*u);
+   txt('📍',dx,dy+1*u,30*u,'#ffffff');
+   txt(name,dx,dy+56*u,30*u,'#ffe9a8')}
+ });
+ txt('রপ্তানি যাচ্ছে বিদেশে',W/2,H*.14,38*u,'#ffffff');
+}
+const ICON9={cream:['🧴','ক্রিম'],medicine:['💊','ওষুধ'],
+ certificate:['📜','সনদ'],lab:['🧪','ল্যাব টেস্ট'],
+ container:['🚢','কন্টেইনার'],money:['💵','টাকা'],
+ fish:['🐟','মাছ'],scale:['⚖️','ওজন'],ledger:['📒','হিসাবের বই']};
+function iconsView9(sc,s,t){const u=U();
+ const g=ctx.createRadialGradient(W/2,H*.42,80*u,W/2,H*.42,W*.9);
+ g.addColorStop(0,'#17456e');g.addColorStop(1,'#0a2440');
+ ctx.fillStyle=g;ctx.fillRect(-W*.2,-H*.2,W*1.4,H*1.4);
+ txt('কী কাজে লাগে?',W/2,H*.13,40*u,'#ffffff');
+ let icons=(sc._h&&sc._h.icons&&sc._h.icons.length)?sc._h.icons:
+  ['cream','medicine','certificate','lab','container','money'];
+ icons=icons.slice(0,6);
+ const cols=W>H?3:2,rows=Math.ceil(icons.length/cols);
+ const cw=Math.min(W*.4,300*u),chh=Math.min(H*.24,240*u);
+ const x0=W/2-cw*cols/2,y0=H*.22;
+ const p=clampN(s/(sc.duration||5),0,1);
+ icons.forEach((ic,i)=>{
+  const appear=clampN(p*icons.length-i,0,1);if(appear<=0)return;
+  const pop=.6+.4*(appear*appear*(3-2*appear));
+  const cx=x0+cw*(i%cols)+cw/2,cy=y0+chh*Math.floor(i/cols)+chh/2;
+  ctx.save();ctx.translate(cx,cy);ctx.scale(pop,pop);
+  ell(0,-26*u,62*u,62*u,'rgba(255,255,255,.96)','#f5a623',5*u);
+  txt((ICON9[ic]||['⭐',ic])[0],0,-24*u,64*u,'#123528');
+  rr(-cw*.42,52*u,cw*.84,48*u,14*u,'#f5a623','#ffffff',3*u);
+  txt((ICON9[ic]||['⭐',ic])[1],0,77*u,28*u,'#4a2c05');
+  ctx.restore();
+ });
+}
+/* ---------- হিসাব ও ধাপের কার্ড ---------- */
+function hisabCard9(sc,s,t){const u=U();
+ const g=ctx.createLinearGradient(0,0,0,H);
+ g.addColorStop(0,'#eef4ea');g.addColorStop(1,'#dfe9d4');
+ ctx.fillStyle=g;ctx.fillRect(-W*.2,-H*.2,W*1.4,H*1.4);
+ sack9(W*.1,H*.9,90*u,70*u,'#d63a2e');sack9(W*.9,H*.9,90*u,70*u,'#2f6fd0');
+ const lines=cardLines9(sc);
+ const title=(sc._h&&sc._h.cardTitle)||
+  (/বিক্রি|লাভ/.test(sc.dialogue||'')?'বিক্রির হিসাব':'আসল হিসাব');
+ const cw=Math.min(W*.88,640*u),cx=(W-cw)/2,cy=H*.16;
+ const lh=64*u,chh=110*u+lines.length*lh+92*u;
+ rr(cx+8*u,cy+10*u,cw,chh,26*u,'rgba(0,0,0,.18)');
+ rr(cx,cy,cw,chh,26*u,'#fffdf4',INK,4.4*u);
+ rr(cx,cy,cw,86*u,26*u,'#0f7a5c');
+ ctx.fillStyle='#0f7a5c';ctx.fillRect(cx,cy+52*u,cw,34*u);
+ txt('🧮 '+title,W/2,cy+44*u,38*u,'#ffffff');
+ const p=clampN(s/(sc.duration||5),0,1);
+ lines.forEach((line,i)=>{
+  const appear=clampN(p*(lines.length+1)-i,0,1);if(appear<=0)return;
+  ctx.save();ctx.globalAlpha=appear;
+  const y=cy+110*u+lh/2+i*lh;
+  if(i%2===0)rr(cx+18*u,y-lh/2+6*u,cw-36*u,lh-12*u,14*u,'rgba(15,122,92,.1)');
+  const parts=String(line).split(/[:=]/);
+  if(parts.length>1){
+   txt(parts[0].trim(),cx+40*u,y,29*u,'#26303a','left');
+   txt(bnD(parts.slice(1).join(':').trim()),cx+cw-40*u,y,31*u,'#0f7a5c','right');
+  }else{
+   const ls=wrap(line,cw-90*u,28*u).slice(0,2);
+   ls.forEach((l,j)=>txt(bnD(l),cx+40*u,y+(j-(ls.length-1)/2)*34*u,28*u,
+    '#26303a','left'));
+  }
+  ctx.restore();
+ });
+ const totalAppear=clampN(p*(lines.length+1)-lines.length,0,1);
+ if(totalAppear>0){ctx.save();ctx.globalAlpha=totalAppear;
+  const a=amounts(sc.dialogue);
+  const total=a.length?a[a.length-1]+(/টাকা/.test(a[a.length-1])?'':' টাকা'):'হিসাব মিললো!';
+  const y=cy+110*u+lines.length*lh+38*u;
+  rr(cx+18*u,y-36*u,cw-36*u,72*u,18*u,'#123528','#f5a623',3.6*u);
+  txt((/বিক্রি|লাভ/.test(sc.dialogue||'')?'মোট আয়: ':'মোট খরচ: ')+bnD(total),
+   W/2,y+1*u,32*u,'#ffd21f');ctx.restore()}
+}
+function stepsCard9(sc,s,t){const u=U();
+ const g=ctx.createLinearGradient(0,0,0,H);
+ g.addColorStop(0,'#fdf3e2');g.addColorStop(1,'#f2e2c4');
+ ctx.fillStyle=g;ctx.fillRect(-W*.2,-H*.2,W*1.4,H*1.4);
+ txt('কাজের ধাপ',W/2,H*.11,42*u,'#7a4a12');
+ let steps=(sc._h&&sc._h.steps&&sc._h.steps.length)?sc._h.steps:cardLines9(sc);
+ steps=steps.slice(0,4);
+ const wrong=sc._h&&sc._h.wrong||/ভুল|করবে না|নষ্ট/.test(sc.dialogue||'');
+ const cw=Math.min(W*.88,640*u),cx=(W-cw)/2;
+ const lh=Math.min(150*u,(H*.68)/Math.max(1,steps.length));
+ const p=clampN(s/(sc.duration||5),0,1);
+ steps.forEach((step,i)=>{
+  const appear=clampN(p*steps.length-i,0,1);if(appear<=0)return;
+  const y=H*.18+i*lh;
+  ctx.save();ctx.globalAlpha=appear;
+  rr(cx,y,cw,lh-18*u,22*u,'#fffdf4',INK,4*u);
+  ell(cx+52*u,y+(lh-18*u)/2,36*u,36*u,'#0f7a5c','#ffffff',4*u);
+  txt(bnD(i+1),cx+52*u,y+(lh-18*u)/2+1*u,38*u,'#ffffff');
+  const ls=wrap(step,cw-150*u,30*u).slice(0,3);
+  ls.forEach((l,j)=>txt(bnD(l),cx+108*u,
+   y+(lh-18*u)/2+(j-(ls.length-1)/2)*38*u,30*u,'#26303a','left'));
+  if(wrong&&i===steps.length-1){
+   ctx.strokeStyle='#e03131';ctx.lineWidth=13*u;ctx.lineCap='round';
+   const rx=cx+cw-62*u,ry=y+(lh-18*u)/2;
+   ctx.beginPath();ctx.moveTo(rx-30*u,ry-30*u);ctx.lineTo(rx+30*u,ry+30*u);
+   ctx.moveTo(rx+30*u,ry-30*u);ctx.lineTo(rx-30*u,ry+30*u);ctx.stroke();
+   txt('ভুল!',rx,ry+58*u,26*u,'#e03131');
+  }
+  ctx.restore();
+ });
+}
+function endView9(sc,s,t,actors,speaker,proj){const u=U();
+ const gy=aratBG(t);
+ const h=W>H?H*.52:H*.4;
+ const list=actors.slice(0,3);
+ list.forEach((ch,i)=>{
+  const x=W*(list.length===1?.5:list.length===2?[.3,.7][i]:[.2,.5,.8][i]);
+  person9(x,gy,h,ch,{t,phase:i*1.7,trader:!!ch._hTrader||i===list.length-1,
+   woman:ch.kind==='woman',speaking:ch===speaker,dir:x<W/2?1:-1,
+   look:x<W/2?.5:-.5,emotion:ch===speaker?(sc.emotion||'happy'):'happy',
+   gesture:'wave'});
+ });
+ /* কমেন্ট বাক্সের কার্ড */
+ const cw=Math.min(W*.84,600*u),cx=(W-cw)/2,cy=H*.1;
+ rr(cx+6*u,cy+8*u,cw,150*u,24*u,'rgba(0,0,0,.2)');
+ rr(cx,cy,cw,150*u,24*u,'#ffffff',INK,4.2*u);
+ txt('💬 আপনার মতামত কমেন্টে জানান',W/2,cy+48*u,32*u,'#123528');
+ rr(cx+36*u,cy+84*u,cw-150*u,46*u,23*u,'#eef2f4',INK,3*u);
+ txt('কমেন্ট লিখুন…',cx+60*u,cy+108*u,26*u,'#7d8a8c','left');
+ rr(cx+cw-102*u,cy+84*u,66*u,46*u,23*u,'#0f7a5c');
+ txt('➤',cx+cw-69*u,cy+108*u,30*u,'#ffffff');
+}
+/* ---------- মূল দৃশ্য ---------- */
+function drawHisabScene(sc,s,t,theme,proj){
+ const chars=proj.characters||[];
+ let actors=(sc.actors||[]).map(id=>chars.find(c=>c.id===id)).filter(Boolean);
+ if(!actors.length)actors=chars.slice(0,3);
+ actors=actors.slice(0,3);
+ const speaker=chars.find(c=>c.name===sc.speaker||c.id===sc.speaker)||actors[0];
+ const view=inferView9(sc),wide=W>H;
+ if(view==='map'){mapView9(sc,s,t);banner9(sc,'রপ্তানি');labelCard9(sc);return}
+ if(view==='icons'){iconsView9(sc,s,t);labelCard9(sc);return}
+ if(cfg.cards&&view==='hisab'){hisabCard9(sc,s,t);return}
+ if(cfg.cards&&view==='steps'){stepsCard9(sc,s,t);labelCard9(sc);return}
+ if(view==='end'){endView9(sc,s,t,actors,speaker,proj);return}
+ let gy;
+ if(view==='market')gy=marketBG(t);
+ else if(view==='home')gy=homeBG9(sc,t);
+ else gy=aratBG(t);
+ const h=wide?H*.54:H*.42;
+ const traderCh=actors.find(c=>c._hTrader)||actors[actors.length-1];
+ const moneyTalk=/টাকা দিল|টাকা নাও|পেমেন্ট|অগ্রিম/.test(sc.dialogue||'');
+ const shakeTalk=/হাত মেলা|চুক্তি হলো|রাজি/.test(sc.dialogue||'');
+ actors.forEach((ch,i)=>{
+  const x=W*(actors.length===1?.5:actors.length===2?[.3,.7][i]:[.2,.5,.8][i]);
+  const isSp=ch===speaker;
+  let gesture=(sc._h&&sc._h.gesture&&isSp)?sc._h.gesture:'fold';
+  if(isSp&&!sc._h.gesture){
+   if(moneyTalk)gesture='money';
+   else if(shakeTalk)gesture='handshake';
+   else if(/দেখো|শোনো|এই যে|ওই/.test(sc.dialogue||''))gesture='point';
+   else if(sc.emotion==='angry')gesture='hip';
+   else if(/আমি|আমার/.test(sc.dialogue||''))gesture='chest';
+   else gesture='point';
+  }
+  person9(x,gy,h,ch,{t,phase:i*1.7,trader:ch===traderCh&&ch.kind!=='woman',
+   woman:ch.kind==='woman',speaking:isSp,dir:x<W/2?1:-1,
+   look:isSp?(x<W/2?.5:-.5):(speaker&&actors.indexOf(speaker)<i?-.7:.7),
+   emotion:isSp?(sc.emotion||'happy'):'happy',gesture});
+ });
+ if(shakeTalk&&actors.length>=2){const u=U();
+  ell(W/2,gy-h*.46,26*u,20*u,'#e3a877',INK,3.4*u)}
+ banner9(sc,view==='market'?'মাছের বাজার':view==='home'?'বাড়ির উঠান':'আড়ত');
+ labelCard9(sc);
+}
+if(typeof drawSceneType==='function'){
+ const dst0=drawSceneType;
+ drawSceneType=function(sc,s,t,theme,proj){
+  if(cfg.on&&sc&&sc._hisab&&!sc._call&&!sc._village&&!sc._life&&!sc._bus&&
+     !sc._mahfil&&!sc._waz&&!sc._animal&&!sc._flat&&sc.type==='scene'){
+   try{drawHisabScene(sc,s,t,theme,proj);return}
+   catch(e){console.error('engine9 scene',e)}
+  }
+  return dst0.apply(this,arguments);
+ };
+}
+if(typeof drawFrame==='function'){
+ const frame0=drawFrame;
+ drawFrame=function(time){
+  let refOff=false;
+  try{
+   if(cfg.on&&typeof project!=='undefined'&&project&&project.scenes){
+    const t=Math.max(0,Math.min(time,project.total-.001));
+    const sc=project.scenes.find(c=>t>=c.start&&t<c.start+c.duration);
+    if(sc&&sc._hisab&&!sc._call&&!sc._village&&!sc._life&&!sc._bus&&
+       !sc._mahfil&&!sc._waz&&!sc._animal&&!sc._flat){
+     try{if(window.__refStyle&&window.__refStyle.cfg().on){
+      window.__refStyle.set('on',false);refOff=true}}catch(e){}
+     sc.props=[];sc.interactions=[];
+     if(sc.design){sc.design.decor=[];sc.design.atmosphere='none'}
+     delete sc.card;delete sc.label;
+     delete sc.live;delete sc.sunburst;delete sc.nameTag;
+     sc.effect='none';sc.objectsExplicit=true;sc.objectsExplicitList=[];
+    }
+   }
+  }catch(e){}
+  try{return frame0.apply(this,arguments)}
+  finally{if(refOff)try{window.__refStyle.set('on',true)}catch(e){}}
+ };
+}
+/* সাবটাইটেল: কালো গোল বাক্স, বলা শব্দ হলুদ */
+if(typeof drawSubtitle==='function'){
+ const sub0=drawSubtitle;
+ drawSubtitle=function(sc,s,theme){
+  if(!cfg.on||!sc||!sc._hisab||sc._call||sc._village||sc._life||sc._bus||
+     sc._mahfil||sc._waz||sc._animal||sc._flat)
+   return sub0.apply(this,arguments);
+  try{
+   const tog=$id('subToggle');
+   if(tog&&!tog.checked)return;
+   const text=String(sc.dialogue||'');if(!text)return;
+   const u=U(),words=text.split(/\s+/).filter(Boolean);
+   const size=Math.round((W>H?30:32)*u);
+   ctx.font='800 '+size+'px '+FONT;
+   const maxW=W*.8,lines=[];let cur=[],curW=0;
+   words.forEach((wd,i)=>{
+    const ww=ctx.measureText(wd+' ').width;
+    if(curW+ww>maxW&&cur.length){lines.push(cur);cur=[];curW=0}
+    cur.push({wd,i,ww});curW+=ww;
+   });
+   if(cur.length)lines.push(cur);
+   const show=lines.slice(0,2);
+   const lh=size*1.4,boxH=show.length*lh+30*u;
+   const widest=Math.max(...show.map(l=>l.reduce((a,o)=>a+o.ww,0)));
+   const boxW=Math.min(W-28*u,widest+56*u);
+   const boxX=(W-boxW)/2,boxY=H-boxH-20*u;
+   rr(boxX,boxY,boxW,boxH,boxH/2,'rgba(10,10,14,.92)','rgba(255,255,255,.25)',2.4*u);
+   const p=clampN(s/(sc.duration||4),0,1);
+   const current=Math.min(words.length-1,Math.floor(p*words.length));
+   ctx.font='800 '+size+'px '+FONT;ctx.textAlign='left';ctx.textBaseline='middle';
+   show.forEach((ln2,li)=>{
+    const lw=ln2.reduce((a,o)=>a+o.ww,0);
+    let x=W/2-lw/2;const y=boxY+15*u+lh/2+li*lh;
+    ln2.forEach(o=>{
+     ctx.fillStyle=o.i===current?'#ffd21f':'#ffffff';
+     ctx.fillText(o.wd,x,y);x+=o.ww;
+    });
+   });
+  }catch(e){return sub0.apply(this,arguments)}
+ };
+}
+function drawItem9(it,x,ground,t){const u=U();
+ if(it==='sack')sack9(x,ground,96*u,76*u,'#d63a2e');
+ else if(it==='scale')scale9(x,ground,t);
+ else if(it==='ledger')ledger9(x,ground-44*u,-.05);
+ else if(it==='fish'){ell(x,ground-16*u,84*u,22*u,'#c7cedb',INK,3.4*u);
+  fish9(x,ground-34*u,.9,'#7fb3c9')}
+ else if(it==='boti'){path([[x-8*u,ground],[x+8*u,ground],[x+30*u,ground-92*u],
+   [x+6*u,ground-104*u]],'#c7cedb',INK,3.4*u);
+  rr(x-44*u,ground-14*u,88*u,14*u,5*u,'#8a5a34',INK,3*u)}
+ else if(it==='tea'){rr(x-30*u,ground-64*u,60*u,64*u,8*u,'#c7cedb',INK,3.4*u);
+  path([[x+28*u,ground-56*u],[x+58*u,ground-38*u],[x+28*u,ground-30*u]],
+   '#c7cedb',INK,3.2*u);
+  ctx.strokeStyle='rgba(140,170,190,.8)';ctx.lineWidth=4*u;ctx.lineCap='round';
+  [-14,8].forEach(dx=>{ctx.beginPath();
+   ctx.moveTo(x+dx*u,ground-74*u);
+   ctx.quadraticCurveTo(x+(dx-10)*u,ground-104*u,x+dx*u,ground-128*u);ctx.stroke()})}
+ else if(it==='crow'){ell(x,ground-26*u,34*u,20*u,'#2c3138',INK,3*u);
+  ell(x+32*u,ground-42*u,15*u,14*u,'#2c3138',INK,3*u);
+  path([[x+45*u,ground-42*u],[x+64*u,ground-36*u],[x+45*u,ground-30*u]],
+   '#f2a81e',INK,2.6*u)}
+ else if(it==='drain'){ctx.fillStyle='#5b7a86';
+  ctx.fillRect(x-90*u,ground-18*u,180*u,34*u);
+  for(let i=0;i<7;i++)ell(x-70*u+i*24*u,ground-2*u,7*u,4*u,
+   'rgba(255,255,255,.8)')}
+ else if(it==='map'){rr(x-84*u,ground-150*u,168*u,150*u,14*u,'#17456e',INK,3.6*u);
+  ell(x-30*u,ground-62*u,26*u,34*u,'#2e9e5b','#bff0cf',3*u);
+  ctx.strokeStyle='#ffd21f';ctx.lineWidth=4*u;ctx.setLineDash([9*u,8*u]);
+  ctx.beginPath();ctx.moveTo(x-30*u,ground-80*u);
+  ctx.quadraticCurveTo(x+10*u,ground-150*u,x+52*u,ground-112*u);ctx.stroke();
+  ctx.setLineDash([]);txt('📍',x+52*u,ground-112*u,34*u,'#ffffff')}
+ else if(it==='cream'){rr(x-30*u,ground-96*u,60*u,96*u,12*u,'#f2e2f7',INK,3.4*u);
+  rr(x-20*u,ground-118*u,40*u,24*u,6*u,'#e936c8',INK,3*u);
+  txt('ক্রিম',x,ground-48*u,24*u,'#7a2e6b')}
+ else if(it==='medicine'){rr(x-34*u,ground-104*u,68*u,104*u,12*u,'#e8f2ff',INK,3.4*u);
+  rr(x-22*u,ground-126*u,44*u,24*u,6*u,'#d63a2e',INK,3*u);
+  ln([[x,ground-78*u],[x,ground-34*u]],13*u,'#2e9e5b');
+  ln([[x-22*u,ground-56*u],[x+22*u,ground-56*u]],13*u,'#2e9e5b')}
+ else if(it==='certificate'){rr(x-62*u,ground-128*u,124*u,128*u,8*u,'#fff8e6',INK,3.4*u);
+  ell(x,ground-96*u,22*u,22*u,'#f5a623',INK,3*u);txt('★',x,ground-95*u,28*u,'#fff');
+  ctx.strokeStyle='rgba(90,120,180,.7)';ctx.lineWidth=3.4*u;
+  [-58,-38,-18].forEach(dy=>{ctx.beginPath();
+   ctx.moveTo(x-42*u,ground+dy*u);ctx.lineTo(x+42*u,ground+dy*u);ctx.stroke()})}
+ else if(it==='lab'){path([[x-14*u,ground-130*u],[x+14*u,ground-130*u],
+   [x+16*u,ground-72*u],[x+48*u,ground],[x-48*u,ground],[x-16*u,ground-72*u]],
+   'rgba(190,230,245,.75)',INK,3.4*u);
+  path([[x-34*u,ground-30*u],[x+34*u,ground-30*u],[x+48*u,ground],
+   [x-48*u,ground]],'#2e9e8a');
+  [-18,4,22].forEach((dx,i)=>ell(x+dx*u,ground-(44+i*16)*u,7*u,7*u,
+   'rgba(255,255,255,.8)'))}
+ else if(it==='container'){rr(x-96*u,ground-84*u,192*u,84*u,8*u,'#e07a2e',INK,3.8*u);
+  ctx.strokeStyle='rgba(120,50,10,.55)';ctx.lineWidth=4*u;
+  for(let i=-3;i<=3;i++){ctx.beginPath();
+   ctx.moveTo(x+i*26*u,ground-84*u);ctx.lineTo(x+i*26*u,ground);ctx.stroke()}
+  txt('রপ্তানি',x,ground-42*u,28*u,'#ffffff')}
+ else if(it==='money')money9(x,ground-16*u,1.15);
+ else if(it==='handshake'){ln([[x-70*u,ground-60*u],[x-8*u,ground-44*u]],20*u,'#2f7fd0');
+  ln([[x+70*u,ground-60*u],[x+8*u,ground-44*u]],20*u,'#6b4a2f');
+  ell(x,ground-42*u,30*u,22*u,'#e3a877',INK,3.4*u)}
+}
+if(typeof drawProp==='function'){
+ const prop0=drawProp;
+ drawProp=function(prop,x,ground,t){
+  if(ITEMS9.includes(prop)){drawItem9(prop,x,ground,t);return}
+  return prop0.apply(this,arguments);
+ };
+}
+/* ---------- Prompt নির্দেশনা (JSON আপডেট) ---------- */
+if(typeof window.buildPrompt==='function'){
+ const bp0=window.buildPrompt;
+ window.buildPrompt=function(){
+  return bp0.apply(this,arguments)+
+'\n\nএক-ইঞ্জিন ৯ — হিসাব-গল্প / ব্যবসার গল্প ধাঁচ (ব্যবসা, আড়ত, '+
+'রপ্তানি বা টাকা-খরচ-লাভের হিসাবের গল্প হলে অবশ্যই এই নিয়ম): '+
+'স্ক্রিপ্টের উপরে "engine":"hisab" দেবে। চরিত্রে দেবে: আড়তদারের '+
+'জন্য "trader":true, "cap":true, "beard":"red", "glasses":true, '+
+'"coat" রঙ; যুবকের "shirt" রঙ, "lungi" চেক লুঙ্গির রঙ, '+
+'"gamchha":true; মায়ের "sari" রঙ। প্রতিটা দৃশ্যে দেবে: '+
+'"hisab":true, "speaker", "actors", "dialogue", "emotion", '+
+'"view": arat (আড়তে বস্তা-দাঁড়িপাল্লা-হিসাবের বই) / market '+
+'(বাজারে মাছের থালা, বঁটি, চায়ের দোকান, কাক) / map (মানচিত্রে '+
+'বাংলাদেশ থেকে চীন-কোরিয়া-জাপানে রপ্তানির রেখা) / icons (গাঢ় '+
+'নীলে গোল আইকন কার্ড একে একে) / hisab (আসল হিসাব কার্ডে লাইন '+
+'ধরে অঙ্ক, শেষে মোট) / steps (নম্বরসহ কাজের ধাপ, ভুলে লাল '+
+'ক্রস) / home (বাড়ির উঠান, মাচায় শুকানো, বৃষ্টি, পুকুর) / end '+
+'(কমেন্ট কার্ড ও হাত তুলে বিদায়), "placeLabel": ওপরের '+
+'সাইনবোর্ড ব্যানারের লেখা, "label": পাশের রঙিন লেবেল কার্ডে '+
+'মূল কথা বা টাকার অঙ্ক, hisab দৃশ্যে "cardTitle" ও "cardLines" '+
+'(প্রতি লাইনে "খরচের নাম: অঙ্ক টাকা" আকারে, সংলাপের অঙ্কের সঙ্গে '+
+'মিলিয়ে), steps দৃশ্যে "steps" (প্রতি ধাপ এক লাইনে) ও ভুল '+
+'বোঝাতে "wrong":true, icons দৃশ্যে "icons" (cream, medicine, '+
+'certificate, lab, container, money থেকে), "gesture": '+
+'point/money/handshake/wave/hip/chest, "items": দৃশ্যের জিনিস '+
+'(sack, scale, ledger, fish, boti, tea, crow, drain, map, '+
+'cream, medicine, certificate, lab, container, money, handshake '+
+'থেকে সংলাপে যেগুলোর কথা আছে শুধু সেগুলো)। camera সব দৃশ্যে '+
+'"static", transition "fade"। আড়ত-বাজার-মানচিত্র-কার্ডের আঁকা ও '+
+'কালো গোল বাক্সে হলুদ-শব্দ সাবটাইটেল অ্যাপ নিজে স্টক লাইব্রেরি '+
+'থেকে সংগ্রহ করে বসাবে, assets-এ আঁকবে না। অঙ্কগুলো সংলাপ ও '+
+'কার্ডে একই রাখবে, হিসাব মিলিয়ে দেবে। যেকোনো ব্যবসা/হিসাবের '+
+'বিষয়ে এই ধাঁচ চলবে — গল্প-সংলাপ-নাম-অঙ্ক সম্পূর্ণ নতুন লিখবে, '+
+'অন্যের ভিডিওর কথা, চরিত্র বা লোগো হুবহু নয়।';
+ };
+}
+/* ---------- এডিটর বাক্স ---------- */
+let box=null;
+function paintBox(){if(!box)return;
+ box.querySelectorAll('.e9-sw').forEach(sw=>
+  sw.setAttribute('aria-checked',cfg[sw.dataset.k]?'true':'false'))}
+function makeBox(){
+ const sub=$id('subToggle');
+ const sheet=sub&&sub.closest('.pv-sheet');
+ if(!sheet||$id('engine9Box'))return;
+ box=document.createElement('div');box.id='engine9Box';
+ box.innerHTML='<b class="e9-t">💰 এক-ইঞ্জিন ৯: হিসাব-ব্যবসা ধাঁচ</b>'+
+  '<div class="e9-sub">আড়তে বস্তা-দাঁড়িপাল্লা-হিসাবের বই, বাজার, '+
+  'রপ্তানির মানচিত্র, আইকন কার্ড, আসল হিসাবের কার্ড ও ধাপের কার্ড — '+
+  'গল্প অনুযায়ী অটো আসে। চাইলে বন্ধ/চালু করে যাচাই করুন।</div>'+
+  [['on','হিসাব-ব্যবসা ধাঁচ চালু'],['cards','হিসাব ও ধাপের কার্ড'],
+   ['labels','সাইনবোর্ড ব্যানার ও লেবেল কার্ড']]
+  .map(([k,l])=>'<div class="e9-row"><button type="button" class="e9-sw" '+
+   'role="switch" data-k="'+k+'" aria-label="'+l+'"><span></span></button>'+
+   '<span>'+l+'</span></div>').join('');
+ sheet.append(box);
+ box.querySelectorAll('.e9-sw').forEach(sw=>{
+  sw.onclick=()=>{cfg[sw.dataset.k]=!cfg[sw.dataset.k];saveCfg();paintBox();
+   try{if(typeof project!=='undefined'&&project&&
+      typeof drawFrame==='function'&&typeof playOffset!=='undefined')
+      drawFrame(Math.min(playOffset,Math.max(0,project.total-.01)))}catch(e){}};
+ });
+ paintBox();
+}
+makeBox();addEventListener('load',makeBox);
+/* ---------- স্টক লাইব্রেরি বিভাগ ---------- */
+const STOCK_E9=[
+ ['e9-sack','🧺','সাদা বস্তা'],['e9-scale','⚖️','ডিজিটাল দাঁড়িপাল্লা'],
+ ['e9-ledger','📒','হিসাবের বই'],['e9-fish','🐟','মাছের থালা'],
+ ['e9-boti','🔪','বঁটি'],['e9-tea','🍵','চায়ের দোকান'],
+ ['e9-crow','🐦‍⬛','কাক'],['e9-drain','🌊','নালা ও আঁশ'],
+ ['e9-map','🗺️','রপ্তানির মানচিত্র'],['e9-cream','🧴','ক্রিমের কৌটা'],
+ ['e9-medicine','💊','ওষুধ'],['e9-certificate','📜','সনদ'],
+ ['e9-lab','🧪','ল্যাব টেস্ট'],['e9-container','🚢','কন্টেইনার'],
+ ['e9-money','💵','টাকার বান্ডিল'],['e9-handshake','🤝','হাত মেলানো']];
+function stockPicked(){try{return new Set(JSON.parse(localStorage.getItem('bm_stockWorld')||'[]'))}
+ catch(e){return new Set()}}
+function openE9Stock(){
+ const sbox=$id('stock'),grid=$id('sg');if(!sbox||!grid)return;
+ const nav=sbox.querySelector('nav'),use=sbox.lastElementChild;
+ [...nav.children].forEach(x=>x.classList.toggle('on',x.dataset.sw==='engine9'));
+ const head=sbox.querySelector('header b');
+ if(head)head.textContent='হিসাব-ব্যবসা ইঞ্জিন';
+ const back=sbox.querySelector('header button');if(back)back.style.display='';
+ nav.hidden=false;grid.className='';grid.textContent='';grid.scrollTop=0;
+ const q=document.createElement('input');q.type='search';
+ q.placeholder='হিসাব-ব্যবসা ইঞ্জিন খুঁজুন…';q.ariaLabel='খুঁজুন';
+ q.oninput=()=>{const t=q.value.trim().toLowerCase();
+  grid.querySelectorAll('button').forEach(x=>
+   x.hidden=!(x.textContent+' '+x.dataset.k).toLowerCase().includes(t))};
+ grid.append(q);
+ const picked=stockPicked();
+ STOCK_E9.forEach(([id,icon,label])=>{
+  const b=document.createElement('button'),k='e9:'+id;
+  b.className='sw-item';b.dataset.k=k;
+  b.innerHTML='<span class="sw-ic"></span><b></b><small></small>';
+  b.querySelector('.sw-ic').textContent=icon;
+  b.querySelector('b').textContent=label;
+  b.querySelector('small').textContent=k;
+  b.classList.toggle('on',picked.has(k));
+  b.onclick=()=>{picked.has(k)?picked.delete(k):picked.add(k);
+   b.classList.toggle('on');
+   try{localStorage.setItem('bm_stockWorld',JSON.stringify([...picked]))}catch(e){}
+   if(use){let existing=0;
+    try{existing=(JSON.parse(localStorage.getItem('jvs1_stock'))||[]).length}catch(e){}
+    const n=existing+picked.size;
+    use.textContent=n?'বাছাই করা '+n+'টি দিয়ে ভিডিও বানান':'ছবিতে চাপ দিয়ে বাছাই করুন'}};
+  grid.append(b);
+ });
+}
+function decorateStockE9(){
+ const sbox=$id('stock'),grid=$id('sg');if(!sbox||!grid)return;
+ const nav=sbox.querySelector('nav');
+ if(nav&&!nav.querySelector('[data-sw="engine9"]')){
+  const b=document.createElement('button');
+  b.textContent='হিসাব-ব্যবসা ইঞ্জিন';b.dataset.sw='engine9';
+  b.onclick=openE9Stock;nav.append(b);
+ }
+ if(!grid.classList.contains('hub'))return;
+ /* মোট: আগের ৭১ বিভাগ/৯৯৭ + এই ১ বিভাগ/১৬ = ৭২/১০১৩ */
+ const stat=$id('lsPromptStyle');
+ if(stat&&stat.children.length>=2){
+  const cats=stat.children[0].querySelector('b');
+  const total=stat.children[1].querySelector('b');
+  if(cats)cats.textContent='৭২';
+  if(total)total.textContent='১০১৩';
+ }
+ if(grid.querySelector('#engine9StockCard'))return;
+ const picked=[...stockPicked()].filter(k=>k.startsWith('e9:')).length;
+ const b=document.createElement('button');b.id='engine9StockCard';
+ const tx=document.createElement('span');tx.innerHTML='<b></b><small></small>';
+ tx.firstChild.textContent='💰 হিসাব-ব্যবসা ইঞ্জিন';
+ tx.lastChild.textContent='১৬টি'+(picked?' · বাছাই '+picked:'');
+ const ar=document.createElement('u');ar.textContent='›';
+ const pv=document.createElement('i');
+ ['💰','🧮','🗺️'].forEach(icon=>{
+  const sp=document.createElement('span');
+  sp.style.cssText='display:grid;place-items:center;font-size:26px;min-height:44px';
+  sp.textContent=icon;pv.append(sp)});
+ b.append(tx,ar,pv);b.style.setProperty('--a','#0f7a5c');
+ b.onclick=openE9Stock;grid.append(b);
+}
+const libGrid=$id('sg');
+if(libGrid)new MutationObserver(()=>decorateStockE9()).observe(libGrid,{childList:true});
+decorateStockE9();
+/* ---------- রেডিমেট স্টকে নতুন ক্যাটাগরি ও কার্ড ---------- */
+function registerReady9(){
+ if(!window.__readyStock||typeof window.__readyStock.register!=='function')return false;
+ return window.__readyStock.register({
+  id:'hisab',cat:'hisab',catIcon:'💰',catName:'হিসাব-ব্যবসা',
+  icon:'💰',icons:'💰🧮',name:'হিসাব-গল্প / ব্যবসার গল্প',
+  desc:'আড়ত, বাজার, রপ্তানির মানচিত্র, আসল হিসাবের কার্ড আর ধাপের কার্ডসহ ব্যবসার গল্প।',
+  grad:'linear-gradient(135deg,#0f7a5c,#f5a623)',
+  topicHint:'যেমন: শুঁটকি মাছের ব্যবসায় লাভের হিসাব',
+  sample:{title:'শুকনো মরিচের ব্যবসা',aspect:'9:16',music:'soft',
+   engine:'hisab',category:'হিসাব-ব্যবসা',
+   characters:[
+    {id:'sabuj',name:'সবুজ',kind:'man',main:true,shirt:'#2f7fd0',
+     lungi:'#3a5a9c',gamchha:true,skin:'#c98d63',voice:'man',role:'যুবক ব্যবসায়ী'},
+    {id:'aratdar',name:'আড়তদার',kind:'elder',trader:true,cap:true,
+     beard:'red',glasses:true,coat:'#6b4a2f',skin:'#e3a877',voice:'elder',role:'আড়তদার'},
+    {id:'ma',name:'মা',kind:'woman',sari:'#2f5aa8',skin:'#e3a877',
+     voice:'woman',role:'মা'}],
+   scenes:[
+    {type:'scene',hisab:true,view:'arat',place:'market',time:'day',
+     speaker:'আড়তদার',actors:['sabuj','aratdar'],emotion:'happy',
+     gesture:'point',placeLabel:'মরিচের আড়ত',label:'কেজি ৪২০ টাকা',
+     items:['sack','scale','ledger'],camera:'static',transition:'fade',
+     dialogue:'সবুজ, শুকনো মরিচের কেজি এখন ৪২০ টাকা, বস্তা ধরে নিলে লাভ হবে।',duration:5},
+    {type:'scene',hisab:true,view:'market',place:'market',time:'day',
+     speaker:'সবুজ',actors:['sabuj','aratdar'],emotion:'surprise',
+     gesture:'point',placeLabel:'বড় বাজার',label:'ভালো মরিচ চাই',
+     items:['fish','tea','crow'],camera:'static',transition:'fade',
+     dialogue:'বাজারে ঘুরে দেখলাম, ভালো মরিচের চাহিদা অনেক বেশি।',duration:5},
+    {type:'scene',hisab:true,view:'steps',place:'village',time:'day',
+     speaker:'সবুজ',actors:['sabuj','ma'],emotion:'happy',
+     placeLabel:'কাজের ধাপ',
+     steps:['ভালো মরিচ আলাদা করে বাছাই','রোদে বাঁশের মাচায় শুকানো',
+      'জালি নেটে ঢেকে রাখা','ভেজা মরিচ বস্তায় ভরা যাবে না'],
+     wrong:true,items:['sack'],camera:'static',transition:'fade',
+     dialogue:'প্রথমে বাছাই, তারপর মাচায় শুকানো, ভেজা মরিচ বস্তায় ভরলে নষ্ট হবে।',duration:6},
+    {type:'scene',hisab:true,view:'home',place:'village',time:'evening',
+     speaker:'মা',actors:['ma','sabuj'],emotion:'surprise',
+     placeLabel:'বাড়ির উঠান',items:['sack'],camera:'static',transition:'fade',
+     dialogue:'বাবা, বৃষ্টি আসছে, মাচার মরিচগুলো তাড়াতাড়ি ঘরে তোল!',duration:5},
+    {type:'scene',hisab:true,view:'hisab',place:'market',time:'day',
+     speaker:'সবুজ',actors:['sabuj','aratdar'],emotion:'happy',
+     cardTitle:'আসল হিসাব',
+     cardLines:['মরিচ কেনা: ৪২০০০ টাকা','ভ্যান ভাড়া: ৩০০০ টাকা',
+      'বস্তা ও বাছাই: ২০০০ টাকা','মোট খরচ: ৪৭০০০ টাকা'],
+     items:['ledger','money'],camera:'static',transition:'fade',
+     dialogue:'আসল হিসাবটা দেখুন, সব মিলিয়ে মোট খরচ হলো ৪৭০০০ টাকা।',duration:6},
+    {type:'scene',hisab:true,view:'map',place:'city',time:'night',
+     speaker:'আড়তদার',actors:['aratdar','sabuj'],emotion:'happy',
+     placeLabel:'রপ্তানি',items:['map','container'],camera:'static',
+     transition:'fade',
+     dialogue:'ভালো মানের মরিচ বিদেশে রপ্তানি যায়, চীন কোরিয়া জাপানেও চাহিদা আছে।',duration:5},
+    {type:'scene',hisab:true,view:'end',place:'market',time:'evening',
+     speaker:'সবুজ',actors:['sabuj','aratdar','ma'],emotion:'laugh',
+     gesture:'wave',items:['money','handshake'],camera:'static',
+     transition:'fade',
+     dialogue:'বিক্রি করে লাভ হলো, আপনাদের মতামত কমেন্টে জানান, আবার দেখা হবে!',duration:5}]}
+ });
+}
+if(!registerReady9())addEventListener('load',registerReady9);
+window.__engine9={version:'2026-12-31',cfg:()=>({...cfg}),
+ set:(k,v)=>{cfg[k]=!!v;saveCfg();paintBox();return cfg[k]},
+ stock:STOCK_E9.map(([id])=>'e9:'+id),
+ state:()=>{try{return{engine:project&&project.engine||'',
+  hisabScenes:(project.scenes||[]).filter(x=>x._hisab).length,
+  flatScenes:(project.scenes||[]).filter(x=>x._flat).length,
+  animalScenes:(project.scenes||[]).filter(x=>x._animal).length,
+  wazScenes:(project.scenes||[]).filter(x=>x._waz).length,
+  mahfilScenes:(project.scenes||[]).filter(x=>x._mahfil).length,
+  busScenes:(project.scenes||[]).filter(x=>x._bus).length,
+  lifeScenes:(project.scenes||[]).filter(x=>x._life).length,
+  villageScenes:(project.scenes||[]).filter(x=>x._village).length,
+  callScenes:(project.scenes||[]).filter(x=>x._call).length}}
+  catch(e){return{}}}};
+}catch(e){console.error('engine9',e)}})();</script>
+
+<style id="bm-ready-stock-page-css">
+/* রেডিমেট স্টক আলাদা পেজে (Abu, 2026-12-31): ড্যাশবোর্ডে শুধু
+   একটা বাটন, ভিতরে সিরিয়াল অনুযায়ী ক্যাটাগরি ভাগ করে কার্ড। */
+#rsEntry{display:flex;align-items:center;gap:13px;width:100%;text-align:left;
+ margin:14px 0 6px;padding:16px 15px;border-radius:24px;cursor:pointer;
+ border:1px solid rgba(160,175,255,.4);color:#fff;box-sizing:border-box;
+ background:linear-gradient(135deg,#1a1160,#3b0f63 55%,#5c0f4d);
+ box-shadow:0 12px 28px rgba(120,30,200,.35);font:inherit}
+#rsEntry .rs-eic{flex:none;width:54px;height:54px;border-radius:17px;display:grid;
+ place-items:center;font-size:29px;
+ background:linear-gradient(135deg,#8b2cf5,#e936c8);
+ box-shadow:0 8px 20px rgba(233,54,200,.45)}
+#rsEntry .rs-etx{flex:1;min-width:0}
+#rsEntry .rs-etx b{display:block;font-size:18.5px;font-weight:900;line-height:1.3}
+#rsEntry .rs-etx small{display:block;margin-top:3px;font-size:12.5px;
+ line-height:1.55;color:#c3cdf5}
+#rsEntry .rs-ecount{display:inline-block;margin-top:7px;padding:3px 11px;
+ border-radius:999px;background:rgba(255,217,138,.16);color:#ffd98a;
+ font-size:12px;font-weight:800}
+#rsEntry .rs-earr{flex:none;width:38px;height:38px;border-radius:50%;
+ display:grid;place-items:center;font-size:21px;font-weight:900;color:#141a45;
+ background:linear-gradient(135deg,#ffe62e,#f5a623)}
+html.bm-light #rsEntry{background:linear-gradient(135deg,#eef1ff,#f7ecff);
+ border-color:rgba(90,100,180,.4);color:#1b2450;
+ box-shadow:0 10px 24px rgba(90,80,200,.18)}
+html.bm-light #rsEntry .rs-etx small{color:#4a568a}
+html.bm-light #rsEntry .rs-ecount{background:rgba(245,166,35,.2);color:#8a5a00}
+#rsPage{position:fixed;left:0;right:0;top:0;z-index:90;display:none;
+ bottom:calc(78px + env(safe-area-inset-bottom,0px));
+ overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+ background:linear-gradient(180deg,#0a1038,#0d1547 40%,#120a33);color:#fff}
+#rsPage.open{display:block}
+#rsPage .rs-pwrap{max-width:560px;margin:0 auto;padding:14px 14px 26px;
+ box-sizing:border-box}
+#rsPage .rs-phead{display:flex;align-items:center;gap:12px;padding:6px 0 2px}
+#rsPage .rs-back{flex:none;width:46px;height:46px;border-radius:15px;cursor:pointer;
+ border:1.5px solid rgba(160,175,255,.45);background:rgba(255,255,255,.08);
+ color:#fff;font-size:22px;font-weight:900;display:grid;place-items:center}
+#rsPage .rs-ptx{min-width:0}
+#rsPage .rs-ptx h2{margin:0;font-size:20px;font-weight:900;line-height:1.3}
+#rsPage .rs-ptx p{margin:2px 0 0;font-size:12.5px;line-height:1.55;color:#aab8e8}
+#rsPage #readyStock{margin:10px 0 0}
+#rsPage #readyStock .rs-head{display:none}
+#rsEntry .rs-etx{text-align:left}
+#rsEntry .rs-eic{align-self:center}
+#rsPage .rs-serial{display:inline-grid;place-items:center;flex:none;
+ min-width:26px;height:26px;padding:0 6px;border-radius:9px;font-size:13px;
+ font-weight:900;color:#141a45;
+ background:linear-gradient(135deg,#ffe62e,#f5a623)}
+#rsPage .rs-name{display:flex;align-items:center;gap:8px}
+html.bm-light #rsPage{background:linear-gradient(180deg,#e8ecff,#f4efff 45%,#fdf2ff);
+ color:#1b2450}
+html.bm-light #rsPage .rs-back{background:rgba(255,255,255,.85);color:#1b2450;
+ border-color:rgba(90,100,180,.45)}
+html.bm-light #rsPage .rs-ptx p{color:#4a568a}
+</style>
+<script id="bm-ready-stock-page-js">(()=>{try{
+/* রেডিমেট ভিডিও স্টক: ড্যাশবোর্ডে বাটন, ভিতরে আলাদা পেজে
+   সিরিয়াল অনুযায়ী ক্যাটাগরি ভাগ করে কার্ড (Abu, 2026-12-31)।
+   কার্ড-ক্যাটাগরি আগের register পদ্ধতিতেই বাড়ে; এই স্তর শুধু
+   জায়গা ও ক্রম সাজায়, কোনো ফিচার বদলায় না। */
+const $id=id=>document.getElementById(id);
+const SERIAL={phonecall:1,village:2,life:3,bus:4,mahfil:5,waz:6,
+ animal:7,flat:8,hisab:9};
+const CATORDER={comedy:1,life:2,religious:3,education:4,hisab:5};
+const bn=n=>{try{return typeof bnNum==='function'?bnNum(n):String(n)}
+ catch(e){return String(n)}};
+let page=null,entry=null,open=false,busy=false;
+function counts(){
+ const styles=(window.__readyStock&&window.__readyStock.styles)
+  ?window.__readyStock.styles():[];
+ const cats=new Set(styles.map(s=>s.cat));
+ return{styles:styles.length,cats:cats.size};
+}
+function paintEntry(){
+ if(!entry)return;
+ const c=counts();
+ const el=entry.querySelector('.rs-ecount');
+ const tx=bn(c.styles)+'টি ধাঁচ · '+bn(c.cats)+'টি ক্যাটাগরি';
+ if(el&&el.textContent!==tx)el.textContent=tx;
+}
+function orderCards(){
+ const sec=$id('readyStock');if(!sec||busy)return;
+ busy=true;
+ try{
+  /* ক্যাটাগরি চিপ সিরিয়াল অনুযায়ী */
+  const cats=sec.querySelector('.rs-cats');
+  if(cats){
+   const cur=[...cats.children];
+   const sorted=[...cur].sort((a,b)=>
+    ((CATORDER[a.dataset.cat]||(a.dataset.cat==='all'?0:99))-
+     (CATORDER[b.dataset.cat]||(b.dataset.cat==='all'?0:99))));
+   if(sorted.some((b,i)=>b!==cur[i]))sorted.forEach(b=>cats.append(b));
+  }
+  /* গ্রুপ সিরিয়াল অনুযায়ী, কার্ড ধাঁচের ক্রম অনুযায়ী, নম্বরসহ */
+  const body=$id('readyStockBody');
+  if(body){
+   const gcur=[...body.querySelectorAll('.rs-group')];
+   const gsorted=[...gcur].sort((a,b)=>
+    (CATORDER[a.dataset.cat]||99)-(CATORDER[b.dataset.cat]||99));
+   if(gsorted.some((g,i)=>g!==gcur[i]))gsorted.forEach(g=>body.append(g));
+   body.querySelectorAll('.rs-group').forEach(g=>{
+    const grid=g.querySelector('.rs-grid');if(!grid)return;
+    const ccur=[...grid.children];
+    const csorted=[...ccur].sort((a,b)=>
+     (SERIAL[a.dataset.style]||99)-(SERIAL[b.dataset.style]||99));
+    const reorder=csorted.some((c,i)=>c!==ccur[i]);
+    csorted.forEach(card=>{
+      if(reorder)grid.append(card);
+      const n=SERIAL[card.dataset.style];
+      const name=card.querySelector('.rs-name');
+      if(name&&n&&!name.querySelector('.rs-serial')){
+       const s=document.createElement('span');s.className='rs-serial';
+       s.textContent=bn(n);name.prepend(s);
+      }
+     });
+   });
+  }
+ }finally{busy=false}
+}
+function buildPage(){
+ if(page&&document.body.contains(page))return page;
+ page=document.createElement('div');page.id='rsPage';
+ page.setAttribute('role','dialog');
+ page.setAttribute('aria-label','রেডিমেট ভিডিও স্টক');
+ page.innerHTML='<div class="rs-pwrap">'+
+  '<div class="rs-phead">'+
+  '<button type="button" class="rs-back" aria-label="ফিরে যান">←</button>'+
+  '<div class="rs-ptx"><h2>🎬 রেডিমেট ভিডিও স্টক</h2>'+
+  '<p>ক্যাটাগরি অনুযায়ী সিরিয়ালে সাজানো তৈরি ধাঁচ — কার্ড চাপলেই '+
+  'নমুনা গল্পসহ ভিডিও খুলবে, ভয়েসসহ সব ফিচার দিয়ে এডিট করা যাবে।</p>'+
+  '</div></div><div class="rs-slot"></div></div>';
+ page.querySelector('.rs-back').onclick=closePage;
+ document.body.append(page);
+ return page;
+}
+function buildEntry(){
+ const home=document.querySelector('[data-screen="home"]');
+ if(!home)return null;
+ let e=$id('rsEntry');
+ if(e)return e;
+ e=document.createElement('button');e.type='button';e.id='rsEntry';
+ e.setAttribute('aria-label','রেডিমেট ভিডিও স্টক খুলুন');
+ e.innerHTML='<span class="rs-eic">🎬</span>'+
+  '<span class="rs-etx"><b>রেডিমেট ভিডিও স্টক</b>'+
+  '<small>তৈরি ধাঁচ ক্যাটাগরি অনুযায়ী সাজানো — চাপলেই ভিতরে '+
+  'সব ধাঁচ, ভয়েসসহ এডিট করা যাবে</small>'+
+  '<span class="rs-ecount"></span></span>'+
+  '<span class="rs-earr">›</span>';
+ e.onclick=openPage;
+ const anchor=home.querySelector('.steps4');
+ if(anchor&&anchor.parentNode===home)anchor.after(e);else home.append(e);
+ return e;
+}
+function place(){
+ const sec=$id('readyStock');
+ if(!sec)return;
+ buildPage();
+ entry=buildEntry();
+ const slot=page.querySelector('.rs-slot');
+ if(sec.parentNode!==slot)slot.append(sec);
+ paintEntry();orderCards();
+}
+function openPage(){
+ place();if(!page)return;
+ open=true;page.classList.add('open');page.scrollTop=0;
+ orderCards();
+}
+function closePage(){
+ open=false;if(page)page.classList.remove('open');
+ if(closePage.only){closePage.only=false;return}
+ const home=document.querySelector('[data-screen="home"]');
+ if(home&&typeof showScreen==='function')try{showScreen('home')}catch(e){}
+ if(entry)entry.scrollIntoView({block:'center'});
+}
+/* সাইডবারে প্রবেশ */
+function sidebarEntry(){
+ const nav=document.querySelector('#bmSidebar #bmSideNav');
+ if(!nav||nav.querySelector('[data-rs-side]'))return;
+ const groups=nav.querySelectorAll('.sb-group');
+ const host=groups[1]||groups[0]||nav;
+ const b=document.createElement('button');b.type='button';
+ b.className='sb-item';b.dataset.rsSide='1';b.dataset.label='রেডিমেট ভিডিও স্টক';
+ b.style.setProperty('--g1','#8b12f5');b.style.setProperty('--g2','#f0409a');
+ b.style.setProperty('--gs','rgba(180,18,245,.45)');
+ b.innerHTML='<span class="ic">🎬</span>'+
+  '<span class="sb-tx"><b>রেডিমেট ভিডিও স্টক</b>'+
+  '<small>ক্যাটাগরি অনুযায়ী তৈরি ধাঁচ</small></span>'+
+  '<span class="sb-chev">›</span>';
+ b.onclick=()=>{
+  if(window.__sidebar&&window.__sidebar.close)window.__sidebar.close();
+  openPage();
+ };
+ host.append(b);
+}
+function setup(){place();sidebarEntry()}
+setup();addEventListener('load',setup);
+document.addEventListener('click',e=>{
+ if(e.target.closest&&e.target.closest('.rs-make')){
+  closePage.only=true;closePage()}
+},true);
+/* register-এ নতুন কার্ড এলে section আবার হোমে বসে — আবার পেজে নাও */
+let moBusy=false;
+new MutationObserver(()=>{
+ if(moBusy)return;moBusy=true;
+ try{
+  const sec=$id('readyStock');
+  if(sec&&page&&sec.parentNode!==page.querySelector('.rs-slot'))place();
+  else if(sec&&sec.querySelector('.rs-card:not(:has(.rs-serial))'))orderCards();
+  paintEntry();sidebarEntry();
+ }finally{setTimeout(()=>{moBusy=false},0)}
+}).observe(document.body,{childList:true,subtree:true});
+window.__readyStockPage={open:openPage,close:closePage,
+ state:()=>({open,entry:!!$id('rsEntry'),
+  inPage:!!(page&&page.querySelector('#readyStock')),
+  onHome:!!document.querySelector('[data-screen="home"] #readyStock'),
+  sidebar:!!document.querySelector('[data-rs-side]'),
+  cards:document.querySelectorAll('#rsPage .rs-card').length,
+  order:[...document.querySelectorAll('#rsPage .rs-card')]
+   .map(c=>c.dataset.style),
+  groups:[...document.querySelectorAll('#rsPage .rs-group')]
+   .map(g=>g.dataset.cat),
+  chips:[...document.querySelectorAll('#rsPage .rs-cat')]
+   .map(b=>b.dataset.cat)})};
+}catch(e){console.error('readyStockPage',e)}})();</script>
+
+<style id="bm-rs-pass-css">
+#rsPass{position:fixed;inset:0;z-index:200;display:none;place-items:center;
+ padding:20px;box-sizing:border-box;background:rgba(4,6,28,.72)}
+#rsPass.open{display:grid}
+#rsPass .rp-card{width:100%;max-width:340px;padding:24px 20px 18px;
+ border-radius:24px;text-align:center;color:#fff;box-sizing:border-box;
+ background:linear-gradient(160deg,#141e56,#1a0f3d);
+ border:1px solid rgba(160,175,255,.4);
+ box-shadow:0 22px 50px rgba(0,0,0,.5)}
+#rsPass .rp-ic{width:58px;height:58px;margin:0 auto 10px;border-radius:18px;
+ display:grid;place-items:center;font-size:29px;
+ background:linear-gradient(135deg,#8b2cf5,#e936c8)}
+#rsPass h3{margin:0 0 14px;font-size:18px;font-weight:900}
+#rsPass input{width:100%;min-height:52px;border-radius:14px;box-sizing:border-box;
+ border:1.5px solid rgba(160,175,255,.45);background:rgba(7,12,48,.85);
+ color:#fff;padding:0 14px;font-size:17px;text-align:center;letter-spacing:3px}
+#rsPass .rp-msg{min-height:22px;margin:9px 0 2px;font-size:13px;
+ font-weight:700;color:#ff9db8}
+#rsPass .rp-row{display:grid;grid-template-columns:1fr 1.4fr;gap:9px;margin-top:8px}
+#rsPass .rp-row button{min-height:50px;border-radius:14px;cursor:pointer;
+ font-size:14.5px;font-weight:900;font-family:inherit}
+#rsPass .rp-no{border:1.5px solid rgba(160,175,255,.45);
+ background:rgba(255,255,255,.07);color:#dbe4ff}
+#rsPass .rp-ok{border:0;color:#fff;
+ background:linear-gradient(135deg,#8b2cf5,#e936c8)}
+html.bm-light #rsPass .rp-card{background:linear-gradient(160deg,#eef1ff,#f7ecff);
+ color:#1b2450;border-color:rgba(90,100,180,.4)}
+html.bm-light #rsPass input{background:#fff;color:#1b2450;
+ border-color:rgba(90,100,180,.45)}
+html.bm-light #rsPass .rp-no{background:#fff;color:#33407c;
+ border-color:rgba(90,100,180,.45)}
+html.bm-light #rsPass .rp-msg{color:#c2185b}
+</style>
+<script id="bm-rs-pass-js">(()=>{try{
+let stock=false,pending=0,bypass=false,waitBtn=null;
+try{stock=sessionStorage.getItem('bm_rs')==='1'}catch(e){}
+function setStock(v){stock=!!v;
+ try{v?sessionStorage.setItem('bm_rs','1')
+     :sessionStorage.removeItem('bm_rs')}catch(e){}}
+document.addEventListener('click',e=>{
+ if(e.target.closest&&e.target.closest('.rs-make'))pending=Date.now();
+},true);
+if(typeof buildVideo==='function'&&!buildVideo.__rsWrap){
+ const orig=buildVideo;
+ const wrapped=function(...a){
+  setStock(Date.now()-pending<3000);pending=0;
+  return orig.apply(this,a)};
+ wrapped.__rsWrap=true;
+ try{window.buildVideo=wrapped}catch(e){}
+}
+if(window.__readyStock&&window.__readyStock.open){
+ const o=window.__readyStock.open;
+ window.__readyStock.open=function(...a){pending=Date.now();
+  return o.apply(this,a)};
+}
+const GATE=new Set(['exportBtn','audioDlBtn','asStart','pdAll','eqStart',
+ 'wcTest','shareBtn','thumbBtn','abEdThumbDl','asAll','asAlphaVideo',
+ 'asStems','asSeq']);
+function gated(el){
+ if(!el||!el.closest)return null;
+ const b=el.closest('button');
+ if(!b)return null;
+ if(GATE.has(b.id))return b;
+ if(b.closest('#partDlBox .pd-item'))return b;
+ return null;
+}
+function norm(v){
+ return String(v||'').replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d))
+  .replace(/[^0-9]/g,'');
+}
+function ok(v){
+ const s=norm(v);if(s.length<3||s.length>4)return false;
+ const n=parseInt(s.padStart(4,'0'),10);
+ const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dhaka',
+  hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
+ const h=+parts.find(p=>p.type==='hour').value;
+ const m=+parts.find(p=>p.type==='minute').value;
+ const cur=h*60+m,given=Math.floor(n/100)*60+(n%100);
+ if(n%100>59||Math.floor(n/100)>23)return false;
+ const d=Math.abs(cur-given);
+ return d<=1||d>=1439;
+}
+let modal=null;
+function buildModal(){
+ if(modal)return modal;
+ modal=document.createElement('div');modal.id='rsPass';
+ modal.setAttribute('role','dialog');modal.setAttribute('aria-label','পাসওয়ার্ড');
+ modal.innerHTML='<div class="rp-card"><div class="rp-ic">🔒</div>'+
+  '<h3>পাসওয়ার্ড দিন</h3>'+
+  '<input type="password" inputmode="numeric" autocomplete="off" '+
+  'aria-label="পাসওয়ার্ড">'+
+  '<div class="rp-msg" role="status"></div>'+
+  '<div class="rp-row"><button type="button" class="rp-no">বাতিল</button>'+
+  '<button type="button" class="rp-ok">ঠিক আছে</button></div></div>';
+ document.body.append(modal);
+ const inp=modal.querySelector('input'),msg=modal.querySelector('.rp-msg');
+ function submit(){
+  if(ok(inp.value)){
+   modal.classList.remove('open');inp.value='';msg.textContent='';
+   const b=waitBtn;waitBtn=null;
+   if(b){bypass=true;try{b.click()}finally{bypass=false}}
+  }else{
+   msg.textContent='পাসওয়ার্ড ঠিক হয়নি।';
+   inp.select();
+  }
+ }
+ modal.querySelector('.rp-ok').onclick=submit;
+ modal.querySelector('.rp-no').onclick=()=>{
+  modal.classList.remove('open');inp.value='';msg.textContent='';waitBtn=null};
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter')submit()});
+ modal.addEventListener('click',e=>{
+  if(e.target===modal)modal.querySelector('.rp-no').click()});
+ return modal;
+}
+document.addEventListener('click',e=>{
+ if(bypass||!stock)return;
+ const b=gated(e.target);if(!b)return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ waitBtn=b;
+ const m=buildModal();m.classList.add('open');
+ const inp=m.querySelector('input');inp.value='';
+ m.querySelector('.rp-msg').textContent='';
+ setTimeout(()=>inp.focus(),60);
+},true);
+window.__rsPass={state:()=>({stock,
+ open:!!(modal&&modal.classList.contains('open'))})};
+}catch(e){console.error('rsPass',e)}})();</script>
 
 </body>
 
