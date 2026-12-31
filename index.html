@@ -5,16 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <script id="bm-return-early">try{var _d=JSON.parse(localStorage.getItem("bm_return_state")||"null");if(_d&&_d.t&&Date.now()-_d.t<21600000){window.__bmReturning=1;document.write("<style>#splash{display:none!important}<\/style>")}}catch(e){}</script><style id="bm-nav-pro-css">
 #bottomnav{align-items:end;box-shadow:0 -6px 24px rgba(0,0,0,.35);left:8px!important;right:8px!important;width:auto!important;max-width:none!important;transform:none!important;margin-left:0!important;margin-right:0!important}
-#bottomnav button{min-width:0;min-height:56px;justify-content:flex-end}
+body #bottomnav{padding:4px 6px calc(4px + env(safe-area-inset-bottom))!important;overflow:visible!important}
+#bottomnav button{min-width:0;min-height:52px;justify-content:flex-end;padding-top:6px!important;padding-bottom:5px!important}
 #bottomnav button span{white-space:nowrap}
 #bottomnav .plus{overflow:visible}
-#bottomnav .plus i.bm-nav-logo{display:block;width:62px!important;min-width:62px;height:62px!important;margin-top:-38px;border-radius:50%;
- background:var(--bms-logo-full) center/contain no-repeat,#fff;
- border:3px solid #8b12f5;box-shadow:0 6px 18px rgba(139,18,245,.55),0 0 0 4px rgba(13,18,48,.9);
+#bottomnav .plus i.bm-nav-logo{display:block;width:62px!important;min-width:62px;height:58px!important;margin-top:-48px!important;transform:translateY(-9px);border-radius:0;
+ background:var(--bms-logo-full) center/contain no-repeat;
+ border:0;box-shadow:none;filter:drop-shadow(0 5px 10px rgba(139,18,245,.55));
  font-style:normal;flex:none}
-#bottomnav .plus.on i.bm-nav-logo{border-color:#f0409a;box-shadow:0 6px 20px rgba(240,64,154,.65),0 0 0 4px rgba(13,18,48,.9)}
+#bottomnav .plus.on i.bm-nav-logo{filter:drop-shadow(0 5px 13px rgba(240,64,154,.75))}
 #bottomnav .plus.on{background:none}
-html.bm-light #bottomnav .plus i.bm-nav-logo{box-shadow:0 6px 18px rgba(139,18,245,.4),0 0 0 4px #fff}
+html.bm-light #bottomnav .plus i.bm-nav-logo{box-shadow:none;filter:drop-shadow(0 4px 8px rgba(139,18,245,.35))}
+/* স্টাইলিশ মেনু বাটন */
+body #bottomnav button{border-radius:18px!important;color:#a9b6e8!important;gap:3px!important;transition:transform .15s ease,background .2s ease,color .2s ease}
+body #bottomnav button svg{width:24px!important;height:24px!important;filter:drop-shadow(0 2px 5px rgba(0,0,0,.35))}
+body #bottomnav button:active{transform:scale(.93)}
+body #bottomnav button.on{background:linear-gradient(145deg,#8b12f5,#f0409a)!important;color:#fff!important;box-shadow:0 6px 16px rgba(240,64,154,.45),inset 0 1px 0 rgba(255,255,255,.35)}
+body #bottomnav button.on svg{filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
+body #bottomnav .plus{color:#fff!important}
+body #bottomnav .plus.on{background:none!important;box-shadow:none!important}
 </style><meta name="theme-color" content="#0d1226">
 <title>বাংলা মোশন গ্রাফিক্স — ক্যারেক্টারসহ ভিডিও স্টুডিও</title>
 <style>
@@ -91676,6 +91685,265 @@ restore();
 window.__bmReturn={save:save,restore:restore,state:function(){return read()},
  screen:curScreen};
 }catch(e){console.error('bmReturnState',e)}})();</script>
+<style id="bm-tidy-style">
+/* গোছানো অ্যাপ (Abu, 2026-12-31 রাত): দরকারি ফাংশন সহজ ধাপে সামনে,
+   বাকি সব ভাঁজ করা "আরও" অংশে — কোনো ফিচার বাদ নয়, শুধু সাজানো। */
+.bm-steps{margin:9px 0 0}
+#filmstripBox.bm-fs-closed .fs-row,#filmstripBox.bm-fs-closed .fs-hint{display:none!important}
+#filmstripBox .fs-head{cursor:pointer}
+.bm-steps-t{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:900;color:#fff;margin:0 2px 8px}
+.bm-steps-t small{font-size:11.5px;font-weight:700;color:#9fb0d8}
+.bm-steps-row{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.bm-step{min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:63px;padding:7px 1px 6px;border-radius:16px;border:1.5px solid rgba(139,18,245,.45);background:linear-gradient(160deg,rgba(139,18,245,.20),rgba(240,64,154,.12));color:#fff;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;box-shadow:none;white-space:nowrap;line-height:1.25}
+.bm-step .n{position:absolute;top:5px;left:6px;width:17px;height:17px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#8b12f5,#f0409a);font-size:10.5px;font-weight:900}
+.bm-step .ic{font-size:21px;line-height:1}
+.bm-step:active{transform:scale(.95)}
+.bm-step.on{border-color:#ffe62e;background:linear-gradient(160deg,rgba(139,18,245,.45),rgba(240,64,154,.30))}
+.bm-step.dl{border-color:rgba(18,196,139,.65);background:linear-gradient(160deg,rgba(18,196,139,.30),rgba(18,196,139,.12))}
+.bm-step.dl .n{background:linear-gradient(135deg,#0da678,#12c48b)}
+.bm-voice-up{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:52px;margin:8px 0 0;padding:9px 12px;border:0;border-radius:16px;background:linear-gradient(135deg,#8b12f5,#f0409a);color:#fff;font-family:inherit;font-size:16.5px;font-weight:900;cursor:pointer;box-shadow:0 8px 20px rgba(190,40,200,.35)}
+.bm-voice-up small{display:block;font-size:11.5px;font-weight:700;opacity:.9}
+.bm-voice-up:active{transform:scale(.98)}
+.bm-sheet{position:fixed;left:0;right:0;bottom:0;z-index:90;max-width:640px;margin:0 auto;max-height:48dvh;overflow-y:auto;box-sizing:border-box;padding:8px 16px calc(18px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;border-top:1.5px solid #46559f;background:linear-gradient(170deg,#171f42,#0f1640);box-shadow:0 -14px 36px rgba(0,0,0,.5);transform:translateY(108%);visibility:hidden;transition:transform .22s ease,visibility .22s}
+.bm-sheet.open{transform:none;visibility:visible}
+.bm-sheet .grab{display:block;width:42px;height:4px;border-radius:9px;background:#4a57a8;margin:2px auto 10px}
+.bm-sheet-head{display:flex;align-items:center;gap:10px;margin:0 0 4px}
+.bm-sheet-head b{flex:1;font-size:16.5px;color:#fff}
+.bm-sheet-head small{display:block;font-size:12px;font-weight:700;color:#9fb0d8;margin-top:1px}
+.bm-sheet-x{flex:0 0 auto;width:36px;height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.07);color:#fff;font-size:15px;cursor:pointer}
+.bm-act{display:flex;align-items:center;gap:11px;width:100%;min-height:56px;margin:9px 0 0;padding:11px 14px;border-radius:16px;border:1.5px solid rgba(139,18,245,.5);background:rgba(139,18,245,.14);color:#fff;font-family:inherit;font-size:15.5px;font-weight:800;text-align:left;cursor:pointer;box-sizing:border-box}
+.bm-act .ic{font-size:22px;flex:0 0 auto}
+.bm-act small{display:block;font-size:11.5px;font-weight:700;color:#b9c4f2;margin-top:1px}
+.bm-act.main{border:0;background:linear-gradient(135deg,#8b12f5,#f0409a);box-shadow:0 8px 20px rgba(190,40,200,.35)}
+.bm-act.main small{color:#ffe3f6}
+.bm-act.go{border:0;background:linear-gradient(135deg,#0da678,#12c48b)}
+.bm-act.go small{color:#d8fff1}
+.bm-act:active{transform:scale(.98)}
+.bm-fold{margin:12px 0 0;border:1.5px solid rgba(120,140,255,.35);border-radius:18px;background:rgba(255,255,255,.03);overflow:hidden}
+.bm-fold-btn{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:11px 14px;border:0;background:none;color:#fff;font-family:inherit;font-size:15px;font-weight:900;text-align:left;cursor:pointer;box-sizing:border-box}
+.bm-fold-btn small{display:block;font-size:11.5px;font-weight:700;color:#9fb0d8;margin-top:1px}
+.bm-fold-btn .chev{margin-left:auto;flex:0 0 auto;font-size:15px;color:#ffe62e;transition:transform .2s}
+.bm-fold.open .bm-fold-btn .chev{transform:rotate(180deg)}
+.bm-fold-body{display:none;padding:2px 12px 12px}
+.bm-fold.open .bm-fold-body{display:block}
+html.bm-light .bm-steps-t{color:#17204a}
+html.bm-light .bm-step{background:linear-gradient(160deg,#f1e7ff,#ffe9f4);color:#17204a;border-color:#d9b8ff}
+html.bm-light .bm-sheet{background:linear-gradient(170deg,#ffffff,#f3f0ff);border-top-color:#d9def5}
+html.bm-light .bm-sheet-head b{color:#17204a}
+html.bm-light .bm-act{background:#f6f1ff;color:#17204a;border-color:#d9b8ff}
+html.bm-light .bm-act small{color:#5a6a9a}
+html.bm-light .bm-act.main,html.bm-light .bm-act.go{color:#fff}
+html.bm-light .bm-fold{border-color:#d9def5;background:#fff}
+html.bm-light .bm-fold-btn{color:#17204a}
+</style>
+<script id="bm-tidy-js">(()=>{try{
+if(window.__bmTidy)return;window.__bmTidy=true;
+const $=id=>document.getElementById(id);
+const scr=n=>document.querySelector('.screen[data-screen="'+n+'"]');
+
+/* ভাঁজ করা অংশে থাকা জিনিস খোঁজা/স্ক্রল থেকে খুললে ভাঁজ নিজে খুলে যাবে */
+const siv0=Element.prototype.scrollIntoView;
+Element.prototype.scrollIntoView=function(){
+  try{const f=this.closest&&this.closest('.bm-fold');if(f)f.classList.add('open')}catch(e){}
+  return siv0.apply(this,arguments);
+};
+function makeFold(label,sub,els){
+  els=els.filter(Boolean);if(!els.length)return null;
+  const fold=document.createElement('div');fold.className='bm-fold';
+  const btn=document.createElement('button');btn.type='button';btn.className='bm-fold-btn';
+  btn.setAttribute('aria-expanded','false');
+  btn.innerHTML='<span>'+label+'<small>'+sub+'</small></span><span class="chev">▼</span>';
+  const body=document.createElement('div');body.className='bm-fold-body';
+  els[0].before(fold);
+  els.forEach(e=>body.append(e));
+  fold.append(btn,body);
+  btn.onclick=()=>{const open=fold.classList.toggle('open');
+    btn.setAttribute('aria-expanded',open?'true':'false')};
+  return fold;
+}
+
+/* ---------- ১. গাইড: ডিফল্ট ভাঁজ করা (পছন্দ সেভ থাকলে সেটাই) ---------- */
+try{
+  let saved={};try{saved=JSON.parse(localStorage.getItem('bm_guide')||'{}')}catch(e){}
+  document.querySelectorAll('.bm-guide').forEach(g=>{
+    const key=g.dataset.bmGuide;
+    if(key&&saved[key]===undefined&&!g.classList.contains('closed')){
+      const t=g.querySelector('.bm-guide-toggle');if(t)t.click();
+    }
+  });
+}catch(e){}
+
+/* ---------- ২. প্রিভিউ: সহজ ৫ ধাপ + বড় ভয়েস আপলোড ---------- */
+const pv=scr('preview'),card=$('previewCard');
+if(pv&&card&&!$('bmSteps')){
+  const steps=document.createElement('div');steps.className='bm-steps';steps.id='bmSteps';
+  steps.innerHTML='<p class="bm-steps-t">✅ সহজ ধাপে শেষ করুন <small>একটা একটা করে চাপুন</small></p>'+
+   '<div class="bm-steps-row">'+
+   '<button type="button" class="bm-step" data-bm="voice"><span class="n">১</span><span class="ic">🎙️</span>ভয়েস</button>'+
+   '<button type="button" class="bm-step" data-bm="logo"><span class="n">২</span><span class="ic">🏷️</span>লোগো</button>'+
+   '<button type="button" class="bm-step" data-bm="subtitle"><span class="n">৩</span><span class="ic">💬</span>সাবটাইটেল</button>'+
+   '<button type="button" class="bm-step" data-bm="music"><span class="n">৪</span><span class="ic">🎵</span>মিউজিক</button>'+
+   '<button type="button" class="bm-step dl" data-bm="download"><span class="n">৫</span><span class="ic">⬇️</span>ডাউনলোড</button>'+
+   '</div>'+
+   '<button type="button" class="bm-voice-up" id="bmVoiceUp"><span>📁</span><span>ভয়েস আপলোড করুন<small>নিজের অডিও ফাইল এক চাপেই বাছুন</small></span></button>';
+  /* দৃশ্যের ছবির সারি ভাঁজ করা থাকে, যাতে ভিডিও বড় দেখা যায়; মাথায় চাপলেই খুলবে */
+  const fs=$('filmstripBox');
+  if(fs){fs.classList.add('bm-fs-closed');
+    const head=fs.querySelector('.fs-head');
+    if(head){head.title='দৃশ্যের ছবি দেখুন / লুকান';
+      head.addEventListener('click',()=>fs.classList.toggle('bm-fs-closed'))}}
+  const tline=card.querySelector('.tline');
+  if(tline)tline.after(steps);else card.append(steps);
+  $('bmVoiceUp').onclick=()=>{const f=$('voiceFile');if(f)f.click()};
+
+  /* নিচের অর্ধেকের প্যানেল — উপরে ভিডিও লাইভ থাকে */
+  const sheet=document.createElement('div');sheet.className='bm-sheet';sheet.id='bmSheet';
+  sheet.innerHTML='<i class="grab"></i><div class="bm-sheet-head"><b id="bmSheetT"></b>'+
+   '<button type="button" class="bm-sheet-x" aria-label="বন্ধ করুন">✕</button></div><div id="bmSheetB"></div>';
+  document.body.append(sheet);
+  const closeSheet=()=>{sheet.classList.remove('open');
+    steps.querySelectorAll('.bm-step').forEach(b=>b.classList.remove('on'))};
+  sheet.querySelector('.bm-sheet-x').onclick=closeSheet;
+  sheet.querySelector('.grab').onclick=closeSheet;
+  const openGroup=g=>{closeSheet();
+    const b=pv.querySelector('.pv-bar button[data-ed-group="'+g+'"]');
+    if(b)b.click()};
+  const act=(ic,title,sub,cls,fn)=>{
+    const b=document.createElement('button');b.type='button';
+    b.className='bm-act'+(cls?' '+cls:'');
+    b.innerHTML='<span class="ic">'+ic+'</span><span>'+title+'<small>'+sub+'</small></span>';
+    b.onclick=fn;return b;
+  };
+  const PANELS={
+    voice:{t:'১ · ভয়েস দিন',s:'অটো, আপলোড বা রেকর্ড — এক জায়গায়',build:body=>{
+      body.append(
+        act('🤖','অটো ভয়েস তৈরি করুন','গল্পের সংলাপ নিজে থেকে বলা হবে, ডাউনলোডেও থাকবে','main',
+          ()=>{closeSheet();const t=$('ttsBtn');if(t)t.click()}),
+        act('📁','ভয়েস আপলোড করুন','নিজের অডিও ফাইল বাছুন, ডাউনলোডেও থাকবে','',
+          ()=>{const f=$('voiceFile');if(f)f.click()}),
+        act('🎤','নিজের গলায় রেকর্ড করুন','দৃশ্য ধরে ধরে নিজের গলায় বলুন','',
+          ()=>openGroup('scene')),
+        act('🎚️','ভয়েসের সব সেটিং','কণ্ঠ বাছাই, গতি, আবেগ, পরিষ্কার করা','',
+          ()=>openGroup('voice')));
+    }},
+    logo:{t:'২ · লোগো / ওয়াটারমার্ক',s:'ভিডিওর কোণে আপনার নাম বা লোগো',build:body=>{
+      const on=$('wmOn');
+      body.append(
+        act('🖼️','লোগো ছবি আপলোড করুন','এক চাপেই ছবি বাছুন, ভিডিওতে বসে যাবে','main',
+          ()=>{const b=document.querySelector('.wm-logoBtn');if(b)b.click()}),
+        act(on&&on.checked?'✅':'⬜','লোগো চালু / বন্ধ',
+          on&&on.checked?'এখন চালু আছে — চাপলে বন্ধ হবে':'এখন বন্ধ আছে — চাপলে চালু হবে','',
+          ()=>{if(on){on.click()}openPanel('logo')}),
+        act('🎨','লোগোর সব সেটিং','নাম, জায়গা, হালকা-গাঢ়','',
+          ()=>openGroup('color')));
+    }},
+    subtitle:{t:'৩ · সাবটাইটেল',s:'কথার লেখা ভিডিওর নিচে',build:body=>{
+      const tg=$('subToggle');
+      body.append(
+        act(tg&&tg.checked?'✅':'⬜','সাবটাইটেল চালু / বন্ধ',
+          tg&&tg.checked?'এখন চালু আছে — চাপলে বন্ধ হবে':'এখন বন্ধ আছে — চাপলে চালু হবে','main',
+          ()=>{if(tg)tg.click();openPanel('subtitle')}),
+        act('🔤','সাবটাইটেল সাজান','ফন্ট, আকার, রং, ধাঁচ','',
+          ()=>openGroup('subtitle')));
+    }},
+    music:{t:'৪ · মিউজিক',s:'পেছনের গান ও শব্দ',build:body=>{
+      const tg=$('musicToggle');
+      body.append(
+        act(tg&&tg.checked?'✅':'⬜','মিউজিক চালু / বন্ধ',
+          tg&&tg.checked?'এখন চালু আছে — চাপলে বন্ধ হবে':'এখন বন্ধ আছে — চাপলে চালু হবে','main',
+          ()=>{if(tg)tg.click();openPanel('music')}),
+        act('🎵','মিউজিক সাজান','নিজের গান, মুড, শব্দের মাত্রা','',
+          ()=>openGroup('music')));
+    }},
+    download:{t:'৫ · ডাউনলোড',s:'সব ঠিক থাকলে ভিডিও নামান',build:body=>{
+      body.append(
+        act('⬇️','ভিডিও ডাউনলোড করুন','মান ও সাইজ অটো ঠিক করা আছে','go',
+          ()=>{closeSheet();if(typeof showScreen==='function')showScreen('download')}),
+        act('🖼️','থাম্বনেইল ছবি','ভিডিওর কভার ছবি নামান','',
+          ()=>{closeSheet();if(typeof showScreen==='function')showScreen('download');
+            setTimeout(()=>{const t=$('thumbBtn');if(t)t.scrollIntoView({block:'center'})},350)}));
+    }}
+  };
+  function openPanel(key){
+    const p=PANELS[key];if(!p)return;
+    /* ভিডিও যেন উপরে দেখা যায় */
+    pv.scrollTop=0;
+    const t=$('bmSheetT');t.innerHTML=p.t+'<small>'+p.s+'</small>';
+    const body=$('bmSheetB');body.innerHTML='';p.build(body);
+    sheet.classList.add('open');
+    steps.querySelectorAll('.bm-step').forEach(b=>
+      b.classList.toggle('on',b.dataset.bm===key));
+  }
+  steps.querySelectorAll('.bm-step').forEach(b=>{
+    b.onclick=()=>{
+      if(sheet.classList.contains('open')&&b.classList.contains('on'))closeSheet();
+      else openPanel(b.dataset.bm);
+    };
+  });
+  /* অন্য পেজে গেলে প্যানেল বন্ধ */
+  new MutationObserver(()=>{if(!pv.classList.contains('active'))closeSheet()})
+    .observe(pv,{attributes:true,attributeFilter:['class']});
+  window.__bmSteps={open:openPanel,close:closeSheet};
+}
+
+/* ---------- ৩. ডাউনলোড পেজ: মূল কাজ সামনে, বাকি ভাঁজে ---------- */
+try{
+  const dl=scr('download'),dlCard=dl&&dl.querySelector('.card');
+  if(dlCard&&!dlCard.querySelector('.bm-fold')){
+    const keep=new Set(['dlSummary','checklistBox','exportPresetBox','exportBtn',
+      'exportBar','exportMsg','dlArea']);
+    let hintKept=false;
+    const foldEls=[...dlCard.children].filter(e=>{
+      if(e.tagName==='H2')return false;
+      if(e.id&&keep.has(e.id))return false;
+      if(e.classList.contains('hint')&&!e.id&&!hintKept){hintKept=true;return false}
+      if(e.dataset&&e.dataset.go==='preview')return false;
+      return true;
+    });
+    const fold=makeFold('⚙️ আরও ডাউনলোড অপশন',
+      'থাম্বনেইল, সাবটাইটেল ফাইল, অডিও, সব সাইজ, পার্ট, প্রজেক্ট প্যাকেজ',foldEls);
+    const back=dlCard.querySelector('[data-go="preview"]');
+    if(fold&&back)back.before(fold);
+  }
+}catch(e){console.error('bmTidyDownload',e)}
+
+/* ---------- ৪. Prompt পেজ: বিষয় ও কপি সামনে, বড় বাক্স ভাঁজে ---------- */
+try{
+  const pr=scr('prompt');
+  const aud=$('bmAudBox'),sty=$('promptStyleBox');
+  if(pr&&aud&&sty&&!aud.closest('.bm-fold')){
+    makeFold('🎭 আরও পছন্দ (অটো ঠিক করা আছে)',
+      'দর্শক, শেষের ধরন ও ভিডিওর ধাঁচ — না বদলালেও চলবে',[aud,sty]);
+  }
+}catch(e){console.error('bmTidyPrompt',e)}
+
+/* ---------- ৫. তৈরি পেজ: JSON পেস্ট সামনে, লেখা-থেকে-ভিডিও ভাঁজে ---------- */
+try{
+  const tv=$('textVideoCard');
+  if(tv&&!tv.closest('.bm-fold')){
+    makeFold('✍️ সরাসরি লেখা থেকে ভিডিও',
+      'JSON ছাড়াই সংলাপ লিখে ভিডিও বানান',[tv]);
+  }
+  const cr=scr('create');
+  if(cr){
+    const cards=[...cr.querySelectorAll(':scope > .card')];
+    const note=cards.find(c=>/মনে রাখুন/.test(c.textContent||''));
+    if(note&&!note.closest('.bm-fold'))
+      makeFold('💡 মনে রাখুন','JSON পেস্টের ছোট নির্দেশনা',[note]);
+  }
+}catch(e){console.error('bmTidyCreate',e)}
+
+/* ---------- ৬. হোম: মূল কাজ সামনে, অগ্রগতি ভাঁজে ---------- */
+try{
+  const hm=scr('home');
+  if(hm){
+    const secTs=[...hm.querySelectorAll(':scope > .secT')];
+    const prog=secTs.find(e=>/অগ্রগতি/.test(e.textContent||''));
+    if(prog&&prog.nextElementSibling&&!prog.closest('.bm-fold'))
+      makeFold('📈 আপনার অগ্রগতি','কোন ধাপে আছেন দেখুন',[prog,prog.nextElementSibling]);
+  }
+}catch(e){console.error('bmTidyHome',e)}
+}catch(e){console.error('bmTidy',e)}})();</script>
 </body>
 
 
