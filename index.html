@@ -209,9 +209,9 @@ background:#101736;border-top:1px solid var(--line)}
 display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:700}
 #bottomnav button .ni{font-size:21px;line-height:1}
 #bottomnav button.on{color:#fff;background:linear-gradient(135deg,rgba(124,77,255,.55),rgba(255,122,69,.45))}
-#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,16px);
-z-index:55;background:#fff;color:#16213e;font-weight:700;font-size:13.5px;padding:12px 19px;border-radius:99px;
-box-shadow:0 14px 34px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:all .3s;max-width:88vw;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,10px);
+z-index:200;background:rgba(17,23,56,.96);color:#fff;font-weight:600;font-size:12.5px;line-height:1.4;padding:8px 14px;border-radius:12px;
+border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 22px rgba(0,0,0,.38);opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;max-width:min(88vw,360px);width:max-content;text-align:center;overflow:hidden}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* প্রফেশনাল UI পলিশ */
@@ -7329,7 +7329,7 @@ color:#fff!important;border:1.5px solid #2c3a8a!important;border-radius:15px!imp
 #pf input:focus,#pf textarea:focus{border-color:#f0409a!important;box-shadow:0 0 0 3px rgba(240,64,154,.25)}
 #pf .vids>*,#pf .vid{background:#0b1240;border:1px solid #26358a;border-radius:16px}
 #pfSheet{background:linear-gradient(180deg,#101a52,#070d33)!important;border-top:2px solid #a012f5!important}
-#toast{background:#fff;color:#111a4d;border-radius:99px;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+#toast{background:rgba(17,23,56,.96);color:#fff;border-radius:12px;box-shadow:0 8px 22px rgba(0,0,0,.38)}
 @media (max-width:360px){
 .screen:not([data-screen=home]){padding-left:10px;padding-right:10px}
 .screen:not([data-screen=home]) .card{padding:14px 12px}
@@ -80078,7 +80078,7 @@ function openStyle(st){
    j.dispatchEvent(new Event('input',{bubbles:true}))}
   const ok=(typeof buildVideo==='function')?buildVideo(true):false;
   if(ok&&typeof toast==='function')
-   toast(st.icon+' '+st.name+' — এখন ভয়েস, এডিট, ডাউনলোড সব করা যাবে');
+   toast(st.icon+' '+st.name);
   return ok;
  }catch(e){console.error('readyStock open',e);return false}
 }
