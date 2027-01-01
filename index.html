@@ -3,7 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<script id="bm-return-early">try{var _d=JSON.parse(localStorage.getItem("bm_return_state")||"null");if(_d&&_d.t&&Date.now()-_d.t<21600000){window.__bmReturning=1;document.write("<style>#splash{display:none!important}<\/style>")}}catch(e){}</script><style id="bm-nav-pro-css">
+<script id="bm-return-early">try{var _d=JSON.parse(localStorage.getItem("bm_return_state")||"null");if(_d&&_d.t&&Date.now()-_d.t<21600000){window.__bmReturning=1;document.write("<style>#splash{display:none!important}<\/style>")}}catch(e){}</script><script id="bm-perf-early">/* গতি (Abu, 2027-01-01): লুকানো থাকলে interval-এর ভারী কাজ থামে।
+   কোনো ফিচার বাদ নয়, শুধু অপ্রয়োজনীয় পুনরাবৃত্তি কম। */
+try{(function(){
+ var SI=window.setInterval;
+ if(SI&&!window.__bmPerfSI){window.__bmPerfSI=1;
+  window.setInterval=function(fn,ms){
+   if(typeof fn==='function'&&ms>=300){
+    var args=[].slice.call(arguments,2);
+    return SI(function(){if(document.hidden)return;
+     return fn.apply(this,args)},ms)}
+   return SI.apply(window,arguments)};}
+})()}catch(e){}</script><style id="bm-nav-pro-css">
 #bottomnav{align-items:end;box-shadow:0 -6px 24px rgba(0,0,0,.35);left:8px!important;right:8px!important;width:auto!important;max-width:none!important;transform:none!important;margin-left:0!important;margin-right:0!important}
 body #bottomnav{padding:4px 6px calc(4px + env(safe-area-inset-bottom))!important;overflow:visible!important}
 #bottomnav button{min-width:0;min-height:52px;justify-content:flex-end;padding-top:6px!important;padding-bottom:5px!important}
@@ -22612,7 +22623,12 @@ function generate(force){
     badge.textContent=bn(project.scenes.length)+'টি দৃশ্য';
     const keep=typeof playOffset!=='undefined'?playOffset:0;
     const size=thumbSize();
-    project.scenes.forEach((sc,i)=>{
+    /* দৃশ্যের ছোট ছবি ভাগে ভাগে: প্রিভিউ আগে খুলবে, ছবি পেছনে আসবে */
+    const scenesAll=project.scenes.slice();let sceneIdx=0;
+    const stepScenes=()=>{
+     if(isPlaying()||isExporting()){setTimeout(stepScenes,700);return}
+     const endI=Math.min(scenesAll.length,sceneIdx+3);
+     for(;sceneIdx<endI;sceneIdx++){const sc=scenesAll[sceneIdx],i=sceneIdx;
       const b=document.createElement('button');
       b.type='button';b.className='fs-item';b.dataset.scene=String(i);
       b.style.width=size.cssW+'px';
@@ -22637,11 +22653,14 @@ function generate(force){
         activeIdx=-2;paintActive(true);
       };
       row.append(b);
-    });
-    try{if(typeof drawFrame==='function')drawFrame(Math.min(keep,Math.max(0,project.total-.001)))}catch(e){}
-    shownSig=s;dirty=false;activeIdx=-2;paintActive(true);
+     }
+     if(sceneIdx<scenesAll.length){setTimeout(stepScenes,30);return}
+     try{if(typeof drawFrame==='function')drawFrame(Math.min(keep,Math.max(0,project.total-.001)))}catch(e){}
+     shownSig=s;dirty=false;activeIdx=-2;paintActive(true);generating=false;
+    };
+    stepScenes();
     return true;
-  }finally{generating=false}
+  }catch(e){generating=false}
 }
 function refresh(force){
   if(hasProject()&&project!==lastProject){lastProject=project;dirty=true}
@@ -53996,7 +54015,7 @@ function applyLutSmart(canvas,lutA,lutB,mix){
  c.save();c.setTransform(1,0,0,1,0,0);
  c.drawImage(halfCv,0,0,canvas.width,canvas.height);c.restore();
 }
-let lastStats=null,lastLook='cinema';
+let lastStats=null,lastLook='cinema',lastLutAt=0,lutTrail=0;
 if(typeof drawFrame==='function'){
  const frame0=drawFrame;
  drawFrame=function(time){
@@ -54031,6 +54050,16 @@ if(typeof drawFrame==='function'){
   }
   const r=frame0.apply(this,arguments);
   if(!active())return r;
+  /* পুরো ছবির পিক্সেল ধরে রঙ বদলানো সবচেয়ে ভারী কাজ — তৈরি/খোলার
+     সময় পরপর অনেক ফ্রেমে নয়, থামলে শেষ ফ্রেমে পুরো মানেই বসবে।
+     ডাউনলোডে সবসময় পুরো হিসাব। */
+  if(!(typeof exporting!=='undefined'&&exporting)&&!window.__bmLutForce){
+   /* ফ্রেম থামার পর একবারই পুরো রঙ বসবে; মাঝের ফ্রেমগুলোতে নয় */
+   clearTimeout(lutTrail);
+   lutTrail=setTimeout(()=>{lutTrail=0;window.__bmLutForce=1;
+    try{redraw()}finally{window.__bmLutForce=0}},650);
+   return r;
+  }
   try{
    if(typeof cv==='undefined'||!cv||!cv.width)return r;
    if(typeof project==='undefined'||!project)return r;
@@ -55551,7 +55580,7 @@ function flashAlpha(prev,cur){
  return Math.min(0.6,(jump-0.16)*1.6)*(cfg.flashStrength/100);
 }
 function applyFlashGuard(){
- if(!active()||!cfg.reduceFlash){prevLum=null;return 0}
+ if(!active()||!cfg.reduceFlash||!((typeof playing!=='undefined'&&playing)||(typeof exporting!=='undefined'&&exporting))){prevLum=null;return 0}
  const cur=frameLum();
  const a=flashAlpha(prevLum,cur);
  if(a>0.01){
@@ -100649,6 +100678,9 @@ document.body.append(box);
 const mini=box.querySelector('canvas'),mg=mini.getContext('2d');
 const bar=box.querySelector('.bf-bar'),playEl=box.querySelector('.bf-play');
 let raf=0,userW=0,dismissedKey='',lastKey='',userMoved=false;
+/* প্রিভিউ খুললেই floating নয় (Abu, 2027-01-01): শুধু ব্যবহারকারী নিজে
+   স্ক্রল করলে বা ঢোকার পর প্যানেল খুললে তবেই চালু হবে */
+let armed=false,wasActive=false,sheetWasOpen=false,userScroll=false;
 try{userW=parseInt(localStorage.getItem('bm_floatW')||'0',10)||0}catch(e){}
 const onPreview=()=>scr.classList.contains('active');
 const hasVideo=()=>{try{return typeof project!=='undefined'&&!!project}catch(e){return false}};
@@ -100715,7 +100747,7 @@ function hide(){
 /* অবস্থা বুঝে নিজে চালু/বন্ধ: প্যানেল খোলা, স্ক্রলে ভিডিও উপরে চলে যাওয়া,
    বা মঞ্চের জায়গা কমে যাওয়া — যেকোনোটাতেই floating চালু হবে */
 function condition(){
- if(!onPreview()||isExp()||!hasVideo())return '';
+ if(!armed||!onPreview()||isExp()||!hasVideo())return '';
  const r=wrap.getBoundingClientRect();
  if(sheetOpen())return 'sheet';
  if(r.bottom<topLimit()+60)return 'scrolled';
@@ -100723,6 +100755,11 @@ function condition(){
  return '';
 }
 function check(){
+ const active=onPreview(),shNow=sheetOpen();
+ if(active&&!wasActive){armed=false;userScroll=false;dismissedKey='';lastKey='';hide()}
+ if(!active){armed=false;userScroll=false}
+ if(active&&wasActive&&shNow&&!sheetWasOpen)armed=true;
+ wasActive=active;sheetWasOpen=shNow;
  /* প্যানেল ওঠার অ্যানিমেশন শেষ হলে মাপ আবার মেলানো, যাতে floating
     প্যানেল ঢেকে না ফেলে */
  if(box.classList.contains('on')&&!userW&&!userMoved){
@@ -100736,7 +100773,15 @@ function check(){
 }
 let tick=0;
 const queue=()=>{if(tick)return;tick=requestAnimationFrame(()=>{tick=0;check()})};
-document.addEventListener('scroll',queue,true);
+scr.addEventListener('touchmove',()=>{userScroll=true},{passive:true});
+scr.addEventListener('wheel',()=>{userScroll=true},{passive:true});
+document.addEventListener('scroll',e=>{
+ if(userScroll&&onPreview()){
+  const r=wrap.getBoundingClientRect();
+  if(sheetOpen()||r.bottom<topLimit()+60||r.height<150)armed=true;
+ }
+ queue();
+},true);
 addEventListener('resize',()=>{if(box.classList.contains('on')){applyW(userW||fitW());if(!userMoved)place()}queue()});
 new MutationObserver(queue).observe(scr,{attributes:true,attributeFilter:['class'],subtree:true});
 setInterval(check,450);
@@ -100746,7 +100791,7 @@ mini.addEventListener('click',()=>{playBtn.click();setTimeout(syncPlay,60)});
 box.querySelector('[data-f="close"]').onclick=()=>{dismissedKey=condition()||'sheet';hide()};
 box.querySelector('[data-f="big"]').onclick=()=>{
  /* বড় জায়গায় ফেরা: প্যানেল বন্ধ, উপরে স্ক্রল, floating লুকানো */
- dismissedKey='';userMoved=false;hide();
+ dismissedKey='';userMoved=false;armed=false;userScroll=false;hide();
  const dim=scr.querySelector('.pv-dim.on');
  if(dim)dim.click();
  scr.querySelectorAll('.pv-sheet.open').forEach(s=>s.classList.remove('open'));
@@ -100784,7 +100829,7 @@ window.__bmFloat3={show,hide,check,
  state:()=>{const r=box.getBoundingClientRect(),wr=wrap.getBoundingClientRect();
   return {on:box.classList.contains('on'),w:Math.round(r.width),h:Math.round(r.height),
    top:Math.round(r.top),bottom:Math.round(r.bottom),cond:condition(),
-   stageH:Math.round(wr.height),sheet:sheetOpen(),userW}}};
+   stageH:Math.round(wr.height),sheet:sheetOpen(),userW,armed}}};
 check();
 }catch(e){console.error('bmFloat3',e)}})();</script>
 
