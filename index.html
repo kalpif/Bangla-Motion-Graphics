@@ -91919,7 +91919,7 @@ addEventListener('beforeunload',save);
 var preTab=null,preAt=0;
 document.addEventListener('click',function(e){
  var b=e.target.closest&&e.target.closest('[data-ai]');
- if(!b)return;save();
+ if(!b||window.__bmCopyFix)return;save();
  try{preTab=window.open('about:blank','_blank');preAt=Date.now();
   if(preTab){try{preTab.document.write('<title>AI খুলছে…</title><body style="font-family:sans-serif;padding:24px">AI খুলছে… Prompt কপি হয়ে গেছে, সেখানে চেপে ধরে পেস্ট করুন।</body>')}catch(err){}}
  }catch(err){preTab=null}
@@ -100602,3 +100602,346 @@ var skillTimer=setInterval(function(){skillTries++;
 window.__bmSkillFile={open:function(){skillPanel().classList.add('open')},text:SKILL_TEXT};
 }catch(e){console.error('fix7179',e)}})();
 </script>
+
+<style id="bm-float3-style">
+/* স্ক্রল/প্যানেলে ভিডিও চেপে ফ্রিজ নয় (Abu, 2027-01-01): প্যানেল খুললে
+   মঞ্চে padding যোগ হয়ে ভিডিও পাতলা হয়ে যেত — সেটা বন্ধ। জায়গা না
+   থাকলে ভিডিও উপরে floating window-তে চলবে, বড় মাপে, ছোট-বড় করা যাবে। */
+#app .pv-ed.ed-open #previewCard{padding-bottom:0!important}
+#bmFloat2{display:none!important}
+#bmFloat3{position:fixed;z-index:10002;border-radius:16px;padding:5px;color:#fff;
+ background:linear-gradient(160deg,#1b2362,#0a0f36);font-family:inherit;
+ box-shadow:0 14px 38px rgba(0,0,0,.55),0 0 0 2px rgba(209,60,246,.55),0 0 22px rgba(139,60,246,.45);
+ touch-action:none;user-select:none;-webkit-user-select:none;
+ opacity:0;transform:translateY(-10px) scale(.98);pointer-events:none;
+ transition:opacity .2s ease,transform .2s ease}
+#bmFloat3.on{opacity:1;transform:none;pointer-events:auto}
+#bmFloat3 .bf-bar{display:flex;align-items:center;gap:5px;padding:1px 2px 5px;cursor:grab}
+#bmFloat3 .bf-title{flex:1;min-width:0;font-size:11px;font-weight:800;color:#dfe4ff;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bmFloat3 .bf-bar button{flex:none;width:32px;height:32px;min-height:0;margin:0;padding:0;
+ border:1px solid rgba(255,255,255,.28);border-radius:9px;background:rgba(255,255,255,.12);
+ color:#fff;font-size:16px;font-weight:900;line-height:1;cursor:pointer}
+#bmFloat3 canvas{display:block;width:100%;height:auto;border-radius:11px;background:#030617}
+#bmFloat3 .bf-play{width:100%;min-height:38px;margin:5px 0 0;padding:6px;border:0;
+ border-radius:10px;background:linear-gradient(135deg,#8b12f5,#f0409a);color:#fff;
+ font:800 13px inherit;font-family:inherit;cursor:pointer}
+html.bm-light #bmFloat3{background:linear-gradient(160deg,#ffffff,#eef1ff);color:#17204a}
+html.bm-light #bmFloat3 .bf-title{color:#2b3672}
+html.bm-light #bmFloat3 .bf-bar button{background:#eef1ff;border-color:#c9d2f2;color:#17204a}
+@media (prefers-reduced-motion:reduce){#bmFloat3{transition:none}}
+</style>
+<script id="bm-float3-js">(()=>{try{
+const scr=document.querySelector('.screen[data-screen=preview]');
+const stage=document.getElementById('stage');
+const playBtn=document.getElementById('playBtn');
+if(!scr||!stage||!playBtn||document.getElementById('bmFloat3'))return;
+const wrap=stage.closest('.stagewrap')||stage;
+const box=document.createElement('div');box.id='bmFloat3';
+box.setAttribute('role','region');box.setAttribute('aria-label','ভাসমান ভিডিও');
+box.innerHTML='<div class="bf-bar"><span class="bf-title">🎬 ভিডিও</span>'+
+ '<button type="button" data-f="minus" aria-label="ছোট করুন">−</button>'+
+ '<button type="button" data-f="plus" aria-label="বড় করুন">+</button>'+
+ '<button type="button" data-f="big" aria-label="বড় জায়গায় ফিরুন">⤢</button>'+
+ '<button type="button" data-f="close" aria-label="বন্ধ করুন">✕</button></div>'+
+ '<canvas></canvas><button type="button" class="bf-play">▶ চালান</button>';
+document.body.append(box);
+const mini=box.querySelector('canvas'),mg=mini.getContext('2d');
+const bar=box.querySelector('.bf-bar'),playEl=box.querySelector('.bf-play');
+let raf=0,userW=0,dismissedKey='',lastKey='',userMoved=false;
+try{userW=parseInt(localStorage.getItem('bm_floatW')||'0',10)||0}catch(e){}
+const onPreview=()=>scr.classList.contains('active');
+const hasVideo=()=>{try{return typeof project!=='undefined'&&!!project}catch(e){return false}};
+const isExp=()=>{try{return typeof exporting!=='undefined'&&!!exporting}catch(e){return false}};
+const sheetOpen=()=>!!scr.querySelector('.pv-sheet.open');
+const aspect=()=>Math.max(.2,Math.min(3,stage.width/Math.max(1,stage.height)));
+function topLimit(){
+ const head=document.getElementById('appbar');
+ return (head?Math.max(0,head.getBoundingClientRect().bottom):70)+8;
+}
+function fitW(){
+ /* বর্তমান ভিডিওর মাপেই, তবে প্যানেলের উপরে যতটা জায়গা আছে তার মধ্যে
+    সবচেয়ে বড় — যাতে প্যানেল ঢাকা না পড়ে, ভিডিও চেপেও না যায় */
+ const r=wrap.getBoundingClientRect();
+ let w=Math.min(innerWidth-16,Math.max(160,r.width||320));
+ const sh=scr.querySelector('.pv-sheet.open');
+ const bottomLim=sh?sh.getBoundingClientRect().top-8:innerHeight-12;
+ const availH=Math.max(150,bottomLim-topLimit()-86); /* বার + চালান বাটন */
+ w=Math.min(w,availH*aspect());
+ return Math.round(Math.max(130,w));
+}
+function applyW(w){
+ w=Math.round(Math.min(innerWidth-12,Math.max(120,w)));
+ box.style.width=w+'px';
+ const cw=Math.min(900,Math.max(240,w*2));
+ mini.width=cw;mini.height=Math.round(cw/aspect());
+ clampPos();
+ return w;
+}
+function place(){
+ const w=box.offsetWidth||fitW();
+ box.style.left=Math.max(6,(innerWidth-w)/2)+'px';
+ box.style.top=topLimit()+'px';
+}
+function clampPos(){
+ const r=box.getBoundingClientRect();
+ if(!r.width)return;
+ box.style.left=Math.min(Math.max(4,r.left),Math.max(4,innerWidth-r.width-4))+'px';
+ box.style.top=Math.min(Math.max(4,r.top),Math.max(4,innerHeight-r.height-4))+'px';
+}
+function syncPlay(){
+ playEl.textContent=(playBtn.textContent.includes('⏸')||
+  playBtn.textContent.includes('থামান'))?'⏸ থামান':'▶ চালান';
+}
+new MutationObserver(syncPlay).observe(playBtn,{childList:true,characterData:true,subtree:true});
+function loop(){
+ if(!box.classList.contains('on')){raf=0;return}
+ try{mg.drawImage(stage,0,0,mini.width,mini.height)}catch(e){}
+ raf=requestAnimationFrame(loop);
+}
+function show(){
+ if(!onPreview()||isExp()||!hasVideo())return;
+ if(box.classList.contains('on'))return;
+ applyW(userW||fitW());
+ if(!userMoved)place();else clampPos();
+ box.classList.add('on');syncPlay();
+ try{mg.drawImage(stage,0,0,mini.width,mini.height)}catch(e){}
+ if(!raf)raf=requestAnimationFrame(loop);
+}
+function hide(){
+ box.classList.remove('on');
+ if(raf){cancelAnimationFrame(raf);raf=0}
+}
+/* অবস্থা বুঝে নিজে চালু/বন্ধ: প্যানেল খোলা, স্ক্রলে ভিডিও উপরে চলে যাওয়া,
+   বা মঞ্চের জায়গা কমে যাওয়া — যেকোনোটাতেই floating চালু হবে */
+function condition(){
+ if(!onPreview()||isExp()||!hasVideo())return '';
+ const r=wrap.getBoundingClientRect();
+ if(sheetOpen())return 'sheet';
+ if(r.bottom<topLimit()+60)return 'scrolled';
+ if(r.height<150)return 'squeezed';
+ return '';
+}
+function check(){
+ /* প্যানেল ওঠার অ্যানিমেশন শেষ হলে মাপ আবার মেলানো, যাতে floating
+    প্যানেল ঢেকে না ফেলে */
+ if(box.classList.contains('on')&&!userW&&!userMoved){
+  const fw=fitW();
+  if(Math.abs((box.offsetWidth||0)-fw)>8){applyW(fw);place()}
+ }
+ const key=condition();
+ if(key!==lastKey){lastKey=key;if(!key)dismissedKey='';}
+ if(key&&dismissedKey!==key)show();
+ else if(!key)hide();
+}
+let tick=0;
+const queue=()=>{if(tick)return;tick=requestAnimationFrame(()=>{tick=0;check()})};
+document.addEventListener('scroll',queue,true);
+addEventListener('resize',()=>{if(box.classList.contains('on')){applyW(userW||fitW());if(!userMoved)place()}queue()});
+new MutationObserver(queue).observe(scr,{attributes:true,attributeFilter:['class'],subtree:true});
+setInterval(check,450);
+try{new IntersectionObserver(queue,{threshold:[0,.2,.5,.8]}).observe(wrap)}catch(e){}
+playEl.onclick=()=>{playBtn.click();setTimeout(syncPlay,60)};
+mini.addEventListener('click',()=>{playBtn.click();setTimeout(syncPlay,60)});
+box.querySelector('[data-f="close"]').onclick=()=>{dismissedKey=condition()||'sheet';hide()};
+box.querySelector('[data-f="big"]').onclick=()=>{
+ /* বড় জায়গায় ফেরা: প্যানেল বন্ধ, উপরে স্ক্রল, floating লুকানো */
+ dismissedKey='';userMoved=false;hide();
+ const dim=scr.querySelector('.pv-dim.on');
+ if(dim)dim.click();
+ scr.querySelectorAll('.pv-sheet.open').forEach(s=>s.classList.remove('open'));
+ scr.classList.remove('ed-open','ed-large');
+ document.body.classList.remove('ed-panel-half');
+ try{scr.scrollTop=0;scrollTo(0,0)}catch(e){}
+ setTimeout(check,80);
+};
+function resize(d){
+ userW=applyW((box.offsetWidth||fitW())+d);
+ try{localStorage.setItem('bm_floatW',String(userW))}catch(e){}
+ if(!userMoved)place();clampPos();
+}
+box.querySelector('[data-f="minus"]').onclick=()=>resize(-50);
+box.querySelector('[data-f="plus"]').onclick=()=>resize(50);
+let drag=null;
+bar.addEventListener('pointerdown',e=>{
+ if(e.target.closest('button'))return;
+ const r=box.getBoundingClientRect();
+ drag={id:e.pointerId,dx:e.clientX-r.left,dy:e.clientY-r.top};
+ try{bar.setPointerCapture(e.pointerId)}catch(err){}
+ e.preventDefault();
+});
+bar.addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!==drag.id)return;
+ userMoved=true;
+ box.style.left=(e.clientX-drag.dx)+'px';
+ box.style.top=(e.clientY-drag.dy)+'px';clampPos();
+});
+const endDrag=e=>{if(drag&&e.pointerId===drag.id){drag=null;clampPos()}};
+bar.addEventListener('pointerup',endDrag);
+bar.addEventListener('pointercancel',endDrag);
+window.__bmFloat3={show,hide,check,
+ get on(){return box.classList.contains('on')},
+ state:()=>{const r=box.getBoundingClientRect(),wr=wrap.getBoundingClientRect();
+  return {on:box.classList.contains('on'),w:Math.round(r.width),h:Math.round(r.height),
+   top:Math.round(r.top),bottom:Math.round(r.bottom),cond:condition(),
+   stageH:Math.round(wr.height),sheet:sheetOpen(),userW}}};
+check();
+}catch(e){console.error('bmFloat3',e)}})();</script>
+
+<style id="bm-copyfix-style">
+/* Prompt কপি না হলে হাতে কপির প্যানেল সামনে (Abu, 2027-01-01) */
+#bmCopyPanel{position:fixed;inset:0;z-index:10003;display:none;align-items:flex-end;
+ justify-content:center;background:rgba(3,6,23,.72)}
+#bmCopyPanel.on{display:flex}
+#bmCopyPanel .cp-card{width:min(640px,100%);max-height:88dvh;overflow:auto;
+ background:linear-gradient(160deg,#1b2362,#0a0f36);color:#fff;
+ border-radius:24px 24px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));
+ box-shadow:0 -14px 44px rgba(0,0,0,.55)}
+#bmCopyPanel h3{margin:0 0 6px;font-size:17px}
+#bmCopyPanel p{margin:0 0 10px;font-size:13px;line-height:1.6;color:#c9d2f7}
+#bmCopyPanel textarea{width:100%;height:180px;box-sizing:border-box;border-radius:14px;
+ border:1px solid #34429a;background:#070d33;color:#e6ebff;padding:10px;
+ font:12.5px/1.55 inherit;font-family:inherit}
+#bmCopyPanel .cp-row{display:flex;gap:8px;margin-top:12px}
+#bmCopyPanel .cp-row button,#bmCopyPanel .cp-row a{flex:1;min-height:52px;margin:0;
+ display:flex;align-items:center;justify-content:center;border:0;border-radius:999px;
+ background:linear-gradient(135deg,#8b12f5,#f0409a);color:#fff;text-decoration:none;
+ font:800 14.5px inherit;font-family:inherit;cursor:pointer;padding:8px}
+#bmCopyPanel .cp-row .cp-ghost{background:rgba(255,255,255,.1);
+ border:1px solid rgba(255,255,255,.3)}
+html.bm-light #bmCopyPanel .cp-card{background:linear-gradient(160deg,#ffffff,#eef1ff);color:#17204a}
+html.bm-light #bmCopyPanel p{color:#43508a}
+html.bm-light #bmCopyPanel textarea{background:#fff;color:#17204a;border-color:#d9def5}
+</style>
+<script id="bm-copyfix-js">(()=>{try{
+/* মূল কারণ: AI বাটনে চাপ দিলে আগে ফাঁকা ট্যাব খুলে যেত, তাতে অ্যাপের
+   পেজ focus হারাত — তারপর clipboard কপি দুই পথেই ব্যর্থ হতো, AI-ও
+   খুলত না। এখন একই চাপের মধ্যে আগে কপি, তারপর সরাসরি AI খোলে।
+   Lag: বিষয় লেখার প্রতিটা অক্ষরে পুরো Prompt (সব ইঞ্জিন) আবার তৈরি
+   হতো — এখন লেখা থামলে একবার, আর একই অবস্থায় আবার তৈরি হয় না। */
+const $id=id=>document.getElementById(id);
+const LINKS={Claude:'https://claude.ai/new',
+ ChatGPT:'https://chatgpt.com/',Gemini:'https://gemini.google.com/app'};
+
+/* ---- Prompt তৈরি হালকা: debounce + একই ইনপুটে cache ---- */
+let lastSig='',debT=0,building=false;
+function sig(){
+ return ['topic','category','duration','aspect','style']
+  .map(id=>{const e=$id(id);return e?e.value:''}).join('|');
+}
+if(typeof refreshPrompt==='function'&&typeof buildPrompt==='function'){
+ const origBuild=buildPrompt;
+ window.__bmForcePrompt=function(force){
+  clearTimeout(debT);debT=0;
+  const s=sig();
+  if(!force&&s===lastSig&&$id('promptOut')&&$id('promptOut').value)return;
+  building=true;
+  try{$id('promptOut').value=origBuild();lastSig=s}finally{building=false}
+ };
+ refreshPrompt=function(){
+  if(building)return;
+  clearTimeout(debT);
+  debT=setTimeout(()=>{debT=0;window.__bmForcePrompt()},280);
+ };
+}
+
+/* ---- নির্ভরযোগ্য কপি: একই চাপে, focus থাকা অবস্থায় ---- */
+function copyNow(text){
+ let ok=false;
+ const ta=document.createElement('textarea');
+ ta.value=text;ta.setAttribute('readonly','');
+ ta.style.cssText='position:fixed;left:8px;bottom:8px;width:120px;height:44px;'+
+  'opacity:.02;font-size:16px;z-index:10004';
+ document.body.append(ta);
+ try{
+  ta.focus({preventScroll:true});ta.select();
+  ta.setSelectionRange(0,text.length);
+  ok=document.execCommand('copy');
+ }catch(e){}
+ ta.remove();
+ return ok;
+}
+
+/* ---- হাতে কপির প্যানেল ---- */
+const panel=document.createElement('div');panel.id='bmCopyPanel';
+panel.innerHTML='<div class="cp-card"><h3>📋 Prompt হাতে কপি করুন</h3>'+
+ '<p>অটো কপি হয়নি। নিচের লেখাটা চেপে ধরে কপি করুন, তারপর AI খুলে পেস্ট করুন।</p>'+
+ '<textarea readonly></textarea><div class="cp-row">'+
+ '<button type="button" class="cp-copy">📋 আবার কপি করুন</button>'+
+ '<a class="cp-open" target="_blank" rel="noopener">AI খুলুন ↗</a>'+
+ '<button type="button" class="cp-ghost cp-close">বন্ধ</button></div></div>';
+document.body.append(panel);
+const cpText=panel.querySelector('textarea');
+const cpOpen=panel.querySelector('.cp-open');
+let cpAI='';
+function openPanel(text,ai){
+ cpAI=ai||'';cpText.value=text;
+ cpOpen.textContent=(ai||'AI')+' খুলুন ↗';
+ cpOpen.href=LINKS[ai]||'#';
+ panel.classList.add('on');
+ setTimeout(()=>{try{cpText.focus();cpText.select();
+  cpText.setSelectionRange(0,text.length)}catch(e){}},60);
+}
+panel.querySelector('.cp-close').onclick=()=>panel.classList.remove('on');
+panel.addEventListener('click',e=>{if(e.target===panel)panel.classList.remove('on')});
+panel.querySelector('.cp-copy').onclick=function(){
+ const ok=copyNow(cpText.value);
+ this.textContent=ok?'✅ কপি হয়েছে':'আবার চেষ্টা করুন';
+ if(ok&&window.toast)toast('✅ Prompt কপি হয়েছে, এখন '+(cpAI||'AI')+' খুলুন');
+};
+
+/* ---- AI বাটন: কপি আগে, তারপর একই চাপে AI ---- */
+document.addEventListener('click',e=>{
+ const btn=e.target.closest&&e.target.closest('[data-ai]');
+ if(!btn)return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ const ai=btn.dataset.ai;
+ const topic=$id('topic');
+ if(!topic||!topic.value.trim()){
+  if(window.toast)toast('আগে ভিডিওর বিষয় লিখুন');
+  if(topic)topic.focus();
+  return;
+ }
+ if(window.__bmForcePrompt)window.__bmForcePrompt(true);
+ const text=$id('promptOut')?$id('promptOut').value:'';
+ const ok=text?copyNow(text):false;
+ const msg=$id('promptMsg');
+ if(ok){
+  if(typeof markFlow==='function')try{markFlow('prompt')}catch(err){}
+  if(msg){msg.className='msg show ok';
+   msg.textContent='✅ Prompt কপি হয়েছে। '+ai+' খুলছে, সেখানে চেপে ধরে পেস্ট করে পাঠান।'}
+  if(window.toast)toast('✅ Prompt কপি হয়েছে, '+ai+' খুলছে');
+  const w=window.open(LINKS[ai],'_blank');
+  if(!w)openPanel(text,ai); /* ট্যাব ব্লক হলে হাতে খোলার বাটন সামনে */
+ }else if(navigator.clipboard&&navigator.clipboard.writeText){
+  /* দ্বিতীয় পথ: কপি হলে প্যানেল থেকে এক চাপে AI খুলবে */
+  navigator.clipboard.writeText(text).then(()=>{
+   if(msg){msg.className='msg show ok';
+    msg.textContent='✅ Prompt কপি হয়েছে। সামনের বাটনে চাপ দিয়ে '+ai+' খুলুন।'}
+   openPanel(text,ai);
+   panel.querySelector('h3').textContent='✅ Prompt কপি হয়েছে';
+   panel.querySelector('p').textContent='এবার '+ai+' খুলে চেপে ধরে পেস্ট করে পাঠান।';
+  }).catch(()=>{
+   if(msg){msg.className='msg show warn';
+    msg.textContent='অটো কপি হলো না। সামনের প্যানেল থেকে লেখাটা চেপে ধরে কপি করুন।'}
+   openPanel(text,ai);
+  });
+ }else{
+  if(msg){msg.className='msg show warn';
+   msg.textContent='অটো কপি হলো না। সামনের প্যানেল থেকে লেখাটা চেপে ধরে কপি করুন।'}
+  openPanel(text,ai);
+ }
+},true);
+
+/* ---- Lag কমানো: পেছনের ভারী পর্যবেক্ষণ থামিয়ে রাখা নয়, স্ক্রল মসৃণ ---- */
+try{
+ const st=document.createElement('style');
+ st.textContent='*{scroll-behavior:auto!important}'+
+  '.screen{-webkit-overflow-scrolling:touch}'+
+  'img{content-visibility:auto}';
+ document.head.append(st);
+}catch(e){}
+window.__bmCopyFix={copyNow,openPanel,
+ state:()=>({panel:panel.classList.contains('on'),
+  promptLen:$id('promptOut')?$id('promptOut').value.length:0})};
+}catch(e){console.error('bmCopyFix',e)}})();</script>
