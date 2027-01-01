@@ -96923,7 +96923,767 @@ window.__engine5766={version:'2026-12-31',engines:[57,58,59,60,61,62,63,64,65,66
 }catch(e){console.error('engine5766',e)}})();
 </script>
 
+<!-- সম্পূর্ণ যাচাই ও ত্রুটি ঠিক (Abu, 2027-01-01): নিচের মেনুর নিচে
+     বিষয় অর্ধেক কাটা দেখা যেত, স্টক লাইব্রেরি অন্য বাটন চাপলেও
+     ভেসে থাকত, ভারী কাজে অপেক্ষার বার্তা ছিল না। -->
+<style id="bm-audit-fix-css">
+/* ১) প্রতিটা পেজের নিচে মেনু বারের চেয়ে বেশি জায়গা — শেষ বিষয়টাও
+   মেনু ও মাঝের লোগোর উপরে পুরো দেখা যাবে, কাটা পড়বে না */
+#app .screen{padding-bottom:calc(152px + env(safe-area-inset-bottom,0px))!important}
+[data-screen="preview"].screen,[data-screen="preview"].screen.active{padding-bottom:calc(152px + env(safe-area-inset-bottom,0px))!important}
+/* ২) রেডিমেট স্টক পেজ পুরো পর্দা ঢাকবে — নিচের ফাঁক দিয়ে
+   ড্যাশবোর্ডের অর্ধেক-কাটা অংশ আর দেখা যাবে না */
+#rsPage{bottom:0!important;padding-bottom:calc(152px + env(safe-area-inset-bottom,0px))!important}
+#rsPage .rs-pwrap{padding-bottom:34px!important}
+#stock{padding-bottom:calc(152px + env(safe-area-inset-bottom,0px))!important}
+#pf{padding-bottom:calc(152px + env(safe-area-inset-bottom,0px))!important}
+/* ৩) স্টক কার্ড হালকা স্ক্রল — পর্দার বাইরের কার্ড আঁকা পিছিয়ে */
+#readyStock .rs-card{content-visibility:auto;contain-intrinsic-size:auto 240px}
+/* ৪) অপেক্ষার ছোট প্রফেশনাল বার্তা — বাটন ঢাকে না */
+#bmWait{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));
+ transform:translate(-50%,-16px);z-index:300;display:flex;align-items:center;gap:9px;
+ max-width:min(88vw,360px);padding:9px 16px 9px 12px;border-radius:999px;
+ background:rgba(13,18,56,.96);color:#fff;font:700 13px/1.35 system-ui,sans-serif;
+ border:1px solid rgba(240,64,154,.55);box-shadow:0 10px 26px rgba(0,0,0,.45);
+ opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bmWait.on{opacity:1;transform:translate(-50%,0)}
+#bmWait i{flex:none;width:16px;height:16px;border-radius:50%;
+ border:2.5px solid rgba(255,255,255,.3);border-top-color:#f0409a;
+ animation:bmBtnSpin .7s linear infinite}
+</style>
+<script id="bm-audit-fix-js">(()=>{try{
+var $id=function(id){return document.getElementById(id)};
+/* ---------- অপেক্ষার বার্তা ---------- */
+var wait=document.createElement('div');wait.id='bmWait';
+wait.setAttribute('role','status');wait.setAttribute('aria-live','polite');
+wait.innerHTML='<i></i><span>অপেক্ষা করুন…</span>';
+document.body.appendChild(wait);
+var waitTimer=null,waitText=wait.querySelector('span');
+function showWait(text,ms){
+ waitText.textContent=text||'অপেক্ষা করুন…';
+ wait.classList.add('on');
+ if(window.__bmLoading)__bmLoading.show();
+ clearTimeout(waitTimer);
+ waitTimer=setTimeout(hideWait,ms||14000);
+}
+function hideWait(){
+ if(!wait.classList.contains('on'))return;
+ wait.classList.remove('on');clearTimeout(waitTimer);
+ if(window.__bmLoading)__bmLoading.hide();
+}
+window.__bmWait={show:showWait,hide:hideWait,
+ get on(){return wait.classList.contains('on')}};
+/* টোস্ট এলে কাজ শেষ — অপেক্ষা মিলিয়ে যাবে */
+if(typeof window.toast==='function'&&!window.toast.__bmWait){
+ var prevToast=window.toast;
+ var wrappedToast=function(){hideWait();return prevToast.apply(this,arguments)};
+ wrappedToast.__bmWait=true;window.toast=wrappedToast;
+}
+/* ---------- ভাসমান পেজ বন্ধ করা ---------- */
+function closeTopPages(except){
+ var rs=$id('rsPage');
+ if(except!=='rs'&&rs&&rs.classList.contains('open')){
+  if(window.__readyStockPage&&__readyStockPage.close){
+   __readyStockPage.close.only=true;
+   try{__readyStockPage.close()}catch(e){rs.classList.remove('open')}
+  }else rs.classList.remove('open');
+ }
+ if(except!=='stock'){
+  var stock=$id('stock');
+  if(stock&&stock.style.display&&stock.style.display!=='none')
+   stock.style.display='none';
+ }
+ ['featSearch','netPanel'].forEach(function(id){
+  var el=$id(id);
+  if(el&&el.style.display&&el.style.display!=='none'&&
+     getComputedStyle(el).position==='fixed')el.style.display='none';
+ });
+}
+window.__bmCloseTop=closeTopPages;
+/* যেকোনো পেজ বদলে ভাসমান পেজ বন্ধ */
+if(typeof showScreen==='function'&&!showScreen.__bmAudit){
+ var origShow=showScreen;
+ var wrappedShow=function(name,push){
+  closeTopPages();
+  var r=origShow.apply(this,arguments);
+  return r;
+ };
+ wrappedShow.__bmAudit=true;
+ /* আগের স্তরের চিহ্ন রাখা, যাতে দ্বিগুণ মোড়ক না হয় */
+ if(origShow.__bmNavClose)wrappedShow.__bmNavClose=true;
+ showScreen=wrappedShow;
+}
+/* নিচের মেনু, প্রোফাইল, সাইডবারের অন্য আইটেম, ব্যাক — সবখানেই বন্ধ */
+document.addEventListener('click',function(e){
+ var t=e.target;if(!t||!t.closest)return;
+ if(t.closest('#bottomnav button,#profBtn,#backBtn,[data-nav],[data-go]')){
+  closeTopPages();return;
+ }
+ var side=t.closest('#bmSidebar .sb-item,#bmSideWrap .sb-item');
+ if(side&&!side.hasAttribute('data-rs-side'))closeTopPages();
+ /* রেডিমেট স্টক খুললে স্টক লাইব্রেরি বন্ধ, উল্টোটাও */
+ if(t.closest('#rsEntry,[data-rs-side]'))closeTopPages('rs');
+},true);
+/* প্রোফাইল পেজ খুললে ভাসমান পেজ বন্ধ */
+var pf=$id('pf');
+if(pf&&window.MutationObserver){
+ new MutationObserver(function(){
+  if(pf.style.display&&pf.style.display!=='none')closeTopPages();
+ }).observe(pf,{attributes:true,attributeFilter:['style','class']});
+}
+/* স্টক লাইব্রেরি খুললে রেডিমেট পেজ বন্ধ */
+var stockEl=$id('stock');
+if(stockEl&&window.MutationObserver){
+ new MutationObserver(function(){
+  if(stockEl.style.display&&stockEl.style.display!=='none')
+   closeTopPages('stock');
+ }).observe(stockEl,{attributes:true,attributeFilter:['style','class']});
+}
+/* ---------- ভারী কাজে অপেক্ষার বার্তা ---------- */
+var HEAVY=[
+ ['.rs-make','ভিডিও তৈরি হচ্ছে, অপেক্ষা করুন…'],
+ ['#rsEntry,[data-rs-side]','স্টক খুলছে, অপেক্ষা করুন…'],
+ ['#bottomnav button','অপেক্ষা করুন…'],
+ ['#profBtn','প্রোফাইল খুলছে, অপেক্ষা করুন…']
+];
+document.addEventListener('click',function(e){
+ var t=e.target;if(!t||!t.closest)return;
+ for(var i=0;i<HEAVY.length;i++){
+  if(t.closest(HEAVY[i][0])){
+   /* সঙ্গে সঙ্গে দেখানো, কাজ শেষে টোস্ট/পেজ বদলে মিলিয়ে যায়;
+      সর্বোচ্চ ৬ সেকেন্ড, আটকে থাকবে না */
+   showWait(HEAVY[i][1],6000);
+   setTimeout(function(){
+    if(wait.classList.contains('on')&&
+       !document.querySelector('.rs-make.bm-busy'))hideWait();
+   },2600);
+   break;
+  }
+ }
+},true);
+/* ভিডিও তৈরি ও ডাউনলোডে স্পষ্ট অপেক্ষা */
+['buildVideo','startExport'].forEach(function(name){
+ var fn=window[name];
+ if(typeof fn==='function'&&!fn.__bmWait){
+  var wrapped=function(){
+   showWait(name==='buildVideo'?'ভিডিও তৈরি হচ্ছে, অপেক্ষা করুন…'
+    :'ডাউনলোড তৈরি হচ্ছে, অপেক্ষা করুন…',20000);
+   try{
+    var r=fn.apply(this,arguments);
+    if(r&&typeof r.then==='function')
+     r.then(hideWait,hideWait);
+    else setTimeout(hideWait,1800);
+    return r;
+   }catch(err){hideWait();throw err}
+  };
+  wrapped.__bmWait=true;window[name]=wrapped;
+ }
+});
+window.__bmAuditFix={version:'2027-01-01',closeTopPages:closeTopPages};
+}catch(e){console.error('bmAuditFix',e)}})();</script>
+
+<style id="bm-tutorial-style">
+/* সম্পূর্ণ গাইডলাইন ভিডিও (Abu, 2027-01-01) */
+#bmTutRing{position:fixed;z-index:9998;pointer-events:none;border:3px solid #ffd60a;border-radius:16px;
+ box-shadow:0 0 0 9999px rgba(2,4,24,.55),0 0 22px rgba(255,214,10,.85);display:none;transition:all .35s ease}
+#bmTutRing.on{display:block;animation:bmTutPulse 1.1s ease-in-out infinite}
+@keyframes bmTutPulse{0%,100%{outline:0 solid rgba(255,214,10,.0)}50%{outline:7px solid rgba(255,214,10,.35)}}
+#bmTutFinger{position:fixed;z-index:9999;pointer-events:none;font-size:34px;display:none;
+ filter:drop-shadow(0 3px 6px rgba(0,0,0,.6));transition:all .35s ease}
+#bmTutFinger.on{display:block;animation:bmTutTap .9s ease-in-out infinite}
+@keyframes bmTutTap{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-9px) scale(1.12)}}
+#bmTut{position:fixed;left:8px;right:8px;bottom:8px;z-index:10000;display:none;
+ max-width:560px;margin:0 auto;background:linear-gradient(160deg,#141a4d,#0a0e33);
+ border:1px solid rgba(255,255,255,.22);border-radius:22px;color:#fff;
+ box-shadow:0 18px 50px rgba(0,0,0,.65);padding:12px 14px 10px;font-family:inherit}
+#bmTut.on{display:block}
+#bmTut .tut-top{display:flex;align-items:center;gap:8px}
+#bmTut .tut-ch{flex:1;min-width:0}
+#bmTut .tut-ch b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bmTut .tut-ch small{opacity:.75;font-size:11.5px}
+#bmTut .tut-x{flex:none;width:36px;height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.25);
+ background:rgba(255,255,255,.08);color:#fff;font-size:16px;cursor:pointer}
+#bmTut .tut-bar{height:6px;border-radius:99px;background:rgba(255,255,255,.16);margin:9px 0 8px;overflow:hidden}
+#bmTut .tut-bar i{display:block;height:100%;width:0;border-radius:99px;
+ background:linear-gradient(90deg,#8b12f5,#f0409a,#ffd60a);transition:width .4s ease}
+#bmTut .tut-step{font-size:13px;font-weight:700;color:#ffd60a;margin-bottom:3px}
+#bmTut .tut-sub{font-size:14.5px;line-height:1.55;max-height:96px;overflow-y:auto;padding-right:2px}
+#bmTut .tut-ctl{display:flex;align-items:center;gap:6px;margin-top:10px}
+#bmTut .tut-ctl button{flex:1;min-height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.22);
+ background:rgba(255,255,255,.09);color:#fff;font-size:13px;font-weight:700;cursor:pointer;padding:4px 2px}
+#bmTut .tut-ctl button:active{transform:scale(.96)}
+#bmTut .tut-play{flex:1.5!important;background:linear-gradient(135deg,#8b12f5,#f0409a)!important;
+ border:none!important;font-size:15px!important;box-shadow:0 6px 18px rgba(240,64,154,.45)}
+#bmTut .tut-row2{display:flex;gap:6px;margin-top:6px}
+#bmTut .tut-row2 button,#bmTut .tut-row2 select{flex:1;min-height:38px;border-radius:12px;
+ border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;
+ font-size:12.5px;font-weight:700;cursor:pointer}
+#bmTut .tut-row2 select option{color:#111}
+#bmTutChaps{position:fixed;inset:0;z-index:10001;display:none;background:rgba(3,5,26,.82)}
+#bmTutChaps.on{display:block}
+#bmTutChaps .box{position:absolute;left:8px;right:8px;bottom:8px;top:56px;max-width:560px;margin:0 auto;
+ background:linear-gradient(170deg,#171e56,#0a0e33);border:1px solid rgba(255,255,255,.22);
+ border-radius:22px;color:#fff;padding:14px;overflow-y:auto}
+#bmTutChaps h3{margin:2px 0 4px;font-size:17px}
+#bmTutChaps p{margin:0 0 10px;opacity:.75;font-size:12.5px}
+#bmTutChaps .chap{display:flex;gap:10px;align-items:center;width:100%;text-align:left;cursor:pointer;
+ background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:16px;
+ color:#fff;padding:11px 12px;margin-bottom:8px;font-family:inherit}
+#bmTutChaps .chap:active{transform:scale(.985)}
+#bmTutChaps .chap .no{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+ background:linear-gradient(135deg,#8b12f5,#f0409a);font-weight:800;font-size:14px}
+#bmTutChaps .chap b{display:block;font-size:14px}
+#bmTutChaps .chap small{opacity:.72;font-size:11.5px}
+#bmTutChaps .chap.cur{border-color:#ffd60a;background:rgba(255,214,10,.12)}
+</style>
+<script id="bm-tutorial-js">(()=>{try{
+if(window.__bmTutorial)return;
+/* ===== সম্পূর্ণ গাইডলাইন ভিডিও: আসল পর্দা + ক্লিকের চিহ্ন + ভয়েস + সাবটাইটেল =====
+   ধাপ: [শিরোনাম, বর্ণনা(ভয়েস+সাবটাইটেল), কাজ, লক্ষ্য]
+   কাজ: home/prompt/create/preview/download/sidebar/closeSide/ready/closeReady/stock/sample/profile/none
+   লক্ষ্য: CSS সিলেক্টর অথবা 'text:লেখা' */
+const CH=[
+['শুরু ও অ্যাপ খোলা',[
+ ['স্বাগতম','আসসালামু আলাইকুম। বাংলা মোশন স্টুডিও টুন অ্যাপের সম্পূর্ণ গাইডলাইনে স্বাগতম। এই ভিডিওতে একদম শুরু থেকে শেষ পর্যন্ত, কোথায় ক্লিক করতে হবে তা চিহ্ন দিয়ে দেখিয়ে, ভয়েসে বুঝিয়ে দেওয়া হবে। মনোযোগ দিয়ে দেখুন, তাহলেই নিজে নিজে সম্পূর্ণ ভিডিও বানাতে পারবেন।','home','#appbar'],
+ ['অ্যাপ খুললে যা দেখবেন','অ্যাপ খুললেই প্রথমে স্বাগতমের পর্দা আসবে, তারপর নিজের অ্যাকাউন্টে ঢুকতে হবে। একবার ঢুকলে পরের বার সরাসরি হোম পেজ খুলবে। উপরে অ্যাপের নাম বাংলা মোশন আর স্লোগান, আপনার গল্প জীবন্ত ভিডিও, দেখা যাবে।','home','#appbar'],
+ ['নিচের মেনু','পর্দার একদম নিচে পাঁচটি বাটনের মেনু আছে। হোম, ব্রাউজ, মাঝখানে লোগোসহ ভিডিও তৈরি, আমার ভিডিও আর প্রোফাইল। যেকোনো জায়গা থেকে এই মেনু দিয়ে অন্য পেজে যাওয়া যাবে। মাঝখানের লোগোতে চাপ দিলে সরাসরি ভিডিও তৈরির পেজ খুলবে।','home','#bottomnav'],
+ ['উপরের বাটন','উপরে বামদিকে তিন দাগের মেনু বাটন, এটা চাপলেই সাইডবার খুলবে। ডানদিকে খোঁজার বাটন আর দিন-রাতের মোড বদলানোর বাটন আছে। এই গাইডলাইন ভিডিওটাও সাইডবার থেকেই আবার চালানো যাবে।','home','#bmMenuBtn']]],
+['হোম ড্যাশবোর্ড',[
+ ['হোম পেজ পরিচিতি','এটা হোম পেজ বা ড্যাশবোর্ড। এখান থেকে সব কাজ শুরু হয়। উপরে বড় কার্ডে জেসন পেস্ট করে ভিডিও তৈরির বাটন, তার নিচে ছোট ছোট শর্টকাট, তারপর জেসন প্রম্পট আর স্টক লাইব্রেরির কার্ড। সবকিছু সিরিয়ালে সাজানো, যাতে নতুন ব্যবহারকারীও সহজে বুঝতে পারেন।','home','text:JSON Prompts'],
+ ['রেডিমেট ভিডিও স্টক বাটন','কার্ড দুটির ঠিক নিচে রেডিমেট ভিডিও স্টকের বাটন। এখানে অনেক তৈরি ধাঁচ ক্যাটাগরি অনুযায়ী সাজানো আছে। চাপলেই ভিতরের পেজ খুলবে, যেকোনো ধাঁচ বেছে ভয়েসসহ সম্পূর্ণ ভিডিও বানানো যাবে। এই অধ্যায় পরে আলাদাভাবে দেখানো হবে।','home','#rsEntry'],
+ ['ক্যাটাগরি অংশ','এর নিচে ক্যাটাগরির অংশ। মোটিভেশন, ফানি, গল্প, জোকস, প্রশ্ন ও উত্তরসহ অনেক ক্যাটাগরি আছে। পছন্দের ক্যাটাগরিতে চাপ দিলে সেই বিষয়ের জন্য প্রম্পট তৈরির পেজ খুলবে। সব দেখুন বাটনে চাপ দিলে সব ক্যাটাগরি একসাথে দেখা যাবে।','home','text:ক্যাটাগরি'],
+ ['অগ্রগতি অংশ','পেজের নিচের দিকে আপনার অগ্রগতির অংশ আছে। প্রম্পট কপি, এআই স্ক্রিপ্ট, পেস্ট ও ভিডিও, ডাউনলোড, এই চার ধাপের কোনটায় আছেন তা এখানে বোঝা যাবে। নতুনদের জন্য এই ধাপ মেনে এগোলেই সবচেয়ে সহজ হবে।','home','text:আপনার অগ্রগতি']]],
+['ক্যাটাগরি ও বিষয় লেখা',[
+ ['ব্রাউজ পেজ','নিচের মেনু থেকে ব্রাউজে চাপ দিলে এই পেজ খুলবে। এখানে তিনটি ধাপ সিরিয়ালে সাজানো। এক, বিষয় লিখুন। দুই, পছন্দ ঠিক করুন। তিন, প্রম্পট কপি করে এআইতে দিন। এই তিন ধাপ শেষ করলেই ভিডিওর স্ক্রিপ্ট তৈরি হয়ে যাবে।','prompt','text:বিষয় লিখুন'],
+ ['বিষয় লেখার ঘর','প্রথম ঘরে ভিডিওর বিষয় বা গল্পের নাম লিখুন। যেমন, গ্রামের ছেলের সফলতার গল্প, অথবা মায়ের ভালোবাসা। যত পরিষ্কার করে বিষয় লিখবেন, এআই তত ভালো স্ক্রিপ্ট বানাবে। লিখতে না চাইলে পাশের মাইক বাটনে চাপ দিয়ে মুখে বললেও লেখা হয়ে যাবে।','prompt','#topic'],
+ ['বিষয়ের আইডিয়া','কী বিষয়ে ভিডিও বানাবেন বুঝতে না পারলে বিষয়ের আইডিয়া অংশ খুলুন। এখানে অনেক তৈরি বিষয় দেওয়া আছে, পছন্দেরটায় চাপ দিলেই বিষয়ের ঘরে বসে যাবে। সাম্প্রতিক ও প্রিয় বিষয়ও এখান থেকে আবার নেওয়া যাবে।','prompt','text:বিষয়ের আইডিয়া'],
+ ['ক্যাটাগরি, সময়, সাইজ, স্টাইল','দ্বিতীয় ধাপে ক্যাটাগরি, ভিডিওর সময়, সাইজ আর ডিজাইন স্টাইল বেছে নিন। সবকিছু অটো ঠিক করা আছে, চাইলে বদলাতে পারবেন। ফেসবুক বা ইউটিউব শর্টসের জন্য লম্বা সাইজ, ইউটিউব ভিডিওর জন্য চওড়া সাইজ বেছে নিন। সময় যত বেশি দেবেন, গল্প তত লম্বা হবে।','prompt','#category']]],
+['Prompt কপি ও AI থেকে স্ক্রিপ্ট',[
+ ['এআই বাটন','তৃতীয় ধাপে তিনটি এআই বাটন আছে, ক্লড, চ্যাটজিপিটি আর জেমিনি। যেকোনো একটায় চাপ দিলেই প্রম্পট কপি হয়ে সেই এআই খুলে যাবে। সেখানে চেপে ধরে পেস্ট করে পাঠিয়ে দিন, এআই এই অ্যাপের নিয়মে সম্পূর্ণ জেসন স্ক্রিপ্ট বানিয়ে দেবে।','prompt','text:Claude'],
+ ['প্রম্পটে কী থাকে','প্রম্পটের ভিতরে চরিত্রের গঠন, ব্যাকগ্রাউন্ড, প্রতিটা দৃশ্য, সংলাপ, ভয়েস, সাবটাইটেল, মিউজিক, ক্যামেরা, সবকিছুর নির্দেশনা তৈরি থাকে। তাই এআই যে স্ক্রিপ্ট দেবে, তা সরাসরি এই অ্যাপে চলবে। প্রম্পট দেখুন অংশ খুললে পুরো প্রম্পট পড়ে নেওয়া যাবে, হাতে কপিও করা যাবে।','prompt','text:Prompt টা দেখুন'],
+ ['এআই থেকে স্ক্রিপ্ট আনা','এআই স্ক্রিপ্ট তৈরি করে দিলে পুরোটা কপি করুন। তারপর এই অ্যাপে ফিরে আসুন। ফিরে এলে অ্যাপ ঠিক আগের জায়গাতেই থাকবে, নতুন করে খুলতে হবে না। এরপরের ধাপে সেই স্ক্রিপ্ট পেস্ট করলেই ভিডিও তৈরি হয়ে যাবে।','prompt','#bottomnav'],
+ ['মনে রাখুন','এআই যদি স্ক্রিপ্টের আগে-পরে বাড়তি কথা বা চিহ্ন দেয়, তবু অ্যাপ পড়ে নেবে। ছোট ভুল থাকলে অ্যাপ নিজে ঠিক করে নেবে, আর বড় ভুল থাকলে বাংলায় জানিয়ে দেবে কোথায় সমস্যা। তাই ভয় পাওয়ার কিছু নেই।','create','text:মনে রাখুন']]],
+['JSON পেস্ট করে ভিডিও তৈরি',[
+ ['ভিডিও তৈরির পেজ','নিচের মেনুর মাঝখানের লোগোতে চাপ দিলে ভিডিও তৈরির পেজ খুলবে। এখানে এআইর দেওয়া জেসন স্ক্রিপ্ট পেস্ট করার বড় বাক্স আছে। এক ক্লিকে পেস্টের বাটনও আছে, চাপ দিলেই কপি করা স্ক্রিপ্ট বসে ভিডিও তৈরি হয়ে যাবে।','create','#jsonIn'],
+ ['স্ক্রিপ্ট পেস্ট করা','বাক্সে চেপে ধরে পেস্ট করুন, অথবা এক ক্লিক পেস্ট বাটন ব্যবহার করুন। স্ক্রিপ্ট বসলে নিচের সবুজ ভিডিও তৈরি করুন বাটনে চাপ দিন। কয়েক মুহূর্তের মধ্যে চরিত্র, সংলাপ, ভয়েস আর সাবটাইটেলসহ সম্পূর্ণ ভিডিও তৈরি হয়ে প্রিভিউতে চলতে শুরু করবে।','create','#buildBtn'],
+ ['সরাসরি লেখা থেকে ভিডিও','জেসন ছাড়াও সরাসরি গল্প লিখে ভিডিও বানানো যায়। এই অংশে গল্পের লেখা দিলে অ্যাপ নিজে দৃশ্য সাজিয়ে ভিডিও তৈরি করে দেবে। তাড়াতাড়ি পরীক্ষা করার জন্য এই পথটা খুব কাজের।','create','text:সরাসরি'],
+ ['ভুল হলে কী হবে','স্ক্রিপ্টে ভুল থাকলে অ্যাপ বাংলায় বার্তা দিয়ে জানাবে। তখন এআইকে আবার ঠিক করে দিতে বলুন, অথবা স্ক্রিপ্টের শুধু ভুল অংশ বদলে আবার পেস্ট করুন। আগের তৈরি ভিডিও হারাবে না, নতুনটা তৈরি হলেই বদলে যাবে।','create','#jsonMsg']]],
+['রেডিমেট ভিডিও স্টক',[
+ ['স্টক পেজ খোলা','হোম পেজের রেডিমেট ভিডিও স্টক বাটনে চাপ দিলে এই পেজ খুলবে। এখানে সব তৈরি ধাঁচ ক্যাটাগরি অনুযায়ী সিরিয়ালে সাজানো। কমেডি, জীবনের গল্প, হিসাব-ব্যবসা, শিক্ষা, ভৌতিকসহ নানা ক্যাটাগরি আছে। উপরে খোঁজার ঘরে নাম লিখে ধাঁচ খুঁজে নেওয়া যাবে।','ready','#rsPage .rs-phead'],
+ ['কার্ড বোঝা','প্রতিটা কার্ডে ধাঁচের নাম, বর্ণনা, সম্পূর্ণ গল্পের সময় আর দৃশ্যের সংখ্যা লেখা আছে। যেমন কোনো ধাঁচ দশ মিনিটের হলে নমুনা গল্পটাও প্রায় দশ মিনিটেরই হবে। পছন্দের ক্যাটাগরির চিপে চাপ দিলে শুধু সেই ক্যাটাগরির ধাঁচ দেখাবে।','ready','#rsPage .rs-card'],
+ ['ভিডিও বানাও বাটন','কার্ডের ভিডিও বানাও বাটনে চাপ দিলে সেই ধাঁচের সম্পূর্ণ নমুনা গল্প প্রিভিউতে খুলবে। ভয়েস, এডিট, সাবটাইটেল, মিউজিক, ডাউনলোড, সব ফিচার দিয়ে নিজের মতো বদলে নেওয়া যাবে। গল্পের লেখা বদলালে ভিডিওও সেই অনুযায়ী বদলে যাবে।','ready','#rsPage .rs-make'],
+ ['নিজের বিষয়ে Prompt কপি','নিজের বিষয়ে একই ধাঁচের নতুন গল্প চাইলে কার্ডের প্রম্পট কপি বাটনে চাপ দিন। সেই ধাঁচের নির্দেশনাসহ প্রম্পট কপি হবে। এআইতে নিজের বিষয় লিখে পাঠালে একই ধাঁচে সম্পূর্ণ নতুন গল্পের স্ক্রিপ্ট পাবেন, তারপর অ্যাপে পেস্ট করলেই ভিডিও তৈরি।','ready','#rsPage .rs-copy'],
+ ['স্টক থেকে ফেরা','উপরে বামদিকে ফিরে যাওয়ার বাটন আছে। অথবা নিচের মেনুর যেকোনো বাটনে চাপ দিলেই স্টক পেজ বন্ধ হয়ে সেই পেজে চলে যাবেন। স্টক পেজ কখনো অন্য পেজের উপরে ভেসে থাকবে না।','closeReady','#bottomnav']]],
+['স্টক লাইব্রেরি',[
+ ['স্টক লাইব্রেরি খোলা','হোম পেজের স্টক লাইব্রেরি কার্ডে চাপ দিলে জায়গা, চরিত্র আর জিনিসপত্রের বিশাল সংগ্রহ খুলবে। গ্রাম, শহর, স্কুল, বাজার, হাসপাতালসহ অনেক জায়গা আর নানা জিনিস এখানে সাজানো আছে।','stock','text:স্টক লাইব্রেরি'],
+ ['অটো সংগ্রহ','ভালো খবর হলো, এগুলো হাতে বাছতে হয় না। গল্প অনুযায়ী অ্যাপ নিজে থেকে ঠিক জায়গা, চরিত্র আর জিনিস সংগ্রহ করে দৃশ্যে বসিয়ে দেয়। প্রম্পটের নির্দেশনাতেও এই সংগ্রহের কথা লেখা থাকে, তাই এআই স্ক্রিপ্টেও ঠিকমতো আসে।','home','#rsEntry'],
+ ['নিজে বদলানো','চাইলে প্রিভিউর এডিটর থেকে ব্যাকগ্রাউন্ড, চরিত্র আর জিনিস নিজে বদলেও নেওয়া যাবে। অটো ঠিক করা থাকবে, আবার যাচাই করে বদলানোর সুযোগও থাকবে। এই নিয়ম অ্যাপের সব অংশেই আছে।','home','#bottomnav']]],
+['প্রিভিউ চালানো',[
+ ['প্রিভিউ পেজ','ভিডিও তৈরি হলে এই প্রিভিউ পেজে চলবে। মাঝখানে ভিডিও, নিচে চালানোর বাটন আর সময়ের দাগ। ভিডিওর উপরে চাপ দিলেও চালু বা বন্ধ হবে। প্রথমবার খুললে পরিষ্কার ভিডিওই দেখবেন, এডিটের বাটন তখন দেখা যাবে না।','sample','#previewCard'],
+ ['চালানো ও থামানো','চালান বাটনে চাপ দিলে ভিডিও ভয়েসসহ চলবে। শব্দ চালু বাটনে চাপ দিলে শব্দসহ চলবে। শুরু থেকে বাটনে চাপ দিলে একদম প্রথম থেকে আবার চলবে। সময়ের দাগ টেনে যেকোনো জায়গা থেকে দেখা যাবে।','preview','text:চালান'],
+ ['দৃশ্যের ছবির সারি','ভিডিওর নিচে দৃশ্যের ছবির সারি আছে। যেকোনো দৃশ্যের ছবিতে চাপ দিলে ভিডিও ঠিক সেই দৃশ্য থেকে চলবে। লম্বা ভিডিওতে পছন্দের জায়গা খুঁজতে এটা খুব কাজের। সারিটা গুটিয়ে রাখা যায়, আবার খুলেও রাখা যায়।','preview','text:দৃশ্যের ছবির সারি'],
+ ['ভাসমান ভিডিও','প্রিভিউ থেকে স্ক্রল করে নিচে নামলে ভিডিও ছোট হয়ে ভেসে থাকবে, যাতে এডিট করার সময়ও ভিডিও দেখা যায়। উপরে ফিরে এলে আবার বড় জায়গায় বসে যাবে। ভাসমান ভিডিও টেনে পর্দার যেকোনো কোণায় রাখা যাবে।','preview','#previewCard']]],
+['সহজ ধাপ: ভয়েস থেকে ডাউনলোড',[
+ ['পাঁচটি সহজ ধাপ','প্রিভিউর নিচে নম্বর দেওয়া পাঁচটি সহজ ধাপ আছে। এক ভয়েস, দুই লোগো, তিন সাবটাইটেল, চার মিউজিক, পাঁচ ডাউনলোড। এই সিরিয়ালে একটা একটা করে শেষ করলেই ভিডিও সম্পূর্ণ তৈরি। প্রতিটা ধাপে চাপ দিলে নিচের অর্ধেকে সেই অংশ খুলবে, ভিডিও উপরে দেখা যেতেই থাকবে।','preview','text:সহজ ধাপে শেষ করুন'],
+ ['ধাপ এক, ভয়েস','এক নম্বর ভয়েস ধাপে চাপ দিলে ভয়েসের সব ব্যবস্থা এক জায়গায় পাবেন। অটো ভয়েস তৈরি, নিজের ভয়েস আপলোড, নিজে রেকর্ড, সব এখানে। পরের অধ্যায়ে ভয়েসের সবকিছু বিস্তারিত দেখানো হবে।','preview','text:ভয়েস আপলোড করুন'],
+ ['ধাপ দুই ও তিন','দুই নম্বর লোগো ধাপে নিজের লোগোর ছবি বসানো যায়, চালু-বন্ধ আর আকার-জায়গা ঠিক করা যায়। তিন নম্বর সাবটাইটেল ধাপে সাবটাইটেল চালু-বন্ধ, লেখার ধরন, রঙ আর আকার বদলানো যায়। বদল করলেই ভিডিওতে সাথে সাথে দেখা যাবে।','preview','text:সাবটাইটেল'],
+ ['ধাপ চার ও পাঁচ','চার নম্বর মিউজিক ধাপে পেছনের সুর চালু-বন্ধ আর আওয়াজ কম-বেশি করা যায়। পাঁচ নম্বর সবুজ ডাউনলোড ধাপে চাপ দিলে ভিডিও ডাউনলোড, থাম্বনেইল আর সাইজের সব ব্যবস্থা পাবেন। ডাউনলোডের বাটন একটাই, এই ধাপের ভিতরেই সব আছে।','preview','text:ডাউনলোড']]],
+['ভয়েস দেওয়া',[
+ ['অটো ভয়েস','ভয়েস ধাপ খুললে প্রথমেই অটো ভয়েসের ব্যবস্থা। বাটনে চাপ দিলে গল্পের প্রতিটা সংলাপ দৃশ্য অনুযায়ী বাংলায় বলা হবে। ছেলে, মেয়ে, বুড়ো, বাচ্চা, চরিত্র অনুযায়ী আলাদা কণ্ঠ অটো বসবে। বর্ণনার গল্পে একজনই বলবেন, সংলাপের গল্পে চরিত্র অনুযায়ী কণ্ঠ বদলাবে।','preview','text:ভয়েস'],
+ ['প্রথমবার ভয়েস নামা','প্রথমবার অটো ভয়েস চালালে ইন্টারনেট থেকে বাংলা ভয়েসের ফাইল নামবে, একটু সময় লাগতে পারে। উপরে লোডিং আর অপেক্ষা করুন বার্তা দেখাবে। একবার নামলে ফোনেই সেভ থাকবে, পরের বার তাড়াতাড়ি হবে। এই সময় অ্যাপ বন্ধ করবেন না।','preview','text:ভয়েস আপলোড করুন'],
+ ['নিজের ভয়েস আপলোড','নিজের রেকর্ড করা ভয়েস থাকলে বড় ভয়েস আপলোড বাটনে চাপ দিয়ে ফোন থেকে অডিও ফাইল বেছে নিন। এমপিথ্রি বা এমফোরএ ফাইল চলবে। ভয়েস যোগ হলে বার্তা দেখাবে আর প্রিভিউ ও ডাউনলোড দুটোতেই সেই ভয়েস থাকবে। বড় ফাইল হলে অ্যাপ আগেই জানিয়ে দেবে, ক্র্যাশ করবে না।','preview','#bmVoiceUp'],
+ ['নিজে রেকর্ড করা','ফোনের মাইকে নিজে রেকর্ড করেও ভয়েস দেওয়া যায়। দৃশ্য অনুযায়ী আলাদা আলাদা রেকর্ড করা যায়, আবার পুরো গল্প একবারেও বলা যায়। রেকর্ডের পর শুনে যাচাই করে নিন, পছন্দ না হলে আবার রেকর্ড করুন।','preview','text:রেকর্ড'],
+ ['ভয়েসের সেটিংস','ভয়েসের গতি, আওয়াজ, কণ্ঠের ধরন, এসব সেটিংসও এই ধাপের ভিতরেই আছে। অটো ঠিক করা থাকে, চাইলে নিজে বদলে শুনে দেখতে পারবেন। ভয়েস আর সাবটাইটেল আর দৃশ্য একসাথে মিলিয়ে চলবে, যাতে কথা আর ছবি আলাদা না হয়।','preview','text:ভয়েস']]],
+['অডিও ভিডিওর সাথে মেলানো',[
+ ['মেলানোর অংশ','নিজের অডিও ফাইল যোগ করলে ভয়েস ধাপের ভিতরে ভিডিওর সাথে অডিও মেলানোর অংশ পাবেন। অডিও ছোট বা বড় হলে অ্যাপ নিজে থেকে গতি মিলিয়ে ভিডিওর সময়ের সমান করে দেয়। তারপর চাইলে নিজে আরও ঠিক করা যায়।','preview','text:ভয়েস'],
+ ['আগে-পরে ও গতি','অডিও আগে বা পরে শুরু করানো যায়, গতি কম-বেশি করা যায়। স্লাইডার ধরে টানলেই মান বদলাবে, স্ক্রল করলে বদলাবে না। এক বাটনে অটো মেলানোর ব্যবস্থাও আছে, চাপ দিলেই ভিডিওর সময়ের সাথে ঠিক মিলে যাবে।','preview','text:ভয়েস আপলোড করুন'],
+ ['কেটে নেওয়া ও যাচাই','অডিওর শুরু বা শেষের বাড়তি অংশ কেটে নেওয়া যায়। শুনে যাচাই করুন বাটনে চাপ দিয়ে মেলানো অডিও শুনে নিন। পছন্দ না হলে আগের মতো ফেরান বাটনে সব আগের অবস্থায় ফিরে যাবে। মেলানো অডিওই ডাউনলোডে যাবে।','preview','text:ভয়েস']]],
+['লোগো ও সাবটাইটেল',[
+ ['লোগো বসানো','দুই নম্বর লোগো ধাপে চাপ দিলে লোগোর ছবি বেছে নেওয়ার বাটন পাবেন। নিজের চ্যানেলের লোগো বসালে ভিডিওর কোণায় দেখা যাবে। লোগো চালু-বন্ধ, আকার আর জায়গা এখান থেকেই ঠিক করা যায়।','preview','text:লোগো'],
+ ['সাবটাইটেল চালু-বন্ধ','তিন নম্বর সাবটাইটেল ধাপে সাবটাইটেল চালু বা বন্ধ করা যায়। বন্ধ করলে কোনো দাগ বা বাক্স থাকবে না, ভিডিও একদম পরিষ্কার দেখাবে। চালু থাকলে কথার সাথে সাথে নিচে লেখা উঠবে, যে শব্দটা বলা হচ্ছে সেটা আলাদা রঙে দেখাবে।','preview','text:সাবটাইটেল'],
+ ['সাবটাইটেল সাজানো','লেখার ধরন, আকার, রঙ, পেছনের বাক্স, এসব সাবটাইটেল ধাপের ভিতরে সাজানো যায়। বদল করলেই ভিডিওতে দেখা যাবে, পছন্দমতো ঠিক করে নিন। লেখা সবসময় পর্দার ভিতরেই থাকবে, বাইরে যাবে না।','preview','text:সাবটাইটেল']]],
+['মিউজিক',[
+ ['মিউজিক চালু-বন্ধ','চার নম্বর মিউজিক ধাপে পেছনের সুর চালু বা বন্ধ করা যায়। গল্পের ধরন অনুযায়ী সুর অটো বসে, দুঃখের গল্পে ধীর সুর, মজার গল্পে হালকা সুর। আওয়াজ কম-বেশি করে ভয়েসের সাথে মিলিয়ে নিন, যাতে কথা স্পষ্ট শোনা যায়।','preview','text:মিউজিক'],
+ ['নিজের গান যোগ','নিজের পছন্দের গান বা সুরের ফাইলও যোগ করা যায়। ফাইল বেছে নিলে সেটাই পেছনে বাজবে। গান লম্বা হলে ভিডিওর সময় অনুযায়ী নিজে থেকে মিলে যাবে, শেষে আস্তে আস্তে আওয়াজ কমে শেষ হবে।','preview','text:মিউজিক'],
+ ['শব্দের ভারসাম্য','ভয়েস, মিউজিক আর দৃশ্যের শব্দ, সবের আওয়াজ আলাদা করে ঠিক করা যায়। সাধারণত অটো অবস্থাতেই ভালো শোনায়। ডাউনলোডের আগেই প্রিভিউতে শুনে নিন, যা শুনবেন ডাউনলোডেও তাই থাকবে।','preview','text:শব্দ চালু']]],
+['এডিটর বাটন পরিচিতি',[
+ ['এডিট মোড চালু','প্রিভিউর নিচে এডিটর বাটনের সারি আছে। এডিট বাটনে চাপ দিলে এডিট মোড চালু হবে, তখন সব বাটন দেখা যাবে। এডিট বন্ধ থাকলে ভিডিও পরিষ্কার দেখাবে, কোনো বাড়তি জিনিস থাকবে না।','preview','text:এডিট'],
+ ['বাটনের সারি','সারিতে এডিট, দৃশ্য, ভয়েস, সাবটাইটেল, রঙ, ব্যাকগ্রাউন্ড, চরিত্র, ক্যামেরা, মিউজিক, নিজের মিডিয়া, গল্প, রেশিও, ডাউনলোড, অপশন আর সাহায্য, মোট পনেরোটি বাটন আছে। সারিটা আঙুল দিয়ে টেনে সরালে সব বাটন দেখা যাবে, শেষেরটাও পুরো আসবে।','preview','text:দৃশ্য'],
+ ['বাটনে চাপ দিলে','যেকোনো বাটনে চাপ দিলে সেই অংশ নিচের অর্ধেকে খুলবে, ভিডিও উপরে দেখা যেতেই থাকবে। বদল করলেই সাথে সাথে ভিডিওতে ফল দেখা যাবে। কাজ শেষে অন্য বাটনে চাপ দিলে আগের অংশ বন্ধ হয়ে নতুনটা খুলবে।','preview','text:রঙ'],
+ ['সাহায্য বাটন','কোন বাটনে কী হয় ভুলে গেলে সাহায্য বাটনে চাপ দিন। প্রতিটা অংশের সহজ নির্দেশনা সেখানে পাবেন। এছাড়া প্রতিটা পেজেই কীভাবে করবেন গাইড আছে, দেখুন বাটনে চাপ দিলে খুলবে, আবার গুটিয়েও রাখা যায়।','preview','text:সাহায্য']]],
+['দৃশ্য এডিট',[
+ ['দৃশ্যের তালিকা','দৃশ্য বাটনে চাপ দিলে সব দৃশ্যের তালিকা আসবে। প্রতিটা দৃশ্যে চাপ দিলে সেই দৃশ্যের লেখা, জায়গা, চরিত্র আর সময় বদলানো যাবে। বদল সেভ করলেই ভিডিও নতুন করে সাজিয়ে নেবে।','preview','text:দৃশ্য'],
+ ['দৃশ্য যোগ ও বাদ','নতুন দৃশ্য যোগ করা যায়, অপ্রয়োজনীয় দৃশ্য বাদ দেওয়া যায়, দৃশ্যের সিরিয়াল টেনে বদলানো যায়। বড় দৃশ্য ভাগ করা আর দুই দৃশ্য জোড়া দেওয়ার ব্যবস্থাও আছে। ভুল হলে ফিরিয়ে আনার বাটনও আছে।','preview','text:দৃশ্যের ছবির সারি'],
+ ['প্রতিটা দৃশ্যের ভয়েস','প্রতিটা দৃশ্যের ভয়েস আলাদা করে আবার তৈরি করা যায়। কোনো দৃশ্যের কথা ঠিকমতো না বললে শুধু সেই দৃশ্যটা ঠিক করে নিন, পুরো ভিডিও আবার বানাতে হবে না।','preview','text:ভয়েস']]],
+['রঙ, ব্যাকগ্রাউন্ড, চরিত্র, ক্যামেরা',[
+ ['রঙ বদলানো','রঙ বাটনে চাপ দিলে ভিডিওর রঙের ধরন বদলানো যায়। উজ্জ্বল, নরম, সিনেমার মতো, নানা ধরন আছে। বদল করলেই ভিডিওতে দেখা যাবে। অটো অবস্থায় গল্প অনুযায়ী রঙ বসে থাকে।','preview','text:রঙ'],
+ ['ব্যাকগ্রাউন্ড বদলানো','ব্যাকগ্রাউন্ড বাটনে জায়গা বদলানো যায়। গ্রাম, শহর, স্কুল, বাজার, ঘরের ভিতর, অনেক জায়গা আছে। গল্প অনুযায়ী অটো বসে, চাইলে নিজে বেছে নিন। নিজের ছবি বা ছোট ক্লিপও ব্যাকগ্রাউন্ডে বসানো যায়।','preview','text:ব্যাকগ্রাউন্ড'],
+ ['চরিত্র সাজানো','চরিত্র বাটনে চরিত্রের পোশাকের রঙ, চেহারা আর সাজ বদলানো যায়। একই চরিত্র পুরো ভিডিওতে একই রকম থাকবে, গল্পে বদল না হলে বদলাবে না। হাত, পা, জুতা সবসময় দেখা যাবে।','preview','text:চরিত্র'],
+ ['ক্যামেরা','ক্যামেরা বাটনে দৃশ্য কাছ থেকে বা দূর থেকে দেখানো, আস্তে এগিয়ে যাওয়া, এসব ঠিক করা যায়। সাধারণত ক্যামেরা স্থিরই থাকে, যাতে ভিডিও লাফালাফি না করে। দরকার হলে নিজে বদলে দেখুন।','preview','text:ক্যামেরা']]],
+['Ratio ও সাইজ',[
+ ['রেশিও বাটন','রেশিও বাটনে ভিডিওর সাইজ বদলানো যায়। ফেসবুক রিলস আর শর্টসের জন্য লম্বা, ইউটিউবের জন্য চওড়া, পোস্টের জন্য চারকোনা। প্রিভিউ দেখার সময়ই বদলানো যায়, লেখা আর চরিত্র সবসময় পর্দার ভিতরে থাকবে।','preview','text:Ratio'],
+ ['সাইজ বাছাই','কোথায় আপলোড করবেন সেই অনুযায়ী সাইজ বেছে নিন। ভুল সাইজে ডাউনলোড করলে ভিডিও কাটা পড়তে পারে। ডাউনলোডের আগেই প্রিভিউতে সাইজ ঠিক করে নেওয়া সবচেয়ে ভালো।','preview','text:Ratio Size']]],
+['ডাউনলোড ও শেয়ার',[
+ ['ডাউনলোড পেজ','পাঁচ নম্বর ডাউনলোড ধাপে চাপ দিলে ডাউনলোড পেজ খুলবে। উপরে ভিডিওর সারাংশ, দৃশ্য, মোট সময় আর সাইজ দেখা যাবে। ডাউনলোডের আগে যাচাইয়ের তালিকাও আছে, ভয়েস, সাবটাইটেল, লোগো সব ঠিক আছে কিনা দেখে নিন।','download','text:ভিডিও ডাউনলোড'],
+ ['মান বাছাই','ভিডিওর মান বেছে নেওয়া যায়। ফুল এইচডিতে সবচেয়ে পরিষ্কার হবে, ফাইলের আকারও বড় হবে। অ্যাপ নিজে থেকে আকার সীমার ভিতরে রাখে, যাতে সহজে আপলোড করা যায়। সাধারণত অটো অবস্থাই সবচেয়ে ভালো।','download','text:ডাউনলোড'],
+ ['ডাউনলোড শুরু','ডাউনলোড বাটনে চাপ দিলে ভিডিও তৈরি হতে শুরু করবে। ভিডিও যত মিনিটের, তৈরি হতে প্রায় তত সময় লাগবে, এই পর্দাতেই থাকুন। উপরে লোডিং আর অপেক্ষা করুন বার্তা দেখাবে, কতটুকু হলো তাও বোঝা যাবে।','download','text:ডাউনলোড করুন'],
+ ['থাম্বনেইল','ডাউনলোডের পাশাপাশি থাম্বনেইল ছবিও বানানো যায়। তিনটি নকশা থেকে পছন্দ করে নিজের লেখা বসিয়ে নামিয়ে নিন। ইউটিউব বা ফেসবুকে ভিডিওর মুখ হিসেবে এই ছবি কাজে লাগবে।','download','text:থাম্বনেইল'],
+ ['শেয়ার করা','ডাউনলোড শেষ হলে ফাইল ফোনে সেভ হবে, তারপর শেয়ার বাটনে চাপ দিয়ে ফেসবুক, ইউটিউব বা যেকোনো অ্যাপে পাঠানো যাবে। প্রথমে সেভ, তারপর শেয়ার, এই সিরিয়াল মনে রাখুন।','download','text:শেয়ার']]],
+['আমার ভিডিও ও প্রোফাইল',[
+ ['আমার ভিডিও','নিচের মেনুর আমার ভিডিওতে চাপ দিলে আগের তৈরি সব ভিডিওর তালিকা পাবেন। যেকোনোটা খুলে আবার এডিট বা ডাউনলোড করা যাবে। নাম বদলানো, কপি করা আর মুছে ফেলার ব্যবস্থাও আছে।','profile','text:ভিডিও'],
+ ['প্রোফাইল','প্রোফাইল পেজে নিজের নাম, ছবি আর তথ্য সাজানো যায়। এখান থেকে নিজের ভিডিও, সেভ করা প্রজেক্ট আর সেটিংসে যাওয়া যায়। তথ্য বদলালে সেভ করে নিন।','profile','text:প্রোফাইল'],
+ ['সেটিংস ও ব্যাকআপ','সেটিংসে অ্যাপের নানা পছন্দ ঠিক করা যায়। প্রজেক্টের ব্যাকআপ ফাইল বানিয়ে রাখলে ফোন বদলালেও কাজ হারাবে না। মাঝে মাঝে ব্যাকআপ নিয়ে রাখা ভালো অভ্যাস।','profile','text:সেটিংস']]],
+['সাইডবার ও সমস্যা সমাধান',[
+ ['সাইডবারের সব অপশন','উপরের তিন দাগের বাটনে চাপ দিলে সাইডবার খুলবে। হোম, ব্রাউজ, ভিডিও তৈরি, প্রিভিউ, ডাউনলোড, রেডিমেট স্টক, আমার ভিডিও, প্রোফাইল, সেটিংস, সাহায্য, সব ফিচার খোঁজা, আর এই গাইডলাইন ভিডিও, সব এক জায়গায় পাবেন।','sidebar','#bmSidebar'],
+ ['সব ফিচার খোঁজা','কোনো ফিচার খুঁজে না পেলে সব ফিচার খুঁজুন বাটনে চাপ দিয়ে নাম লিখুন। অ্যাপ নিজে খুঁজে সেই জায়গায় নিয়ে যাবে। এত ফিচারের মধ্যে হারিয়ে যাওয়ার ভয় নেই।','closeSide','#featBtn'],
+ ['বাটন কাজ না করলে','বাটনে চাপ দিয়ে কিছু না হলে প্রথমে দেখুন উপরে লোডিং চলছে কিনা। লোডিং চললে অপেক্ষা করুন। অ্যাপ ফাইলে খুললে কিছু বাটন কাজ নাও করতে পারে, তখন লিংকটা ক্রোম ব্রাউজারে খুলুন। পেজ আটকে গেলে একবার পেছনে গিয়ে আবার আসুন, আপনার লেখা আর জায়গা সেভ থাকবে।','home','#bottomnav'],
+ ['ভয়েস না এলে','ভয়েস না এলে ইন্টারনেট আছে কিনা দেখুন, প্রথমবার ভয়েস নামতে ইন্টারনেট লাগে। শব্দ চালু বাটনে চাপ দিয়েছেন কিনা দেখুন, ফোনের আওয়াজ বাড়ানো আছে কিনা দেখুন। তবু না হলে নিজের ভয়েস আপলোড করে কাজ চালিয়ে নেওয়া যাবে।','preview','text:শব্দ চালু'],
+ ['শেষ কথা','এই ছিল সম্পূর্ণ গাইডলাইন। মনে রাখুন সহজ সিরিয়াল, বিষয় লিখুন, প্রম্পট কপি করে এআইতে দিন, স্ক্রিপ্ট পেস্ট করে ভিডিও বানান, পাঁচ সহজ ধাপ শেষ করুন, তারপর ডাউনলোড। যেকোনো অধ্যায় আবার দেখতে অধ্যায় তালিকা থেকে বেছে নিন। শুভকামনা, সুন্দর সুন্দর ভিডিও বানান।','home','#appbar']]]
+];
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const flat=[];CH.forEach((c,ci)=>c[1].forEach(s=>flat.push({ci,ch:c[0],t:s[0],say:s[1],act:s[2],tgt:s[3]})));
+const est=s=>Math.max(6,s.say.length/13.5);
+const totalSec=flat.reduce((a,s)=>a+est(s),0);
+const fmt=sec=>bn(Math.floor(sec/60))+':'+bn(String(Math.floor(sec%60)).padStart(2,'0'));
+/* প্লেয়ার */
+const ring=document.createElement('div');ring.id='bmTutRing';
+const finger=document.createElement('div');finger.id='bmTutFinger';finger.textContent='👆';
+const box=document.createElement('div');box.id='bmTut';box.setAttribute('role','dialog');
+box.setAttribute('aria-label','সম্পূর্ণ গাইডলাইন ভিডিও');
+box.innerHTML='<div class="tut-top"><div class="tut-ch"><b></b><small></small></div>'+
+ '<button type="button" class="tut-x" aria-label="গাইড বন্ধ করুন">✕</button></div>'+
+ '<div class="tut-bar"><i></i></div><div class="tut-step"></div><div class="tut-sub"></div>'+
+ '<div class="tut-ctl"><button type="button" data-a="prevCh">⏮ অধ্যায়</button>'+
+ '<button type="button" data-a="prev">◀ আগের</button>'+
+ '<button type="button" class="tut-play" data-a="play">▶ চালান</button>'+
+ '<button type="button" data-a="next">পরের ▶</button>'+
+ '<button type="button" data-a="nextCh">অধ্যায় ⏭</button></div>'+
+ '<div class="tut-row2"><button type="button" data-a="chaps">📚 অধ্যায় তালিকা</button>'+
+ '<select aria-label="গতি" data-a="speed"><option value="0.75">গতি ধীরে</option>'+
+ '<option value="1" selected>গতি স্বাভাবিক</option><option value="1.25">গতি একটু দ্রুত</option>'+
+ '<option value="1.5">গতি দ্রুত</option></select>'+
+ '<button type="button" data-a="restart">↺ প্রথম থেকে</button></div>';
+const chaps=document.createElement('div');chaps.id='bmTutChaps';
+chaps.innerHTML='<div class="box"><h3>🎓 সম্পূর্ণ গাইডলাইন ভিডিও</h3><p></p><div class="list"></div></div>';
+document.body.append(ring,finger,box,chaps);
+let idx=0,playing=false,timer=0,speed=1,gen=0;
+const $=s=>box.querySelector(s);
+function findTarget(tgt){
+ if(!tgt)return null;
+ if(tgt.startsWith('text:')){
+  const want=tgt.slice(5);
+  const els=[...document.querySelectorAll('button,a,[role=button],h1,h2,h3,label,.card,div,span')];
+  let best=null,bestScore=1e9;
+  for(const e of els){
+   if(box.contains(e)||chaps.contains(e))continue;
+   const r=e.getBoundingClientRect();
+   if(r.width<8||r.height<8||r.width>innerWidth)continue;
+   const tx=(e.textContent||'').trim();
+   if(!tx.includes(want)||tx.length>want.length+90)continue;
+   const st=getComputedStyle(e);
+   if(st.display==='none'||st.visibility==='hidden')continue;
+   const score=tx.length+(e.tagName==='BUTTON'?0:40);
+   if(score<bestScore){bestScore=score;best=e}
+  }
+  return best;
+ }
+ try{const e=document.querySelector(tgt);
+  if(e){const r=e.getBoundingClientRect();
+   if(r.width>4&&r.height>4&&getComputedStyle(e).display!=='none')return e}
+ }catch(err){}
+ return null;
+}
+function closeTop(){
+ const rs=document.getElementById('rsPage');if(rs)rs.classList.remove('open');
+ const st=document.getElementById('stock');
+ if(st){st.classList.remove('open');st.style.display='none'}
+ const pf=document.getElementById('pf');if(pf)pf.style.display='none';
+ if(window.__sidebar&&window.__sidebar.close)window.__sidebar.close();
+}
+function doAction(act){
+ try{
+  if(act==='sidebar'){if(window.__sidebar)window.__sidebar.open();return}
+  if(act==='closeSide'){if(window.__sidebar)window.__sidebar.close();return}
+  if(act==='ready'){const e=document.getElementById('rsEntry');if(e)e.click();return}
+  if(act==='closeReady'){closeTop();if(typeof showScreen==='function')showScreen('home');return}
+  if(act==='stock'){if(typeof showScreen==='function')showScreen('home');
+   setTimeout(()=>{const b=[...document.querySelectorAll('button,.card,div')]
+    .find(e=>(e.textContent||'').includes('স্টক লাইব্রেরি')&&e.getBoundingClientRect().width>60);
+    if(b)b.click()},350);return}
+  if(act==='profile'){closeTop();const b=document.getElementById('profBtn');if(b)b.click();return}
+  if(act==='sample'){
+   closeTop();
+   const ta=document.getElementById('jsonIn');
+   if(ta&&typeof buildVideo==='function'){
+    ta.value=JSON.stringify({title:'গাইডলাইন নমুনা গল্প',aspect:'9:16',
+     characters:[{id:'c1',name:'রফিক',kind:'man'},{id:'c2',name:'মিনা',kind:'woman'}],
+     scenes:[
+      {type:'scene',place:'home',speaker:'c1',actors:['c1','c2'],dialogue:'আসসালামু আলাইকুম, আজ আমরা সুন্দর একটা ভিডিও বানানো শিখব।',duration:7},
+      {type:'scene',place:'village',speaker:'c2',actors:['c1','c2'],dialogue:'খুব ভালো, ধাপে ধাপে শিখলেই সব সহজ হয়ে যাবে।',duration:7},
+      {type:'scene',place:'market',speaker:'c1',actors:['c1','c2'],dialogue:'ভয়েস, সাবটাইটেল আর মিউজিক মিলিয়ে ভিডিও সম্পূর্ণ হবে।',duration:7}]});
+    buildVideo(true);
+   }
+   return}
+  if(['home','prompt','create','preview','download'].includes(act)){
+   if(act!=='preview')closeTop();
+   if(typeof showScreen==='function')showScreen(act);
+  }
+ }catch(e){}
+}
+function placeRing(el){
+ if(!el){ring.classList.remove('on');finger.classList.remove('on');return}
+ const r=el.getBoundingClientRect(),pad=7;
+ ring.style.left=Math.max(4,r.left-pad)+'px';
+ ring.style.top=Math.max(4,r.top-pad)+'px';
+ ring.style.width=Math.min(innerWidth-8,r.width+pad*2)+'px';
+ ring.style.height=(r.height+pad*2)+'px';
+ ring.classList.add('on');
+ finger.style.left=Math.min(innerWidth-44,r.left+r.width/2-14)+'px';
+ finger.style.top=Math.max(2,r.top-40)+'px';
+ finger.classList.add('on');
+}
+function speak(text,done){
+ const myGen=gen;
+ let finished=false;
+ const finish=()=>{if(finished||myGen!==gen)return;finished=true;clearTimeout(timer);done&&done()};
+ clearTimeout(timer);
+ timer=setTimeout(finish,est({say:text})*1000/speed+1200);
+ try{
+  if(window.speechSynthesis){
+   speechSynthesis.cancel();
+   const u=new SpeechSynthesisUtterance(text);
+   u.lang='bn-BD';u.rate=0.96*speed;
+   const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith('bn'));
+   if(v)u.voice=v;
+   u.onend=finish;u.onerror=()=>{};
+   speechSynthesis.speak(u);
+  }
+ }catch(e){}
+}
+function show(i,autoPlay){
+ idx=Math.max(0,Math.min(flat.length-1,i));gen++;
+ const s=flat[idx];
+ box.classList.add('on');
+ $('.tut-ch b').textContent='🎓 অধ্যায় '+bn(s.ci+1)+': '+s.ch;
+ const doneSec=flat.slice(0,idx).reduce((a,x)=>a+est(x),0);
+ $('.tut-ch small').textContent='মোট '+bn(CH.length)+' অধ্যায় · '+bn(flat.length)+
+  ' ধাপ · প্রায় '+fmt(totalSec)+' মিনিট · এখন '+fmt(doneSec);
+ $('.tut-bar i').style.width=((idx+1)/flat.length*100)+'%';
+ $('.tut-step').textContent='ধাপ '+bn(idx+1)+'/'+bn(flat.length)+' — '+s.t;
+ $('.tut-sub').textContent=s.say;$('.tut-sub').scrollTop=0;
+ $('.tut-play').textContent=playing?'⏸ থামান':'▶ চালান';
+ doAction(s.act);
+ const myGen=gen;
+ setTimeout(()=>{if(myGen!==gen)return;
+  const el=findTarget(s.tgt);
+  if(el)try{el.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}
+  setTimeout(()=>{if(myGen===gen)placeRing(findTarget(s.tgt)||el)},420);
+ },480);
+ if(autoPlay&&playing){
+  speak(s.say,()=>{if(playing&&idx<flat.length-1)show(idx+1,true);
+   else if(idx>=flat.length-1){playing=false;$('.tut-play').textContent='▶ আবার চালান'}});
+ }else{
+  try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
+  clearTimeout(timer);
+ }
+}
+function openTutorial(start){
+ chaps.classList.remove('on');playing=true;
+ show(typeof start==='number'?start:idx,true);
+}
+function closeTutorial(){
+ gen++;playing=false;clearTimeout(timer);
+ try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
+ box.classList.remove('on');chaps.classList.remove('on');
+ ring.classList.remove('on');finger.classList.remove('on');
+}
+function chapStart(ci){return flat.findIndex(s=>s.ci===ci)}
+function buildChaps(){
+ chaps.querySelector('p').textContent='মোট '+bn(CH.length)+' অধ্যায় · '+bn(flat.length)+
+  ' ধাপ · ভয়েসসহ প্রায় '+fmt(totalSec)+' মিনিট। যেকোনো অধ্যায়ে চাপ দিলে সেখান থেকে চলবে।';
+ const list=chaps.querySelector('.list');list.innerHTML='';
+ CH.forEach((c,ci)=>{
+  const sec=c[1].reduce((a,s)=>a+est({say:s[1]}),0);
+  const b=document.createElement('button');b.type='button';
+  b.className='chap'+(flat[idx]&&flat[idx].ci===ci?' cur':'');
+  b.innerHTML='<span class="no">'+bn(ci+1)+'</span><span><b></b><small>'+
+   bn(c[1].length)+' ধাপ · প্রায় '+fmt(sec)+' মিনিট</small></span>';
+  b.querySelector('b').textContent=c[0];
+  b.onclick=()=>openTutorial(chapStart(ci));
+  list.append(b);
+ });
+}
+box.querySelector('.tut-x').onclick=closeTutorial;
+box.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const a=b.dataset.a;
+ if(a==='play'){
+  if(playing){playing=false;gen++;clearTimeout(timer);
+   try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(err){}
+   $('.tut-play').textContent='▶ চালান';}
+  else{playing=true;show(idx>=flat.length-1?0:idx,true)}
+ }
+ else if(a==='next')show(idx+1,true);
+ else if(a==='prev')show(idx-1,true);
+ else if(a==='nextCh'){const ci=Math.min(CH.length-1,flat[idx].ci+1);show(chapStart(ci),true)}
+ else if(a==='prevCh'){const ci=Math.max(0,flat[idx].ci-1);show(chapStart(ci),true)}
+ else if(a==='restart'){playing=true;show(0,true)}
+ else if(a==='chaps'){buildChaps();chaps.classList.add('on')}
+});
+box.querySelector('[data-a=speed]').onchange=e=>{
+ speed=parseFloat(e.target.value)||1;
+ if(playing)show(idx,true);
+};
+chaps.addEventListener('click',e=>{if(e.target===chaps)chaps.classList.remove('on')});
+addEventListener('resize',()=>{if(box.classList.contains('on'))
+ placeRing(findTarget(flat[idx].tgt))});
+/* সাইডবারে অপশন */
+function sidebarEntry(){
+ const nav=document.querySelector('#bmSidebar #bmSideNav');
+ if(!nav||nav.querySelector('[data-tut-side]'))return;
+ const b=document.createElement('button');b.type='button';
+ b.className='sb-item';b.dataset.tutSide='1';b.dataset.label='সম্পূর্ণ গাইডলাইন ভিডিও';
+ b.style.setProperty('--g1','#f59e0b');b.style.setProperty('--g2','#f0409a');
+ b.style.setProperty('--gs','rgba(245,158,11,.45)');
+ b.innerHTML='<span class="ic">🎓</span><span class="sb-tx"><b>সম্পূর্ণ গাইডলাইন ভিডিও</b>'+
+  '<small>ভয়েসসহ এ টু জেড · '+bn(CH.length)+' অধ্যায় · প্রায় '+fmt(totalSec)+' মিনিট</small></span>'+
+  '<span class="sb-chev">›</span>';
+ b.onclick=()=>{
+  if(window.__sidebar&&window.__sidebar.close)window.__sidebar.close();
+  setTimeout(()=>{buildChaps();chaps.classList.add('on')},80);
+ };
+ const groups=nav.querySelectorAll('.sb-group');
+ (groups[groups.length-1]||nav).append(b);
+}
+sidebarEntry();addEventListener('load',sidebarEntry);
+new MutationObserver(()=>sidebarEntry()).observe(document.body,{childList:true,subtree:false});
+window.__bmTutorial={open:openTutorial,close:closeTutorial,show,
+ chapters:CH.length,steps:flat.length,totalSec:Math.round(totalSec),
+ state:()=>({idx,playing,open:box.classList.contains('on'),
+  chapter:flat[idx]?flat[idx].ch:'',step:flat[idx]?flat[idx].t:'',
+  sidebar:!!document.querySelector('[data-tut-side]')}),
+ data:flat.map(s=>({chapter:s.ch,title:s.t,say:s.say,act:s.act,tgt:s.tgt}))};
+}catch(e){console.error('bmTutorial',e)}})();</script>
+
+<style id="bm-tutorial-pro-style">
+/* টিউটোরিয়াল প্রফেশনাল ছোট বার (Abu, 2027-01-01) — বড় প্যানেল নয়, আসল পর্দা দেখা যাবে */
+@keyframes bmTutUp{from{opacity:0;transform:translateY(26px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes bmTutStepIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+#bmTut{left:10px;right:10px;bottom:76px;max-width:520px;border-radius:18px;
+ padding:8px 10px 8px;background:linear-gradient(160deg,rgba(20,26,77,.96),rgba(10,14,51,.96));
+ backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+ box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#bmTut.on{animation:bmTutUp .38s cubic-bezier(.22,1,.36,1)}
+#bmTut .tut-top{gap:6px}
+#bmTut .tut-ch b{font-size:12.5px}
+#bmTut .tut-ch small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#bmTut .tut-x,#bmTut .tut-min{flex:none;width:30px;height:30px;border-radius:10px;
+ border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;
+ font-size:14px;cursor:pointer;padding:0}
+#bmTut .tut-bar{height:4px;margin:6px 0 5px}
+#bmTut .tut-step{font-size:11.5px;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bmTut .tut-sub{font-size:13px;line-height:1.45;max-height:38px;overflow:hidden;cursor:pointer;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#bmTut .tut-sub.exp{max-height:26dvh;overflow-y:auto;display:block;-webkit-line-clamp:unset}
+#bmTut .tut-sub.anim{animation:bmTutStepIn .32s ease}
+#bmTut .tut-ctl{gap:5px;margin-top:7px}
+#bmTut .tut-ctl button,#bmTut .tut-ctl select{flex:1;min-width:0;min-height:38px;border-radius:11px;
+ border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;
+ font-size:14px;font-weight:700;cursor:pointer;padding:2px 1px}
+#bmTut .tut-ctl select{display:block!important;flex:none;width:62px;font-size:10.5px;text-align:center}
+#bmTut .tut-ctl select option{color:#111}
+#bmTut .tut-play{flex:1.35!important;font-size:14px!important}
+#bmTut .tut-row2{display:none}
+/* ছোট করে রাখা অবস্থা: এক সাইডে ছোট গোল বার */
+#bmTut.mini{left:auto;right:10px;width:auto;max-width:210px;border-radius:99px;padding:6px 8px}
+#bmTut.mini .tut-bar,#bmTut.mini .tut-step,#bmTut.mini .tut-sub,
+#bmTut.mini .tut-ch small,#bmTut.mini .tut-ctl{display:none}
+#bmTut.mini .tut-ch b{font-size:11.5px;max-width:120px}
+#bmTut.mini .tut-min{transform:rotate(180deg)}
+/* অধ্যায় তালিকা: নিচ থেকে ওঠা ছোট শিট */
+#bmTutChaps{background:rgba(3,5,26,.55)}
+#bmTutChaps .box{left:10px;right:10px;bottom:10px;top:auto;height:72dvh;max-width:520px;
+ border-radius:20px;padding:12px;animation:bmTutUp .36s cubic-bezier(.22,1,.36,1)}
+#bmTutChaps h3{font-size:15px}
+#bmTutChaps p{font-size:11.5px;margin-bottom:8px}
+#bmTutChaps .chap{padding:8px 10px;margin-bottom:6px;border-radius:13px}
+#bmTutChaps .chap .no{width:28px;height:28px;border-radius:9px;font-size:12px}
+#bmTutChaps .chap b{font-size:13px}
+#bmTutChaps .chap small{font-size:10.5px}
+@media (prefers-reduced-motion:reduce){
+ #bmTut.on,#bmTutChaps .box,#bmTut .tut-sub.anim{animation:none}}
+</style>
+<script id="bm-tutorial-pro-js">(()=>{try{
+const box=document.getElementById('bmTut');if(!box||box.dataset.pro)return;box.dataset.pro='1';
+/* বাটনগুলো এক সারিতে ছোট করে: অধ্যায়-আগের-চালান-পরের-অধ্যায়-তালিকা-গতি-প্রথম */
+const ctl=box.querySelector('.tut-ctl'),row2=box.querySelector('.tut-row2');
+const short={'prevCh':'⏮','prev':'◀','next':'▶','nextCh':'⏭','chaps':'📚','restart':'↺'};
+const titles={'prevCh':'আগের অধ্যায়','prev':'আগের ধাপ','next':'পরের ধাপ',
+ 'nextCh':'পরের অধ্যায়','chaps':'অধ্যায় তালিকা','restart':'প্রথম থেকে'};
+box.querySelectorAll('[data-a]').forEach(b=>{
+ const a=b.dataset.a;
+ if(short[a]){b.textContent=short[a];b.title=titles[a];b.setAttribute('aria-label',titles[a])}
+});
+if(row2&&ctl){[...row2.children].forEach(n=>ctl.append(n));row2.remove()}
+const spd=box.querySelector('[data-a=speed]');
+if(spd)[...spd.options].forEach((o,i)=>o.textContent=['ধীরে','স্বাভাবিক','দ্রুত','খুব দ্রুত'][i]||o.textContent);
+/* ছোট করে রাখা / আবার খোলা */
+const min=document.createElement('button');min.type='button';min.className='tut-min';
+min.textContent='▾';min.title='ছোট করে রাখুন';min.setAttribute('aria-label','গাইড ছোট করে রাখুন');
+const x=box.querySelector('.tut-x');x.parentNode.insertBefore(min,x);
+min.onclick=()=>{
+ const mini=box.classList.toggle('mini');
+ min.title=mini?'গাইড আবার খুলুন':'ছোট করে রাখুন';
+ min.setAttribute('aria-label',min.title);
+};
+box.querySelector('.tut-ch').addEventListener('click',()=>{
+ if(box.classList.contains('mini'))box.classList.remove('mini')});
+/* লেখায় চাপ দিলে পুরোটা, আবার চাপ দিলে ছোট */
+const sub=box.querySelector('.tut-sub');
+sub.title='পুরো লেখা দেখতে চাপ দিন';
+sub.addEventListener('click',()=>sub.classList.toggle('exp'));
+/* ধাপ বদলালে মসৃণ মোশন, লেখা ছোট অবস্থায় ফেরে */
+new MutationObserver(()=>{
+ sub.classList.remove('exp','anim');void sub.offsetWidth;sub.classList.add('anim');
+}).observe(sub,{childList:true,characterData:true,subtree:true});
+/* ক্লিকের চিহ্ন প্যানেলের নিচে ঢাকা পড়লে পর্দা সরিয়ে উপরে আনা */
+setInterval(()=>{
+ if(!box.classList.contains('on')||box.classList.contains('mini'))return;
+ const ring=document.getElementById('bmTutRing'),finger=document.getElementById('bmTutFinger');
+ if(!ring||!ring.classList.contains('on'))return;
+ const rr=ring.getBoundingClientRect(),br=box.getBoundingClientRect();
+ const overlap=rr.bottom-(br.top-14);
+ if(overlap>0&&rr.top>70){
+  scrollBy({top:overlap,behavior:'smooth'});
+  ring.style.top=(parseFloat(ring.style.top)-overlap)+'px';
+  if(finger)finger.style.top=(parseFloat(finger.style.top)-overlap)+'px';
+ }
+},650);
+}catch(e){console.error('bmTutorialPro',e)}})();</script>
+
 </body>
 
 
 </html>
+<style id="bm-tutorial-nobar-style">
+/* গাইডলাইন: ভাসমান বার নয় (Abu, 2027-01-01) — শুধু ভয়েস + ক্লিকের চিহ্ন */
+#bmTut{display:none!important}
+#bmTutChaps{background:rgba(3,5,26,.94)}
+#bmTutChaps .box{left:0;right:0;bottom:0;top:0;max-width:560px;border-radius:0;
+ border:none;padding:18px 14px calc(18px + env(safe-area-inset-bottom))}
+#bmTutChaps .tut-actions{display:flex;gap:8px;margin:4px 0 12px}
+#bmTutChaps .tut-actions button{flex:1;min-height:48px;border-radius:15px;border:none;
+ font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;color:#fff;
+ background:linear-gradient(135deg,#8b12f5,#f0409a);box-shadow:0 8px 22px rgba(240,64,154,.4)}
+#bmTutChaps .tut-actions button.stop{background:linear-gradient(135deg,#e11d48,#f59e0b)}
+#bmTutChaps .tut-note{background:rgba(255,214,10,.1);border:1px solid rgba(255,214,10,.35);
+ border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.55;margin-bottom:12px}
+#bmTutChaps details.chapd{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);
+ border-radius:16px;margin-bottom:9px;overflow:hidden}
+#bmTutChaps details.chapd.cur{border-color:#ffd60a;background:rgba(255,214,10,.1)}
+#bmTutChaps details.chapd summary{display:flex;gap:10px;align-items:center;cursor:pointer;
+ padding:11px 12px;list-style:none}
+#bmTutChaps details.chapd summary::-webkit-details-marker{display:none}
+#bmTutChaps details.chapd summary .no{flex:none;width:34px;height:34px;border-radius:11px;
+ display:grid;place-items:center;background:linear-gradient(135deg,#8b12f5,#f0409a);
+ font-weight:800;font-size:14px}
+#bmTutChaps details.chapd summary b{display:block;font-size:14px}
+#bmTutChaps details.chapd summary small{opacity:.72;font-size:11.5px}
+#bmTutChaps .step-row{border-top:1px solid rgba(255,255,255,.1);padding:10px 12px}
+#bmTutChaps .step-row.cur{background:rgba(255,214,10,.1)}
+#bmTutChaps .step-row b{font-size:13.5px;color:#ffd60a}
+#bmTutChaps .step-row p{margin:4px 0 8px;opacity:.92;font-size:13px;line-height:1.55}
+#bmTutChaps .step-row button{min-height:40px;padding:0 16px;border-radius:12px;border:none;
+ font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;color:#fff;
+ background:linear-gradient(135deg,#8b12f5,#f0409a)}
+#bmTutChaps .tut-close{width:100%;min-height:46px;border-radius:14px;margin-top:4px;
+ border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;
+ font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+</style>
+<script id="bm-tutorial-nobar-js">(()=>{try{
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+function sheet(){return document.getElementById('bmTutChaps')}
+function renderSheet(){
+ const T=window.__bmTutorial,ch=sheet();if(!T||!ch)return;
+ const st=T.state(),data=T.data,box=ch.querySelector('.box');
+ const chapters=[];data.forEach((s,i)=>{let c=chapters.find(x=>x.name===s.chapter);
+  if(!c){c={name:s.chapter,steps:[]};chapters.push(c)}c.steps.push({...s,i})});
+ box.innerHTML='<h3>🎓 সম্পূর্ণ গাইডলাইন ভিডিও</h3>'+
+  '<p>মোট '+bn(T.chapters)+' অধ্যায় · '+bn(T.steps)+' ধাপ · ভয়েসসহ প্রায় '+
+  bn(Math.floor(T.totalSec/60))+':'+bn(String(T.totalSec%60).padStart(2,'0'))+' মিনিট।</p>'+
+  '<div class="tut-actions">'+(st.playing
+   ?'<button type="button" class="stop" data-tut-stop>⏹ গাইড বন্ধ করুন</button>'
+   :'<button type="button" data-tut-all>▶ প্রথম থেকে সব চালান</button>')+'</div>'+
+  '<div class="tut-note">চালু হলে ভয়েসে বলে দেওয়া হবে আর কোথায় ক্লিক করতে হবে সেখানে '+
+  'হলুদ বৃত্ত ও আঙুলের চিহ্ন দেখাবে। ডিসপ্লেতে কোনো ভাসমান বার থাকবে না। '+
+  'বন্ধ করতে সাইডবার থেকে আবার এই গাইডলাইন খুলে “গাইড বন্ধ করুন” চাপুন।</div>'+
+  chapters.map((c,ci)=>'<details class="chapd'+(st.chapter===c.name?' cur':'')+'"'+
+   (st.chapter===c.name?' open':'')+'><summary><span class="no">'+bn(ci+1)+'</span>'+
+   '<span><b></b><small>'+bn(c.steps.length)+' ধাপ</small></span></summary>'+
+   c.steps.map(s=>'<div class="step-row'+(st.playing&&st.idx===s.i?' cur':'')+'">'+
+    '<b>ধাপ '+bn(s.i+1)+' — <span data-t></span></b><p data-s></p>'+
+    '<button type="button" data-tut-step="'+s.i+'">▶ এই ধাপ থেকে চালান</button></div>').join('')+
+   '</details>').join('')+
+  '<button type="button" class="tut-close" data-tut-close>বন্ধ করুন</button>';
+ box.querySelectorAll('details.chapd').forEach((d,ci)=>{
+  d.querySelector('summary b').textContent=chapters[ci].name;
+  d.querySelectorAll('.step-row').forEach((r,j)=>{
+   r.querySelector('[data-t]').textContent=chapters[ci].steps[j].title;
+   r.querySelector('[data-s]').textContent=chapters[ci].steps[j].say;
+  });
+ });
+ box.scrollTop=0;
+}
+function openSheet(){renderSheet();sheet().classList.add('on')}
+document.addEventListener('click',e=>{
+ const side=e.target.closest&&e.target.closest('[data-tut-side]');
+ if(side){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  if(window.__sidebar&&window.__sidebar.close)window.__sidebar.close();
+  setTimeout(openSheet,80);return}
+ const all=e.target.closest&&e.target.closest('[data-tut-all]');
+ if(all){sheet().classList.remove('on');window.__bmTutorial.open(0);return}
+ const stop=e.target.closest&&e.target.closest('[data-tut-stop]');
+ if(stop){window.__bmTutorial.close();renderSheet();return}
+ const step=e.target.closest&&e.target.closest('[data-tut-step]');
+ if(step){sheet().classList.remove('on');
+  window.__bmTutorial.open(parseInt(step.dataset.tutStep,10));return}
+ const close=e.target.closest&&e.target.closest('[data-tut-close]');
+ if(close){sheet().classList.remove('on');return}
+},true);
+
+/* চিহ্ন লক্ষ্যের সাথে আটকে রাখা: স্ক্রল/মেনু নড়লেও হলুদ বৃত্ত ঠিক জায়গায় থাকবে */
+function glueRing(){
+ const T=window.__bmTutorial;if(!T)return;
+ const ring=document.getElementById('bmTutRing'),finger=document.getElementById('bmTutFinger');
+ if(!ring||!ring.classList.contains('on'))return;
+ const st=T.state(),step=T.data[st.idx];if(!step||!step.tgt)return;
+ let el=null;
+ if(step.tgt.startsWith('text:')){
+  const want=step.tgt.slice(5);let best=null,bs=1e9;
+  for(const e of document.querySelectorAll('button,a,[role=button],h1,h2,h3,label,.card,div,span')){
+   const r=e.getBoundingClientRect();
+   if(r.width<8||r.height<8||r.width>innerWidth)continue;
+   const tx=(e.textContent||'').trim();
+   if(!tx.includes(want)||tx.length>want.length+90)continue;
+   const cs=getComputedStyle(e);
+   if(cs.display==='none'||cs.visibility==='hidden')continue;
+   const score=tx.length+(e.tagName==='BUTTON'?0:40);
+   if(score<bs){bs=score;best=e}
+  }
+  el=best;
+ }else{try{el=document.querySelector(step.tgt)}catch(e){}}
+ if(!el)return;
+ const r=el.getBoundingClientRect();
+ if(r.width<4||r.height<4)return;
+ const pad=7;
+ ring.style.left=Math.max(4,r.left-pad)+'px';
+ ring.style.top=Math.max(4,r.top-pad)+'px';
+ ring.style.width=Math.min(innerWidth-8,r.width+pad*2)+'px';
+ ring.style.height=(r.height+pad*2)+'px';
+ if(finger){finger.style.left=Math.min(innerWidth-44,r.left+r.width/2-14)+'px';
+  finger.style.top=Math.max(2,r.top-40)+'px'}
+}
+setInterval(glueRing,500);
+window.__bmTutorialNoBar={openSheet,renderSheet};
+}catch(e){console.error('bmTutorialNoBar',e)}})();</script>
