@@ -101668,3 +101668,25 @@ window.__bmSerial={open:openPanel,close:closeSerial,
    .map(function(b){return b.textContent.trim()}),
   sheetOpen:sheet.classList.contains('open')}}};
 }catch(e){console.error('bmSerial',e)}})();</script>
+
+<style id="bm-extapp-nav-style">
+html.bm-extapp-open #bottomnav{display:none!important}
+</style>
+<script id="bm-extapp-nav-js">
+(function(){'use strict';try{
+function sync(){
+ var open=false;
+ ['mx','bm-panel'].forEach(function(id){
+  var el=document.getElementById(id);
+  if(el&&getComputedStyle(el).display!=='none')open=true;
+ });
+ document.documentElement.classList.toggle('bm-extapp-open',open);
+}
+['mx','bm-panel'].forEach(function(id){
+ var el=document.getElementById(id);
+ if(el)new MutationObserver(sync).observe(el,{attributes:true,attributeFilter:['style']});
+});
+document.addEventListener('click',function(){setTimeout(sync,0);setTimeout(sync,300)},true);
+sync();
+}catch(e){console.error('bmExtAppNav',e)}})();
+</script>
