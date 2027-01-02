@@ -101727,3 +101727,29 @@ window.__bmExtAppNav2={sync:sync,state:function(){
   extOpen:document.documentElement.classList.contains('bm-extapp-open')}}};
 }catch(e){console.error('bmExtAppNav2',e)}})();
 </script>
+
+<script id="bm-update-js">
+/* নতুন সংস্করণ নিজে থেকে আসবে: SW আপডেট পেলে পেজ একবার নতুন করে খুলবে,
+   আগের জায়গা/স্ক্রল restore সিস্টেমে ফিরবে। */
+(function(){'use strict';try{
+if(!('serviceWorker' in navigator))return;
+if(!(location.protocol==='https:'||location.hostname==='127.0.0.1'||location.hostname==='localhost'))return;
+var hadController=!!navigator.serviceWorker.controller;
+var reloaded=false;
+navigator.serviceWorker.addEventListener('controllerchange',function(){
+ if(!hadController||reloaded)return;
+ try{if(sessionStorage.getItem('bmSwReloaded'))return;
+     sessionStorage.setItem('bmSwReloaded','1')}catch(e){}
+ reloaded=true;location.reload();
+});
+function check(){
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'})
+  .then(function(reg){try{reg.update()}catch(e){}}).catch(function(){});
+}
+addEventListener('load',check);
+document.addEventListener('visibilitychange',function(){
+ if(!document.hidden)check();
+});
+window.__bmUpdate={check:check,hadController:hadController};
+}catch(e){console.error('bmUpdate',e)}})();
+</script>
