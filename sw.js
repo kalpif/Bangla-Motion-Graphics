@@ -1,9 +1,9 @@
-/* বাংলা মোশন service worker v61:
+/* বাংলা মোশন service worker v62:
    - পেজ (HTML) network-first: নতুন সংস্করণ সাথে সাথে আসে, নেট না থাকলে ক্যাশ।
    - আইকন/manifest cache-first।
    - পুরনো সংস্করণ থেকে আপগ্রেড হলে খোলা পেজ নিজে নতুন করে খোলে,
      যাতে ফোনে পুরনো ক্যাশ আটকে না থাকে। */
-var CACHE='bangla-motion-v61';
+var CACHE='bangla-motion-v62';
 var CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){

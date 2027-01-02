@@ -91976,7 +91976,7 @@ function collect(){
  return {t:Date.now(),screen:curScreen(),scrolls:scrolls,winY:window.scrollY||0,
   rsOpen:!!(rs&&rs.classList.contains('open')),rsScroll:rs?rs.scrollTop:0,inputs:inputs};
 }
-function save(){try{var d=collect();var j=JSON.stringify(d);
+function save(){if(window.__bmRestoringUntil&&Date.now()<window.__bmRestoringUntil)return;try{var d=collect();var j=JSON.stringify(d);
  if(j===lastJson)return;lastJson=j;localStorage.setItem(KEY,j)}catch(e){}}
 var saveT=null;
 function saveSoon(){clearTimeout(saveT);saveT=setTimeout(save,120)}
@@ -92015,7 +92015,7 @@ window.open=function(url,target,features){
 /* ব্যাক বাটন: পেজ বদল ইতিহাসে থাকে, ব্যাক এলে আগের পেজেই ফেরে */
 var histScreen=curScreen(),userNav=false;
 document.addEventListener('click',function(e){
- if(e.target.closest&&e.target.closest('#bottomnav button,[data-go],#backBtn'))userNav=true;
+ if(e.target.closest&&e.target.closest('#bottomnav button,[data-go],#backBtn')){userNav=true;window.__bmRestoringUntil=0}
 },true);
 try{history.replaceState({bmScreen:histScreen},'')}catch(e){}
 setInterval(function(){var s=curScreen();
@@ -92028,16 +92028,18 @@ addEventListener('popstate',function(e){
 
 /* ফিরে এলে একই জায়গায়: স্প্ল্যাশ নয়, হোম নয় */
 var saved=read(),restoring=false,userTouched=false;
-addEventListener('touchstart',function(){userTouched=true},{once:true,passive:true});
+addEventListener('touchstart',function(e){if(e.target&&e.target.closest&&e.target.closest('#splash'))return;userTouched=true},{passive:true});
 function restoreScroll(d){
  if(!d||userTouched)return;
  var scr=document.querySelector('.screen[data-screen="'+d.screen+'"]');
- if(scr&&d.scrolls&&d.scrolls[d.screen]!=null)scr.scrollTop=d.scrolls[d.screen];
+ if(scr&&d.scrolls&&d.scrolls[d.screen]!=null){scr.style.scrollBehavior='auto';
+  try{scr.scrollTo({top:d.scrolls[d.screen],behavior:'instant'})}catch(e){scr.scrollTop=d.scrolls[d.screen]}
+  scr.style.scrollBehavior=''}
  var rs=$id('rsPage');if(rs&&d.rsOpen)rs.scrollTop=d.rsScroll||0;
 }
 function restore(){
  if(!saved)return false;
- restoring=true;
+ restoring=true;window.__bmRestoringUntil=Math.max(window.__bmRestoringUntil||0,Date.now()+3500);
  var sp=$id('splash');/* splash থাকবে, পেছনে restore চলবে */
  var pf=$id('pf');if(pf)pf.style.display='none';
  if(saved.inputs)Object.keys(saved.inputs).filter(function(id){return ['topic','category','duration','aspect','style','tvTitle','tvText','tvPlace','tvMusic'].indexOf(id)>=0}).forEach(function(id){
@@ -101062,7 +101064,7 @@ function collect(){
   playT:Math.round(t*10)/10,playing:pl,
   rsOpen:!!(rs&&rs.classList.contains('open')),rsScroll:rs?rs.scrollTop:0};
 }
-function save(){try{var d=collect();
+function save(){if(window.__bmRestoringUntil&&Date.now()<window.__bmRestoringUntil)return;try{var d=collect();
  var sig=d.screen+'|'+d.title+'|'+d.playT+'|'+d.json.length+'|'+JSON.stringify(d.scrolls)+'|'+d.rsOpen;
  if(sig===last)return;last=sig;
  localStorage.setItem(KEY,JSON.stringify(d));
@@ -101084,11 +101086,12 @@ addEventListener('pageshow',function(e){
 
 var userNav=false;
 document.addEventListener('click',function(e){
- if(e.target.closest&&e.target.closest('#bottomnav button,[data-go],#backBtn'))userNav=true;
+ if(e.target.closest&&e.target.closest('#bottomnav button,[data-go],#backBtn')){userNav=true;window.__bmRestoringUntil=0}
 },true);
 
 function restore(){
  var d=read();if(!d)return false;
+ window.__bmRestoringUntil=Math.max(window.__bmRestoringUntil||0,Date.now()+3500);
  var sp=$id('splash');/* splash-এর পেছনে restore */
  var pf=$id('pf');if(pf)pf.style.display='none';
  try{
@@ -101111,10 +101114,12 @@ function restore(){
  function scrolls(){
   if(userNav)return;
   var scr=document.querySelector('.screen[data-screen="'+d.screen+'"]');
-  if(scr&&d.scrolls&&d.scrolls[d.screen]!=null)scr.scrollTop=d.scrolls[d.screen];
+  if(scr&&!scr.classList.contains('active')&&typeof showScreen==='function')
+   showScreen(d.screen,false);
+  if(scr&&d.scrolls&&d.scrolls[d.screen]!=null){scr.style.scrollBehavior='auto';
+   try{scr.scrollTo({top:d.scrolls[d.screen],behavior:'instant'})}catch(e){scr.scrollTop=d.scrolls[d.screen]}
+   scr.style.scrollBehavior=''}
   var rs=$id('rsPage');if(rs&&d.rsOpen)rs.scrollTop=d.rsScroll||0;
-  var sp2=$id('splash');/* splash থাকবে */
-  if(curScreen()!==d.screen&&typeof showScreen==='function')showScreen(d.screen,false);
  }
  scrolls();[300,900,1800].forEach(function(ms){setTimeout(scrolls,ms)});
  return true;
@@ -101161,8 +101166,9 @@ function collect(){
   playT:Math.round(t*10)/10,
   rsOpen:!!(rs&&rs.classList.contains('open')),rsScroll:rs?Math.round(rs.scrollTop):0};
 }
-var lastSig='';
+var lastSig='',restoringUntil=0;
 function save(){
+ if(Date.now()<restoringUntil||(window.__bmRestoringUntil&&Date.now()<window.__bmRestoringUntil))return true;
  try{
   var d=collect();
   var sig=d.screen+'|'+d.title+'|'+d.playT+'|'+JSON.stringify(d.scrolls)+'|'+d.rsOpen+'|'+d.rsScroll;
@@ -101193,17 +101199,23 @@ setInterval(save,3000);
 
 var userTouch=false;
 ['touchstart','wheel','pointerdown'].forEach(function(ev){
- document.addEventListener(ev,function(){userTouch=true},{passive:true,capture:true})});
+ document.addEventListener(ev,function(e){
+  if(e.target&&e.target.closest&&e.target.closest('#splash'))return;
+  userTouch=true},{passive:true,capture:true})});
 
 function applyScrolls(d){
  if(!d||!d.scrolls)return;
  Object.keys(d.scrolls).forEach(function(name){
   var el=document.querySelector('.screen[data-screen="'+name+'"]');
-  if(el&&Math.abs(el.scrollTop-d.scrolls[name])>2)el.scrollTop=d.scrolls[name]});
+  if(el&&Math.abs(el.scrollTop-d.scrolls[name])>2){
+   el.style.scrollBehavior='auto';
+   try{el.scrollTo({top:d.scrolls[name],behavior:'instant'})}catch(e){el.scrollTop=d.scrolls[name]}
+   el.style.scrollBehavior=''}});
  var rs=$id('rsPage');if(rs&&d.rsOpen)rs.scrollTop=d.rsScroll||0;
 }
 function restore(){
  var d=read();if(!d)return false;
+ restoringUntil=Date.now()+5000;window.__bmRestoringUntil=Math.max(window.__bmRestoringUntil||0,restoringUntil);userTouch=false;
  document.documentElement.classList.add('bm-returning');
  var sp=$id('splash');/* splash-এর পেছনে restore */
  var pf=$id('pf');if(pf&&d.screen)pf.style.display='none';
@@ -101230,21 +101242,22 @@ function restore(){
  var tries=0;
  var iv=setInterval(function(){
   tries++;
-  if(userTouch||tries>20){clearInterval(iv);return}
-  var sp2=$id('splash');/* splash থাকবে */
-  if(curScreen()!==d.screen&&typeof showScreen==='function')showScreen(d.screen,false);
-  applyScrolls(d);
   var el=document.querySelector('.screen[data-screen="'+d.screen+'"]');
   var want=(d.scrolls&&d.scrolls[d.screen])||0;
-  if(el&&Math.abs(el.scrollTop-want)<=2&&tries>=4)clearInterval(iv);
+  if(userTouch||tries>40){
+   clearInterval(iv);restoringUntil=0;window.__bmRestoringUntil=0;lastSig='';save();return}
+  if(el&&!el.classList.contains('active')&&typeof showScreen==='function')
+   showScreen(d.screen,false);
+  applyScrolls(d);
+  if(el&&Math.abs(el.scrollTop-want)<=2&&tries>=6){
+   clearInterval(iv);restoringUntil=0;window.__bmRestoringUntil=0;lastSig='';save()}
  },200);
  return true;
 }
 addEventListener('pageshow',function(e){
  if(e.persisted){var sp=$id('splash');if(sp)sp.style.display='none';
   document.documentElement.classList.add('bm-returning');restore()}});
-restore();
-save();
+if(!restore())save();
 window.__bmReturn3={save:save,restore:restore,state:read};
 }catch(e){console.error('bmReturn3',e)}})();</script>
 <script id="bm-deep-js">(()=>{try{
@@ -101753,3 +101766,367 @@ document.addEventListener('visibilitychange',function(){
 window.__bmUpdate={check:check,hadController:hadController};
 }catch(e){console.error('bmUpdate',e)}})();
 </script>
+
+<!-- বাধ্যতামূলক প্রোফাইল সেটআপ (Abu Raihan, 2027-01-02):
+     নিজের ছবি, নাম, মোবাইল নম্বর ও ইমেইল — চারটাই বাধ্যতামূলক।
+     ডিফল্ট/নমুনা ছবি পূরণ বলে ধরা হবে না, নিজের ছবি আপলোড করতেই হবে।
+     প্রোফাইল আগে পূরণ থাকলে সরাসরি অ্যাপ খুলবে, বারবার চাইবে না।
+     লগইন নেই, শুধু প্রোফাইল সেটআপ। তথ্য শুধু এই ডিভাইসেই
+     (localStorage) সেভ থাকে, অন্য কেউ দেখে না। -->
+<style id="bm-pf-gate-style">
+html.bm-pf-gate-open #bottomnav{display:none!important}
+#bmPfGate{position:fixed;inset:0;z-index:140;overflow-y:auto;display:none;
+  background:radial-gradient(560px 340px at 85% -40px,rgba(240,64,154,.30),transparent 65%),
+             radial-gradient(480px 300px at 0 110%,rgba(59,130,246,.25),transparent 65%),#050928;
+  color:#fff;font-family:inherit}
+#bmPfGate.open{display:block}
+#bmPfGate .bm-pfg-card{max-width:520px;margin:0 auto;
+  padding:calc(22px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
+#bmPfGate .bm-pfg-logo{width:74px;height:74px;margin:0 auto 6px;
+  background:var(--bms-logo-full) center/contain no-repeat}
+#bmPfGate h2{margin:0;text-align:center;font-size:25px;font-weight:800;letter-spacing:.2px}
+#bmPfGate .bm-pfg-sub{margin:7px auto 0;max-width:400px;text-align:center;
+  font-size:13.5px;line-height:1.6;color:#c4d2ff}
+#bmPfGate .bm-pfg-privacy{display:flex;gap:9px;align-items:flex-start;margin:16px 0 0;
+  padding:12px 14px;border-radius:16px;border:1px solid rgba(45,212,191,.45);
+  background:linear-gradient(135deg,rgba(13,148,136,.22),rgba(59,130,246,.14));
+  font-size:13px;line-height:1.6;color:#d7fff6}
+#bmPfGate .bm-pfg-privacy b{color:#5eead4}
+#bmPfGate .bm-pfg-check{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 0;padding:0;list-style:none}
+#bmPfGate .bm-pfg-check li{display:flex;align-items:center;gap:8px;padding:10px 12px;
+  border-radius:13px;border:1px solid #26358a;background:rgba(17,26,77,.72);
+  font-size:13px;font-weight:700;color:#aab8e8}
+#bmPfGate .bm-pfg-check li i{flex:none;width:22px;height:22px;border-radius:50%;
+  display:grid;place-items:center;font-style:normal;font-size:12px;
+  border:1.5px solid #46559f;color:#8fa0e8;background:#0b1240}
+#bmPfGate .bm-pfg-check li.done{color:#fff;border-color:rgba(45,212,191,.6)}
+#bmPfGate .bm-pfg-check li.done i{background:linear-gradient(135deg,#0d9488,#22c55e);
+  border-color:transparent;color:#fff}
+#bmPfGate .bm-pfg-form{margin-top:16px;padding:20px 16px 16px;border-radius:22px;
+  border:1.5px solid #2a3c9c;background:linear-gradient(180deg,#141e56,#0d1547);
+  box-shadow:0 18px 40px rgba(0,0,0,.45)}
+#bmPfGate .bm-pfg-photo{text-align:center;margin-bottom:6px}
+#bmPfGate label.ph{display:inline-block;position:relative;cursor:pointer}
+#bmPfGate label.ph img{width:112px;height:112px;border-radius:50%;object-fit:cover;
+  border:3px solid #f0409a;box-shadow:0 0 24px rgba(240,64,154,.5);background:#0b123c}
+#bmPfGate label.ph span{position:absolute;right:-2px;bottom:2px;width:36px;height:36px;
+  line-height:36px;border-radius:50%;background:#0b123c;border:2px solid #3a5bd0;font-size:16px}
+#bmPfGate .bm-pfg-photo .cap{display:block;margin-top:10px;font-size:14.5px;font-weight:800}
+#bmPfGate .bm-pfg-photo .cap em{color:#ff5d8f;font-style:normal}
+#bmPfGate .bm-pfg-photo small{display:block;margin-top:3px;font-size:12px;color:#9aa5d6;line-height:1.55}
+#bmPfGate .bm-pfg-photo.bm-pfg-bad label.ph img{border-color:#ff5d73;box-shadow:0 0 0 3px rgba(255,93,115,.35)}
+#bmPfGate .bm-pfg-label{display:block;margin:16px 0 6px 2px;font-size:13px;font-weight:700;color:#c4d2ff}
+#bmPfGate .bm-pfg-label em{color:#ff5d8f;font-style:normal}
+#bmPfGate input.nm,#bmPfGate .extra input{box-sizing:border-box;width:100%;min-height:54px;
+  padding:0 16px;border-radius:16px;border:1.5px solid #3346b0;background:#0b1141;
+  color:#fff;font:inherit;font-size:15.5px;outline:none}
+#bmPfGate input.nm:focus,#bmPfGate .extra input:focus{border-color:#22c8ff;
+  box-shadow:0 0 0 3px rgba(34,200,255,.25)}
+#bmPfGate input.bm-pfg-bad{border-color:#ff5d73!important;box-shadow:0 0 0 3px rgba(255,93,115,.28)!important}
+#bmPfGate .extra{margin:0;padding:0;border:0;background:none}
+#bmPfGate .extra h3,#bmPfGate .extra>small,#bmPfGate .extra .save{display:none!important}
+#bmPfGate .extra label{display:block;margin-top:16px}
+#bmPfGate .extra label:nth-of-type(n+3){display:none!important}
+#bmPfGate .extra label span{display:block;margin:0 0 6px 2px;font-size:13px;font-weight:700;color:#c4d2ff}
+#bmPfGate .extra label i{display:none}
+#bmPfGate .extra input{padding-left:16px}
+#bmPfGate .bm-pfg-err{display:none;margin-top:16px;padding:12px 14px;border-radius:14px;
+  border:1px solid rgba(255,93,115,.55);background:rgba(255,93,115,.12);
+  font-size:13.5px;line-height:1.65;color:#ffd7de}
+#bmPfGate .bm-pfg-err.show{display:block}
+#bmPfGate .bm-pfg-save{width:100%;min-height:56px;margin-top:18px;border:0;border-radius:999px;
+  background:linear-gradient(90deg,#8b12f5,#f0409a);color:#fff;
+  font:800 16.5px inherit;font-family:inherit;cursor:pointer;
+  box-shadow:0 12px 28px rgba(240,64,154,.4)}
+#bmPfGate .bm-pfg-save:active{transform:scale(.98)}
+#bmPfGate .bm-pfg-note{margin:13px 0 0;text-align:center;font-size:12px;line-height:1.6;color:#8e99cf}
+#pf .bm-pf-privacy{display:flex;gap:9px;align-items:flex-start;margin:0 0 12px;
+  padding:12px 14px;border-radius:16px;border:1px solid rgba(45,212,191,.45);
+  background:linear-gradient(135deg,rgba(13,148,136,.20),rgba(59,130,246,.12));
+  font-size:13px;line-height:1.6;color:#d7fff6}
+#pf .bm-pf-privacy b{color:#5eead4}
+html.bm-light #bmPfGate{background:radial-gradient(560px 340px at 85% -40px,rgba(240,64,154,.16),transparent 65%),#f3f5ff;color:#17204a}
+html.bm-light #bmPfGate .bm-pfg-sub{color:#55628f}
+html.bm-light #bmPfGate .bm-pfg-privacy{color:#0f4c46;background:linear-gradient(135deg,rgba(13,148,136,.12),rgba(59,130,246,.08))}
+html.bm-light #bmPfGate .bm-pfg-check li{background:#fff;border-color:#d9def5;color:#55628f}
+html.bm-light #bmPfGate .bm-pfg-check li.done{color:#17204a}
+html.bm-light #bmPfGate .bm-pfg-form{background:linear-gradient(180deg,#fff,#f7f8ff);border-color:#d9def5;box-shadow:0 14px 32px rgba(23,32,74,.12)}
+html.bm-light #bmPfGate .bm-pfg-label,html.bm-light #bmPfGate .extra label span{color:#3d4a7a}
+html.bm-light #bmPfGate input.nm,html.bm-light #bmPfGate .extra input{background:#fff;color:#17204a;border-color:#c9d2f2}
+html.bm-light #bmPfGate .bm-pfg-note{color:#7a86b8}
+html.bm-light #pf .bm-pf-privacy{color:#0f4c46;background:linear-gradient(135deg,rgba(13,148,136,.10),rgba(59,130,246,.07))}
+</style>
+<script id="bm-pf-gate-js">(()=>{try{
+var pf=document.getElementById('pf');if(!pf)return;
+var nm=pf.querySelector('.nm'),bio=pf.querySelector('.bio'),
+    phLabel=pf.querySelector('label.ph'),phImg=phLabel?phLabel.querySelector('img'):null,
+    extra=pf.querySelector('.extra');
+if(!nm||!phLabel||!extra)return;
+var phoneIn=extra.querySelector('input[data-k="phone"]'),
+    emailIn=extra.querySelector('input[data-k="email"]');
+if(!phoneIn||!emailIn)return;
+var av=document.querySelector('#appbar .hb[aria-label="প্রোফাইল"] img');
+var defSrc=av?av.src:'';
+var PLACEHOLDER='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(
+ '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">'+
+ '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'+
+ '<stop offset="0" stop-color="#2a3c9c"/><stop offset="1" stop-color="#7b16e8"/></linearGradient></defs>'+
+ '<rect width="256" height="256" fill="url(#g)"/>'+
+ '<circle cx="128" cy="96" r="44" fill="#c4d2ff"/>'+
+ '<path d="M36 256c8-52 46-78 92-78s84 26 92 78z" fill="#c4d2ff"/></svg>');
+function get(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}}
+function ownPhoto(){
+ var stored=(get('bms_profile').photo||'').trim();
+ /* ডিফল্ট নমুনা ছবি webp; নিজের আপলোড করা ছবি jpeg হয়ে সেভ হয় */
+ if(stored&&stored.indexOf('data:image/webp')!==0)return stored;
+ var src=phImg?phImg.src:'';
+ if(src&&src.indexOf('data:image/jpeg')===0)return src;
+ return '';
+}
+function normPhone(v){
+ v=String(v||'').replace(/[০-৯]/g,function(c){return '০১২৩৪৫৬৭৮৯'.indexOf(c)})
+   .replace(/[\s\-()]/g,'');
+ if(v.indexOf('+880')===0)v='0'+v.slice(4);
+ else if(v.indexOf('880')===0&&v.length===13)v='0'+v.slice(3);
+ return v;
+}
+function validPhone(v){return /^01[3-9]\d{8}$/.test(normPhone(v))}
+function validEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v||'').trim())}
+function state(){
+ return{photo:!!ownPhoto(),
+        name:!!(nm.value.trim()||(get('bms_profile').name||'').trim()),
+        phone:validPhone(phoneIn.value),
+        email:validEmail(emailIn.value)};
+}
+function complete(){var s=state();return s.photo&&s.name&&s.phone&&s.email}
+
+/* ডিফল্ট/নমুনা ছবি কারো প্রোফাইল ছবি হিসেবে দেখানো হবে না */
+function paintAvatars(){
+ var own=ownPhoto();
+ if(av)av.src=own||PLACEHOLDER;
+ if(phImg&&!own&&phImg.src.indexOf('data:image/jpeg')!==0)phImg.src=PLACEHOLDER;
+ else if(phImg&&own&&phImg.src!==own)phImg.src=own;
+}
+
+/* প্রোফাইল পেজে প্রাইভেসি নোট + বাধ্যতামূলক চিহ্ন */
+(function(){
+ var head=pf.querySelector('header');
+ if(head&&!pf.querySelector('.bm-pf-privacy')){
+  var note=document.createElement('div');note.className='bm-pf-privacy';
+  note.innerHTML='<span>🔒</span><span><b>আপনার প্রোফাইল শুধু এই ডিভাইসেই সেভ থাকে</b> — অন্য কেউ দেখে না, কোথাও পাঠানো হয় না।</span>';
+  head.after(note);
+ }
+ if(nm.placeholder.indexOf('*')<0)nm.placeholder='আপনার নাম *';
+ phoneIn.placeholder='01XXXXXXXXX';
+ emailIn.placeholder='you@example.com';
+ extra.querySelectorAll('label').forEach(function(l){
+  var inp=l.querySelector('input'),span=l.querySelector('span');
+  if(inp&&span&&(inp.dataset.k==='phone'||inp.dataset.k==='email')&&span.textContent.indexOf('*')<0)
+   span.textContent=span.textContent+' *';
+ });
+ var small=extra.querySelector('small');
+ if(small)small.textContent='মোবাইল নম্বর ও ইমেইল বাধ্যতামূলক। বাকিগুলো ঐচ্ছিক। শুধু এই ফোনেই সেভ থাকবে।';
+})();
+
+/* গেট পর্দা */
+var gate=document.createElement('div');gate.id='bmPfGate';
+gate.setAttribute('role','dialog');gate.setAttribute('aria-label','প্রোফাইল সেটআপ');
+gate.innerHTML=
+ '<div class="bm-pfg-card">'+
+  '<div class="bm-pfg-logo" aria-hidden="true"></div>'+
+  '<h2>প্রোফাইল সেটআপ</h2>'+
+  '<p class="bm-pfg-sub">অ্যাপ ব্যবহারের আগে আপনার প্রোফাইল পূরণ করুন। '+
+  'নিজের ছবি, নাম, মোবাইল নম্বর ও ইমেইল — চারটাই বাধ্যতামূলক।</p>'+
+  '<div class="bm-pfg-privacy"><span>🔒</span><span><b>শুধু আপনার ডিভাইসেই সেভ থাকবে</b> — '+
+  'অন্য কেউ দেখবে না, কোথাও পাঠানো হবে না।</span></div>'+
+  '<ul class="bm-pfg-check">'+
+   '<li data-k="photo"><i>১</i>নিজের ছবি</li>'+
+   '<li data-k="name"><i>২</i>নাম</li>'+
+   '<li data-k="phone"><i>৩</i>মোবাইল নম্বর</li>'+
+   '<li data-k="email"><i>৪</i>ইমেইল</li>'+
+  '</ul>'+
+  '<div class="bm-pfg-form">'+
+   '<div class="bm-pfg-photo" id="bmPfgPhoto"></div>'+
+   '<span class="bm-pfg-label">আপনার নাম <em>*</em></span><div id="bmPfgName"></div>'+
+   '<div id="bmPfgExtra"></div>'+
+   '<div class="bm-pfg-err" id="bmPfgErr" role="alert"></div>'+
+   '<button type="button" class="bm-pfg-save" id="bmPfgSave">সেভ করে অ্যাপে যান</button>'+
+   '<p class="bm-pfg-note">একবার পূরণ করলেই হবে — পরের বার সরাসরি অ্যাপ খুলবে, বারবার চাইবে না।</p>'+
+  '</div>'+
+ '</div>';
+document.body.append(gate);
+var photoWrap=gate.querySelector('#bmPfgPhoto'),
+    cap=document.createElement('span');cap.className='cap';
+cap.innerHTML='নিজের ছবি দিন <em>*</em>';
+var capSmall=document.createElement('small');
+capSmall.textContent='ছবিতে চাপ দিয়ে নিজের আসল ছবি আপলোড করুন। ডিফল্ট বা নমুনা ছবি গ্রহণ করা হবে না।';
+var errBox=gate.querySelector('#bmPfgErr'),
+    saveBtn=gate.querySelector('#bmPfgSave');
+var moved=[],gateOpen=false;
+function moveIn(el,parent){
+ moved.push({el:el,parent:el.parentNode,next:el.nextSibling});
+ parent.append(el);
+}
+function restoreMoved(){
+ moved.forEach(function(m){
+  if(m.next&&m.next.parentNode===m.parent)m.parent.insertBefore(m.el,m.next);
+  else m.parent.append(m.el);
+ });
+ moved=[];
+}
+function prefill(){
+ var d=get('bms_profile'),x=get('bms_profile_extra');
+ if(!nm.value.trim()&&d.name)nm.value=d.name;
+ if(bio&&!bio.value.trim()&&d.bio)bio.value=d.bio;
+ if(!phoneIn.value.trim()&&x.phone)phoneIn.value=x.phone;
+ if(!emailIn.value.trim()&&x.email)emailIn.value=x.email;
+ paintAvatars();
+}
+function paintCheck(){
+ var s=state();
+ gate.querySelectorAll('.bm-pfg-check li').forEach(function(li){
+  var done=!!s[li.dataset.k];
+  li.classList.toggle('done',done);
+  li.querySelector('i').textContent=done?'✓':({'photo':'১','name':'২','phone':'৩','email':'৪'})[li.dataset.k];
+ });
+ if(s.photo&&s.name&&s.phone&&s.email)errBox.classList.remove('show');
+ return s;
+}
+function openGate(){
+ if(gateOpen||complete())return;
+ prefill();
+ var sheet=document.getElementById('pfSheet');if(sheet)sheet.hidden=true;
+ moveIn(phLabel,photoWrap);photoWrap.append(cap,capSmall);
+ moveIn(nm,gate.querySelector('#bmPfgName'));
+ moveIn(extra,gate.querySelector('#bmPfgExtra'));
+ gate.classList.add('open');gateOpen=true;
+ document.documentElement.classList.add('bm-pf-gate-open');
+ gate.scrollTop=0;paintCheck();
+}
+function closeGate(){
+ if(!gateOpen)return;
+ restoreMoved();
+ gate.classList.remove('open');gateOpen=false;
+ document.documentElement.classList.remove('bm-pf-gate-open');
+ pf.style.display='none';
+ paintAvatars();
+}
+[nm,phoneIn,emailIn].forEach(function(inp){
+ inp.addEventListener('input',function(){inp.classList.remove('bm-pfg-bad');paintCheck()});
+});
+if(phImg)new MutationObserver(function(){
+ photoWrap.classList.remove('bm-pfg-bad');paintCheck();paintAvatars();
+}).observe(phImg,{attributes:true,attributeFilter:['src']});
+
+saveBtn.onclick=function(){
+ var s=paintCheck(),errs=[];
+ photoWrap.classList.toggle('bm-pfg-bad',!s.photo);
+ nm.classList.toggle('bm-pfg-bad',!s.name);
+ phoneIn.classList.toggle('bm-pfg-bad',!s.phone);
+ emailIn.classList.toggle('bm-pfg-bad',!s.email);
+ if(!s.photo)errs.push('নিজের ছবি আপলোড করুন — ডিফল্ট বা নমুনা ছবি চলবে না।');
+ if(!s.name)errs.push('আপনার নাম লিখুন।');
+ if(!s.phone)errs.push('সঠিক মোবাইল নম্বর দিন (যেমন 01XXXXXXXXX)।');
+ if(!s.email)errs.push('সঠিক ইমেইল দিন (যেমন you@example.com)।');
+ if(errs.length){
+  errBox.innerHTML='⚠️ '+errs.join('<br>⚠️ ');
+  errBox.classList.add('show');
+  var firstBad=gate.querySelector('.bm-pfg-bad input, input.bm-pfg-bad')||
+               (s.photo?null:phLabel);
+  if(firstBad&&firstBad.focus)firstBad.focus();
+  errBox.scrollIntoView({block:'center',behavior:'smooth'});
+  return;
+ }
+ errBox.classList.remove('show');
+ var d=get('bms_profile'),x=get('bms_profile_extra'),ok=true;
+ extra.querySelectorAll('input[data-k]').forEach(function(inp){
+  x[inp.dataset.k]=inp.value.trim();
+ });
+ try{
+  localStorage.setItem('bms_profile',JSON.stringify({
+   name:nm.value.trim(),
+   bio:(bio?bio.value.trim():'')||d.bio||'',
+   photo:ownPhoto(),
+   since:d.since||Date.now()}));
+  localStorage.setItem('bms_profile_extra',JSON.stringify(x));
+ }catch(e){ok=false}
+ if(!ok){
+  errBox.textContent='⚠️ সেভ করা গেল না। ফোনে জায়গা খালি করে আবার চেষ্টা করুন।';
+  errBox.classList.add('show');return;
+ }
+ if(window.bmsLog)try{bmsLog('প্রোফাইল সেটআপ সম্পূর্ণ করা হয়েছে')}catch(e){}
+ saveBtn.textContent='সেভ হয়েছে ✓';
+ setTimeout(function(){
+  saveBtn.textContent='সেভ করে অ্যাপে যান';
+  closeGate();
+ },450);
+};
+
+/* splash শেষ হলেই গেট; পূরণ থাকলে কখনোই আসবে না */
+var started=Date.now();
+function splashDone(){
+ var sp=document.getElementById('splash');
+ if(!sp)return true;
+ var cs=getComputedStyle(sp);
+ return cs.display==='none'||cs.opacity==='0'||Date.now()-started>2800;
+}
+function check(){
+ paintAvatars();
+ if(gateOpen){paintCheck();return}/* সেভ বাটন না চাপলে গেট বন্ধ হবে না */
+ if(complete())return;
+ if(splashDone())openGate();
+}
+prefill();check();
+var iv=setInterval(check,600);
+document.addEventListener('visibilitychange',function(){
+ if(!document.hidden)setTimeout(check,1500);
+});
+window.__bmPfGate={state:state,complete:complete,check:check,
+ isOpen:function(){return gateOpen},
+ gateDisplay:function(){return getComputedStyle(gate).display}};
+}catch(e){console.error('bmPfGate',e)}})();</script>
+
+<!-- লেখা ফিরে আসা (Abu Raihan, 2027-01-02 ভিডিও): অন্য অ্যাপে গিয়ে
+     ফিরলে বা অ্যাপ আবার খুললে Prompt পেজের লেখা ও বাছাই আগের মতোই
+     থাকবে — বিষয়, ক্যাটাগরি, সময়, সাইজ, স্টাইল ও পেস্ট করা JSON।
+     শুধু এই ডিভাইসেই সেভ থাকে। -->
+<script id="bm-form-persist-js">(()=>{try{
+var KEY='bm_form_state';
+var IDS=['topic','category','duration','aspect','style'];
+var els={};IDS.forEach(function(id){els[id]=document.getElementById(id)});
+var jsonIn=document.getElementById('jsonIn');
+function read(){try{return JSON.parse(localStorage.getItem(KEY)||'null')||{}}catch(e){return{}}}
+function save(){
+ try{
+  var d={t:Date.now()};
+  IDS.forEach(function(id){if(els[id])d[id]=els[id].value});
+  localStorage.setItem(KEY,JSON.stringify(d));
+ }catch(e){}
+ try{
+  if(jsonIn&&!jsonIn.value)localStorage.removeItem('bm_form_json');
+  else if(jsonIn&&jsonIn.value.length<200000)
+   localStorage.setItem('bm_form_json',jsonIn.value);
+ }catch(e){}
+}
+var t=null;
+function saveSoon(){if(t)return;t=setTimeout(function(){t=null;save()},250)}
+IDS.forEach(function(id){
+ if(!els[id])return;
+ els[id].addEventListener('input',saveSoon);
+ els[id].addEventListener('change',saveSoon);
+});
+if(jsonIn){jsonIn.addEventListener('input',saveSoon);jsonIn.addEventListener('change',saveSoon)}
+document.addEventListener('visibilitychange',function(){if(document.hidden)save()});
+addEventListener('pagehide',save);
+setInterval(save,4000);
+/* ফিরিয়ে আনা: সেভ করা লেখা/বাছাই বসানো */
+var d=read();
+IDS.forEach(function(id){
+ if(els[id]&&typeof d[id]==='string'&&d[id]&&els[id].value!==d[id])els[id].value=d[id];
+});
+try{
+ var savedJson=localStorage.getItem('bm_form_json')||'';
+ if(jsonIn&&savedJson&&!jsonIn.value)jsonIn.value=savedJson;
+}catch(e){}
+window.__bmFormPersist={save:save,state:read};
+}catch(e){console.error('bmFormPersist',e)}})();</script>
