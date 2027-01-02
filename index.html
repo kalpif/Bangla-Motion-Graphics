@@ -3,6 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style id="bm-deep-early-css">html{background:#0d1226}#splash{display:none!important}html.bm-first #splash{display:block!important}body.bm-hidden *{animation-play-state:paused!important}</style>
+<script id="bm-deep-early">try{
+var _seen=false,_st=null;
+try{_seen=!!localStorage.getItem('bm_seen_once')}catch(e){}
+try{_st=JSON.parse(localStorage.getItem('bm_return_state2')||'null')}catch(e){}
+if(!_st){try{var _m=document.cookie.match(/(?:^|; )bm_state=([^;]+)/);
+ if(_m){_st=JSON.parse(decodeURIComponent(_m[1]));
+  try{localStorage.setItem('bm_return_state2',JSON.stringify(_st))}catch(e){}}}catch(e){}}
+if(_st&&_st.t&&Date.now()-_st.t<43200000){window.__bmReturning=1;
+ document.documentElement.classList.add('bm-returning')}
+if(!_seen&&!_st)document.documentElement.classList.add('bm-first');
+try{localStorage.setItem('bm_seen_once','1')}catch(e){}
+}catch(e){}</script>
 <script id="bm-return-early">try{var _d=JSON.parse(localStorage.getItem("bm_return_state2")||localStorage.getItem("bm_return_state")||"null");if(_d&&_d.t&&Date.now()-_d.t<43200000){window.__bmReturning=1;document.documentElement.classList.add("bm-returning")}}catch(e){}</script><style id="bm-return-early-css">html.bm-returning #splash{display:none!important}</style><script id="bm-perf-early">/* গতি (Abu, 2027-01-01): লুকানো থাকলে interval-এর ভারী কাজ থামে।
    কোনো ফিচার বাদ নয়, শুধু অপ্রয়োজনীয় পুনরাবৃত্তি কম। */
 try{(function(){
@@ -101227,3 +101246,31 @@ restore();
 save();
 window.__bmReturn3={save:save,restore:restore,state:read};
 }catch(e){console.error('bmReturn3',e)}})();</script>
+<script id="bm-deep-js">(()=>{try{
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='127.0.0.1'||location.hostname==='localhost')){
+ addEventListener('load',function(){
+  navigator.serviceWorker.register('sw.js').then(function(reg){
+   try{reg.update()}catch(e){}
+  }).catch(function(){});
+ });
+}
+function cookieSave(){
+ try{
+  var d=JSON.parse(localStorage.getItem('bm_return_state2')||'null');
+  if(!d)return;
+  var small={t:d.t,screen:d.screen,scrolls:d.scrolls,rsOpen:d.rsOpen,rsScroll:d.rsScroll,title:d.title,playT:d.playT};
+  document.cookie='bm_state='+encodeURIComponent(JSON.stringify(small))+
+   ';max-age=43200;path=/;SameSite=Lax';
+ }catch(e){}
+}
+document.addEventListener('visibilitychange',function(){
+ document.body.classList.toggle('bm-hidden',document.hidden);
+ if(document.hidden){cookieSave();
+  try{if(typeof playing!=='undefined'&&playing&&typeof pausePlay==='function')pausePlay()}catch(e){}}
+});
+addEventListener('pagehide',cookieSave);
+document.addEventListener('touchend',function(){setTimeout(cookieSave,300)},{passive:true});
+var _ckT=null;document.addEventListener('scroll',function(){clearTimeout(_ckT);_ckT=setTimeout(cookieSave,600)},true);
+setInterval(function(){if(!document.hidden)cookieSave()},5000);
+window.__bmDeep={cookieSave:cookieSave};
+}catch(e){console.error('bmDeep',e)}})();</script>
