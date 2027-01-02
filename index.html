@@ -101690,3 +101690,40 @@ document.addEventListener('click',function(){setTimeout(sync,0);setTimeout(sync,
 sync();
 }catch(e){console.error('bmExtAppNav',e)}})();
 </script>
+
+<style id="bm-extapp-nav2-style">
+/* অন্য অ্যাপের প্যানেল মেইন মেনু বারের উপরে থাকবে, ডাবল বার দেখা যাবে না */
+#mx,#bm-panel{z-index:110!important}
+html.bm-extapp-open #bottomnav{display:none!important}
+</style>
+<script id="bm-extapp-nav2-js">
+(function(){'use strict';try{
+function dedupe(){
+ var navs=document.querySelectorAll('#bottomnav');
+ for(var i=1;i<navs.length;i++)navs[i].remove();
+}
+function panelOpen(el){
+ if(!el)return false;
+ var cs=getComputedStyle(el);
+ if(cs.display==='none'||cs.visibility==='hidden')return false;
+ var r=el.getBoundingClientRect();
+ return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight;
+}
+function sync(){
+ dedupe();
+ var open=panelOpen(document.getElementById('mx'))||panelOpen(document.getElementById('bm-panel'));
+ document.documentElement.classList.toggle('bm-extapp-open',open);
+}
+['mx','bm-panel'].forEach(function(id){
+ var el=document.getElementById(id);
+ if(el)new MutationObserver(sync).observe(el,{attributes:true,attributeFilter:['style','class']});
+});
+document.addEventListener('click',function(){setTimeout(sync,0);setTimeout(sync,300);setTimeout(sync,900)},true);
+setInterval(sync,700);
+sync();
+window.__bmExtAppNav2={sync:sync,state:function(){
+ return{navCount:document.querySelectorAll('#bottomnav').length,
+  navDisplay:getComputedStyle(document.getElementById('bottomnav')).display,
+  extOpen:document.documentElement.classList.contains('bm-extapp-open')}}};
+}catch(e){console.error('bmExtAppNav2',e)}})();
+</script>

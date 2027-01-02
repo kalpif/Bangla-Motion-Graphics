@@ -1,6 +1,6 @@
 /* বাংলা মোশন service worker: cache-first, reload হলেও নেটওয়ার্ক ছাড়া সাথে সাথে খোলে।
    পেছনে নতুন সংস্করণ এনে পরের খোলায় দেয়। */
-var CACHE='bangla-motion-v57';
+var CACHE='bangla-motion-v60';
 var CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return Promise.all(CORE.map(function(u){return c.add(u).catch(function(){})}))}).then(function(){return self.skipWaiting()}));
