@@ -57271,7 +57271,9 @@ function outDims(){
  const k=res/Math.min(base[0],base[1]);
  const even=v=>Math.max(2,Math.round(v/2)*2);
  return {w:even(base[0]*k),h:even(base[1]*k),baseW:base[0],baseH:base[1],res,
-  fps:+((($('fpsSel')||{}).value)||30)};
+  fps:Math.min(+((($('fpsSel')||{}).value)||30),
+   (typeof project!=='undefined'&&project&&project.total>900)?15:
+   (typeof project!=='undefined'&&project&&project.total>600)?20:30)};
 }
 function bitratePlan(){
  const d=outDims(),speed=speedVal();
@@ -57738,13 +57740,13 @@ async function fastExport(opts){
     duration:frameDurUs});
    videoEnc.encode(frame,{keyFrame:i%keyEvery===0});
    frame.close();
-   if(i%12===11||videoEnc.encodeQueueSize>10){
+   if(i%30===29||videoEnc.encodeQueueSize>24){
     progressFrac=(i+1)/totalFrames;
     progressText='⚡ দ্রুত এক্সপোর্ট: '+bnNum(Math.round(progressFrac*100))+
      '% ('+bnNum(i+1)+'/'+bnNum(totalFrames)+' ফ্রেম)';
     paint(true);syncExportBar(progressFrac);
     await sleep0();
-    while(videoEnc.encodeQueueSize>14&&!cancelFlag)await sleep0();
+    while(videoEnc.encodeQueueSize>32&&!cancelFlag)await sleep0();
    }
   }
   await videoEnc.flush();videoEnc.close();videoEnc=null;
@@ -101300,3 +101302,369 @@ window.__bmSplashBack={dismiss:dismiss,wait:wait,
  state:function(){return{display:getComputedStyle(sp).display,
   opacity:getComputedStyle(sp).opacity,done:done}}};
 }catch(e){console.error('bmSplashBack',e)}})();</script>
+
+<style id="bm-no-login-css">/* লগইন সিস্টেম বাদ (Abu Raihan, 2027-01-02) */
+#lg{display:none!important}
+#pfSheet .logout{display:none!important}
+</style>
+<script id="bm-splash-login-js">(()=>{try{
+/* Splash প্রতিবার + লগইন বাদ (Abu Raihan, 2027-01-02):
+   ১) splash শুধু প্রথমবার নয় — অ্যাপে ঢোকার প্রতিবারই আসবে:
+      খোলা/reload, অন্য অ্যাপ থেকে ফেরা, ব্যাক-ক্যাশ থেকে ফেরা।
+      splash-এর পেছনে আগের পেজ/স্ক্রল/ভিডিও আগের মতোই থাকে,
+      splash সরলে হোমে নয়, ঠিক যেখানে ছিলেন সেখানেই।
+   ২) লগইন/রেজিস্টার/PIN গেট সম্পূর্ণ বাদ — অ্যাপ সরাসরি খুলবে।
+      শুধু প্রোফাইল সেটআপ সিস্টেম (নাম/ছবি/পরিচিতি) আগের মতোই,
+      প্রোফাইল ডেটা একটুও মুছবে না।
+   manifest-এর গাঢ় রঙ ও service worker ক্যাশ অপরিবর্তিত। */
+
+/* ---- লগইন বাদ ---- */
+function killLogin(){
+ var lg=document.getElementById('lg');
+ if(lg)lg.remove();
+ document.querySelectorAll('#pfSheet .logout').forEach(function(b){b.remove()});
+}
+killLogin();
+
+/* লগইনের উল্লেখ থাকা লেখা প্রোফাইলের লেখায় বদলে দেওয়া */
+var REPL=[
+ ['প্রোফাইল ও লগইন','প্রোফাইল'],
+ ['নাম, ছবি, আরও তথ্য ও লগইন','নাম, ছবি ও আরও তথ্য'],
+ ['প্রোফাইল, লগইন ও API key','প্রোফাইল ও API key'],
+ ['প্রোফাইল, লগইন,','প্রোফাইল,']
+];
+function cleanText(root){
+ try{
+  var w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT);
+  var n;
+  while(n=w.nextNode()){
+   var v=n.nodeValue;
+   if(!v||v.indexOf('লগইন')<0)continue;
+   var nv=v;
+   REPL.forEach(function(r){nv=nv.split(r[0]).join(r[1])});
+   if(nv!==v)n.nodeValue=nv;
+  }
+ }catch(e){}
+}
+cleanText();
+var cleanT=null;
+try{
+ new MutationObserver(function(){
+  if(cleanT)return;
+  cleanT=setTimeout(function(){cleanT=null;killLogin();cleanText()},400);
+ }).observe(document.body,{childList:true,subtree:true});
+}catch(e){}
+
+/* ---- Splash প্রতিবার ---- */
+var sp=document.getElementById('splash');
+var timer=null,showing=false,hiddenAt=0;
+function restartBar(){
+ var bar=sp?sp.querySelector('.sp-bar i'):null;
+ if(!bar)return;
+ bar.style.animation='none';
+ void bar.offsetWidth;
+ bar.style.animation='spFill 1.15s cubic-bezier(.3,.7,.3,1) both';
+}
+function dismiss(){
+ if(!sp||!showing)return;
+ showing=false;
+ if(timer){clearTimeout(timer);timer=null}
+ sp.classList.add('hide');
+ setTimeout(function(){
+  if(!showing)sp.style.setProperty('display','none','important');
+ },380);
+}
+function showSplash(ms){
+ if(!sp)return;
+ showing=true;
+ if(timer)clearTimeout(timer);
+ sp.classList.remove('hide');
+ sp.style.setProperty('display','block','important');
+ sp.style.opacity='';
+ sp.style.pointerEvents='';
+ restartBar();
+ timer=setTimeout(dismiss,ms||1400);
+}
+if(sp)sp.addEventListener('click',dismiss);
+
+/* এই খোলায় splash: লোডের সময় যতই গিয়ে থাকুক, অন্তত কিছুক্ষণ দেখাবে */
+showSplash(1400);
+
+/* অন্য অ্যাপ থেকে ফিরলেই আবার splash, তারপর একই জায়গা */
+document.addEventListener('visibilitychange',function(){
+ if(document.hidden){hiddenAt=Date.now();return}
+ if(hiddenAt&&Date.now()-hiddenAt>=600)showSplash(1250);
+ hiddenAt=0;
+});
+/* ব্যাক-ক্যাশ (bfcache) থেকে ফিরলেও splash */
+addEventListener('pageshow',function(e){
+ if(e.persisted)showSplash(1250);
+});
+
+window.__bmSplashLogin={
+ show:showSplash,dismiss:dismiss,
+ state:function(){return{
+  splash:sp?getComputedStyle(sp).display:null,
+  splashOpacity:sp?getComputedStyle(sp).opacity:null,
+  showing:showing,
+  login:!!document.getElementById('lg'),
+  logout:document.querySelectorAll('#pfSheet .logout').length,
+  profile:!!document.getElementById('pf')
+ }}
+};
+}catch(e){console.error('bmSplashLogin',e)}})();</script>
+
+<!-- সহজ এডিট (Abu Raihan, 2027-01-02): ভিডিও এডিটের সময় দরকারি
+     ফাংশন সামনে, বাকি "আরও এডিট" ভাঁজে। কোনো ফিচার বাদ নয়,
+     ডুপ্লিকেট নয় — আগের সব বাটন/কার্ডই আছে, শুধু সাজানো সহজ।
+     সবকিছু অটো ডিফল্ট, বদল উপরের ভিডিওতে সাথে সাথে দেখা যায়। -->
+<style id="bm-simple-edit-style">
+#app .pv-ed .bm-se-hint{display:flex;align-items:center;gap:8px;margin:8px 2px 2px;
+  padding:9px 12px;border-radius:14px;font-size:12.5px;font-weight:700;line-height:1.45;
+  color:#dbe4ff;background:linear-gradient(135deg,rgba(139,18,245,.20),rgba(0,200,240,.14));
+  border:1px solid rgba(160,175,255,.30)}
+#app .pv-ed .bm-se-hint b{color:#ffd83d;white-space:nowrap}
+html.bm-light #app .pv-ed .bm-se-hint{color:#2c3870;background:#eef1ff;border-color:#d9def5}
+html.bm-light #app .pv-ed .bm-se-hint b{color:#8b12f5}
+#app .pv-ed .pv-bar button.bm-se-more{border:1px dashed rgba(160,175,255,.55)!important}
+#app .pv-ed .pv-bar:not(.bm-se-open) button.bm-se-extra{display:none!important}
+#app .pv-ed .ed-chips button.bm-se-chipmore{border-style:dashed!important}
+#app .pv-ed .ed-chips:not(.bm-se-chips-open) button.bm-se-chipextra{display:none!important}
+</style>
+<script id="bm-simple-edit-js">(()=>{try{
+var scr=document.querySelector('.screen[data-screen=preview]');
+if(!scr||window.__bmSimpleEdit)return;
+var bar=scr.querySelector('.pv-bar');
+if(!bar)return;
+
+/* সামনে থাকবে সবচেয়ে দরকারি ৬টা, বাকি "আরও এডিট" চাপলে আসবে */
+var MAIN=['scene','voice','subtitle','music','ratio','download'];
+var LABEL={'ratio':'সাইজ','scene':'দৃশ্য','voice':'ভয়েস','subtitle':'সাবটাইটেল',
+ 'music':'মিউজিক','download':'ডাউনলোড'};
+
+function setupBar(){
+ var btns=[...bar.querySelectorAll('button[data-ed-group]')];
+ if(btns.length<8)return false;
+ btns.forEach(function(b){
+  var g=b.dataset.edGroup;
+  var extra=MAIN.indexOf(g)<0;
+  b.classList.toggle('bm-se-extra',extra);
+  b.style.order=extra?8+btns.indexOf(b):MAIN.indexOf(g)+1;
+  if(LABEL[g]){
+   var ic=b.querySelector('.ed-ic,svg');
+   b.textContent='';
+   if(ic)b.append(ic);
+   b.append(document.createTextNode(LABEL[g]));
+   b.setAttribute('aria-label',LABEL[g]);
+  }
+ });
+ if(!bar.querySelector('.bm-se-more')){
+  var more=document.createElement('button');
+  more.type='button';more.className='bm-se-more';
+  more.style.order=7;
+  more.setAttribute('aria-label','আরও এডিট অপশন দেখান');
+  more.innerHTML='<span class="ed-ic">➕</span>আরও এডিট';
+  more.onclick=function(){
+   var open=bar.classList.toggle('bm-se-open');
+   more.innerHTML=open?'<span class="ed-ic">➖</span>কম দেখান'
+                      :'<span class="ed-ic">➕</span>আরও এডিট';
+   if(open)more.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
+  };
+  bar.append(more);
+ }
+ if(!scr.querySelector('.bm-se-hint')){
+  var hint=document.createElement('div');
+  hint.className='bm-se-hint';
+  hint.innerHTML='<b>✏️ সহজ এডিট</b><span>একটা চাপুন, বদল ভিডিওতে সাথে সাথে দেখা যাবে। সবকিছু অটো ঠিক করা আছে।</span>';
+  bar.parentNode.insertBefore(hint,bar);
+ }
+ return true;
+}
+
+/* প্যানেলের চিপ: প্রথম ৪টা দরকারি সামনে, বাকি "আরও অপশন" ভাঁজে */
+function setupChips(chips){
+ if(!chips||chips.dataset.bmSeBusy)return;
+ var btns=[...chips.querySelectorAll('button')].filter(function(b){
+  return !b.classList.contains('bm-se-chipmore')});
+ if(btns.length<=5)return;
+ chips.dataset.bmSeBusy='1';
+ btns.forEach(function(b,i){
+  var isAll=b.textContent.indexOf('সব একসাথে')>=0;
+  b.classList.toggle('bm-se-chipextra',i>=4&&!isAll);
+ });
+ var more=document.createElement('button');
+ more.type='button';more.className='bm-se-chipmore';
+ more.textContent='আরও অপশন ▾';
+ more.onclick=function(){
+  var open=chips.classList.toggle('bm-se-chips-open');
+  more.textContent=open?'কম অপশন ▴':'আরও অপশন ▾';
+ };
+ var allBtn=btns.find(function(b){return b.textContent.indexOf('সব একসাথে')>=0});
+ if(allBtn)chips.insertBefore(more,allBtn);else chips.append(more);
+ delete chips.dataset.bmSeBusy;
+}
+
+function setupAll(){
+ setupBar();
+ scr.querySelectorAll('.ed-chips').forEach(setupChips);
+}
+setupAll();
+/* প্যানেল খুললে/চিপ নতুন করে তৈরি হলে আবার সাজাও */
+var t=null;
+new MutationObserver(function(){
+ if(t)return;
+ t=setTimeout(function(){t=null;setupAll()},250);
+}).observe(scr,{childList:true,subtree:true});
+
+window.__bmSimpleEdit={
+ state:function(){
+  var btns=[...bar.querySelectorAll('button')];
+  var vis=btns.filter(function(b){return getComputedStyle(b).display!=='none'});
+  return{toolbarTotal:btns.length,toolbarVisible:vis.length,
+   visibleLabels:vis.map(function(b){return b.textContent.trim()}),
+   hint:!!scr.querySelector('.bm-se-hint'),
+   moreOpen:bar.classList.contains('bm-se-open')};
+ },
+ openMore:function(){var m=bar.querySelector('.bm-se-more');if(m&&!bar.classList.contains('bm-se-open'))m.click()}
+};
+}catch(e){console.error('bmSimpleEdit',e)}})();</script>
+
+<!-- সিরিয়াল প্রিভিউ + ভয়েস গোছানো + গতি (Abu Raihan, 2027-01-02):
+     ১ অডিও/ভয়েস → ২ এডিট → ৩ সাজান → ৪ ডাউনলোড।
+     গাইড ভাঁজে, দরকার হলে খুলবে। কোনো ফিচার বাদ/ডুপ্লিকেট নয়। -->
+<style id="bm-serial-style">
+#app .pv-ed .bm-steps-row{grid-template-columns:repeat(4,1fr)!important}
+#app .pv-ed .bm-step{min-height:56px!important;font-size:11.5px!important}
+#app .pv-ed .bm-step .ic{font-size:20px!important}
+.bm-serial-note{margin:7px 2px 0;font-size:11.5px;font-weight:700;color:#9fb0d8;text-align:center}
+html.bm-light .bm-serial-note{color:#5a6a9a}
+/* গতি: পর্দার বাইরের কার্ড আঁকা পিছিয়ে, স্ক্রল হালকা */
+.screen:not(.active){content-visibility:hidden}
+#rsPage .rs-card{content-visibility:auto;contain-intrinsic-size:auto 220px}
+</style>
+<script id="bm-serial-js">(()=>{try{
+var pv=document.querySelector('.screen[data-screen=preview]');
+if(!pv||window.__bmSerial)return;
+var $=function(id){return document.getElementById(id)};
+function openGroup(g){var b=pv.querySelector('.pv-bar button[data-ed-group="'+g+'"]');if(b)b.click()}
+function openUnit(g,u){if(window.__editorUI)__editorUI.open(g,u);else openGroup(g)}
+function closeSheet(){var s=$('bmSheet');if(s)s.classList.remove('open')}
+
+/* নিজস্ব সিরিয়াল প্যানেল (আগের bm-sheet ডিজাইনেই) */
+var sheet=document.createElement('div');sheet.className='bm-sheet';sheet.id='bmSerialSheet';
+sheet.innerHTML='<i class="grab"></i><div class="bm-sheet-head"><b id="bmSerialT"></b>'+
+ '<button type="button" class="bm-sheet-x" aria-label="বন্ধ করুন">✕</button></div><div id="bmSerialB"></div>';
+document.body.append(sheet);
+function closeSerial(){sheet.classList.remove('open');
+ pv.querySelectorAll('.bm-step').forEach(function(b){b.classList.remove('on')})}
+sheet.querySelector('.bm-sheet-x').onclick=closeSerial;
+sheet.querySelector('.grab').onclick=closeSerial;
+function act(ic,title,sub,cls,fn){
+ var b=document.createElement('button');b.type='button';
+ b.className='bm-act'+(cls?' '+cls:'');
+ b.innerHTML='<span class="ic">'+ic+'</span><span>'+title+'<small>'+sub+'</small></span>';
+ b.onclick=function(){closeSerial();fn()};return b;
+}
+var PANELS={
+ voice:{t:'১ · অডিও / ভয়েস দিন',s:'আগে কণ্ঠ ঠিক করুন, তারপর এডিট',build:function(body){
+  body.append(
+   act('🤖','অটো ভয়েস তৈরি করুন','ছেলে-মেয়ে আলাদা কণ্ঠে সংলাপ বলা হবে, ডাউনলোডেও থাকবে','main',
+     function(){var t=$('ttsBtn');if(t)t.click();else openGroup('voice')}),
+   act('📁','অডিও / ভয়েস আপলোড করুন','নিজের অডিও ফাইল যোগ করুন, অটো ভিডিওর সাথে মিলে যাবে','',
+     function(){var f=$('voiceFile');if(f)f.click()}),
+   act('🎤','নিজের গলায় রেকর্ড করুন','দৃশ্য ধরে ধরে নিজের গলায় বলুন','',
+     function(){openGroup('scene')}),
+   act('🎚️','ভয়েস ভিডিওর সাথে মেলান','শুরু সরানো, গতি, কাটা — অটো মেলানোও আছে','',
+     function(){openUnit('voice','bmAudioSyncBox')}),
+   act('👥','ছেলে-মেয়ে কণ্ঠ বাছাই / এডিট','চরিত্র অনুযায়ী আলাদা কণ্ঠ, বয়স অনুযায়ী','',
+     function(){openGroup('voice');setTimeout(function(){var c=$('gemCast');if(c)c.scrollIntoView({block:'center'})},450)}),
+   act('🎭','এক কণ্ঠেই ছেলে-মেয়ে সবার কণ্ঠ','নিজের এক রেকর্ড থেকে চরিত্র অনুযায়ী কণ্ঠ বদল','',
+     function(){openUnit('voice','voiceConvertBox')}),
+   act('⚙️','ভয়েসের সব এডিট','গতি, সুর, আবেগ, নয়েজ পরিষ্কার, EQ','',
+     function(){openGroup('voice')}));
+ }},
+ edit:{t:'২ · ভিডিও এডিট করুন',s:'দৃশ্য, চরিত্র, ব্যাকগ্রাউন্ড — বদল সাথে সাথে দেখা যাবে',build:function(body){
+  body.append(
+   act('🎬','দৃশ্য এডিট','দৃশ্যের তালিকা, সংলাপ, সময় বদলান','main',function(){openGroup('scene')}),
+   act('🧑','চরিত্র সাজান','চেহারা, পোশাক, অভিনয়','',function(){openGroup('char')}),
+   act('🏞️','ব্যাকগ্রাউন্ড বদলান','জায়গা, প্রকৃতি, দিন-রাত','',function(){openGroup('bg')}),
+   act('🎨','রঙ ও লোগো','রঙ, আলো, ওয়াটারমার্ক/লোগো','',function(){openGroup('color')}),
+   act('➕','আরও এডিট','ক্যামেরা, নিজের মিডিয়া, গল্প, সব অপশন','',function(){
+     if(window.__bmSimpleEdit)__bmSimpleEdit.openMore();
+     var bar=pv.querySelector('.pv-bar');if(bar)bar.scrollIntoView({block:'center'})}));
+ }},
+ arrange:{t:'৩ · সাজান',s:'সাবটাইটেল, মিউজিক ও সাইজ',build:function(body){
+  body.append(
+   act('💬','সাবটাইটেল','চালু/বন্ধ, ফন্ট, আকার, রং','main',function(){openGroup('subtitle')}),
+   act('🎵','মিউজিক ও শব্দ','পেছনের গান, নিজের গান, শব্দের মাত্রা','',function(){openGroup('music')}),
+   act('📐','ভিডিওর সাইজ','9:16, 16:9, 1:1','',function(){openGroup('ratio')}));
+ }},
+ download:{t:'৪ · ডাউনলোড',s:'সব ঠিক থাকলে ভিডিও নামান — দ্রুত এক্সপোর্ট অটো',build:function(body){
+  body.append(
+   act('⬇️','ভিডিও ডাউনলোড করুন','মান ও সাইজ অটো, ৫০ MB-এর নিচে, দ্রুত এক্সপোর্ট','go',
+     function(){if(typeof showScreen==='function')showScreen('download')}),
+   act('🖼️','থাম্বনেইল ছবি','ভিডিওর কভার ছবি','',
+     function(){if(typeof showScreen==='function')showScreen('download');
+       setTimeout(function(){var t=$('thumbBtn');if(t)t.scrollIntoView({block:'center'})},400)}),
+   act('⚙️','সব ডাউনলোড অপশন','মান, SRT, অডিও, শেয়ার','',
+     function(){if(typeof showScreen==='function')showScreen('download')}));
+ }}
+};
+function openPanel(key){
+ var p=PANELS[key];if(!p)return;
+ closeSheet();pv.scrollTop=0;
+ $('bmSerialT').innerHTML=p.t+'<small>'+p.s+'</small>';
+ var body=$('bmSerialB');body.innerHTML='';p.build(body);
+ sheet.classList.add('open');
+ pv.querySelectorAll('.bm-step').forEach(function(b){
+  b.classList.toggle('on',b.dataset.bmSerial===key)});
+}
+
+/* ধাপের বাটন সিরিয়ালে সাজানো: আগের ৫ বাটনের ৪টা ব্যবহার,
+   লোগো ধাপ এডিটের ভিতরে (বাদ নয়) */
+function setupSteps(){
+ var steps=$('bmSteps');if(!steps||steps.dataset.bmSerial)return false;
+ var btns=[...steps.querySelectorAll('.bm-step')];
+ if(btns.length<5)return false;
+ steps.dataset.bmSerial='1';
+ var title=steps.querySelector('.bm-steps-t');
+ if(title)title.innerHTML='🎬 সিরিয়ালে শেষ করুন <small>১ ভয়েস → ২ এডিট → ৩ সাজান → ৪ ডাউনলোড</small>';
+ var defs=[
+  ['voice','১','🎙️','অডিও/ভয়েস'],
+  ['edit','২','✏️','এডিট'],
+  ['arrange','৩','💬','সাজান'],
+  ['download','৪','⬇️','ডাউনলোড']];
+ btns.forEach(function(b,i){
+  if(i>=4){b.style.display='none';return}
+  var d=defs[i];
+  b.dataset.bmSerial=d[0];
+  b.classList.toggle('dl',d[0]==='download');
+  b.innerHTML='<span class="n">'+d[1]+'</span><span class="ic">'+d[2]+'</span>'+d[3];
+  b.onclick=function(){
+   if(sheet.classList.contains('open')&&b.classList.contains('on'))closeSerial();
+   else openPanel(d[0]);
+  };
+ });
+ if(!steps.querySelector('.bm-serial-note')){
+  var note=document.createElement('p');note.className='bm-serial-note';
+  note.textContent='সবকিছু অটো ঠিক করা আছে — শুধু দরকার হলে বদলান।';
+  steps.append(note);
+ }
+ return true;
+}
+setupSteps();
+var t=null;
+new MutationObserver(function(){
+ if(t)return;
+ t=setTimeout(function(){t=null;setupSteps()},600);
+}).observe(pv,{childList:true,subtree:true});
+new MutationObserver(function(){
+ if(!pv.classList.contains('active'))closeSerial();
+}).observe(pv,{attributes:true,attributeFilter:['class']});
+
+window.__bmSerial={open:openPanel,close:closeSerial,
+ state:function(){return{steps:[...pv.querySelectorAll('.bm-step')]
+   .filter(function(b){return b.style.display!=='none'})
+   .map(function(b){return b.textContent.trim()}),
+  sheetOpen:sheet.classList.contains('open')}}};
+}catch(e){console.error('bmSerial',e)}})();</script>
