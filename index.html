@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<style id="bm-deep-early-css">html{background:#0d1226}#splash{display:none!important}html.bm-first #splash{display:block!important}body.bm-hidden *{animation-play-state:paused!important}</style>
+<style id="bm-deep-early-css">html{background:#0d1226}#splash{display:block!important}body.bm-hidden *{animation-play-state:paused!important}</style>
 <script id="bm-deep-early">try{
 var _seen=false,_st=null;
 try{_seen=!!localStorage.getItem('bm_seen_once')}catch(e){}
@@ -22,7 +22,7 @@ if(_st&&_st.t&&Date.now()-_st.t<43200000){window.__bmReturning=1;
 if(!_seen&&!_st)document.documentElement.classList.add('bm-first');
 try{localStorage.setItem('bm_seen_once','1')}catch(e){}
 }catch(e){}</script>
-<script id="bm-return-early">try{var _d=JSON.parse(localStorage.getItem("bm_return_state2")||localStorage.getItem("bm_return_state")||"null");if(_d&&_d.t&&Date.now()-_d.t<43200000){window.__bmReturning=1;document.documentElement.classList.add("bm-returning")}}catch(e){}</script><style id="bm-return-early-css">html.bm-returning #splash{display:none!important}</style><script id="bm-perf-early">/* গতি (Abu, 2027-01-01): লুকানো থাকলে interval-এর ভারী কাজ থামে।
+<script id="bm-return-early">try{var _d=JSON.parse(localStorage.getItem("bm_return_state2")||localStorage.getItem("bm_return_state")||"null");if(_d&&_d.t&&Date.now()-_d.t<43200000){window.__bmReturning=1;document.documentElement.classList.add("bm-returning")}}catch(e){}</script><style id="bm-return-early-css">/* splash ফিরেছে: ফিরে এলেও splash, তারপর একই জায়গা */</style><script id="bm-perf-early">/* গতি (Abu, 2027-01-01): লুকানো থাকলে interval-এর ভারী কাজ থামে।
    কোনো ফিচার বাদ নয়, শুধু অপ্রয়োজনীয় পুনরাবৃত্তি কম। */
 try{(function(){
  var SI=window.setInterval;
@@ -389,7 +389,7 @@ html.bm-light #lg .wrap .logo{height:138px!important}
 var d=null;try{d=JSON.parse(localStorage.getItem('bm_return_state2')||localStorage.getItem('bm_return_state')||'null')}catch(e){}
 if(d&&d.t&&Date.now()-d.t<12*3600*1000){document.documentElement.classList.add('bm-returning');
  window.__bmReturning=true;
- var sp=document.getElementById('splash');if(sp)sp.style.display='none';
+ var sp=document.getElementById('splash');/* splash থাকবে, শেষ স্তর সরাবে */
 }
 /* পেছনের পর্যবেক্ষণ-কাজ হালকা: ৩০০ms+ পোলিং ৯০০ms-এ, লুকানো থাকলে থামে */
 var si=window.setInterval.bind(window);
@@ -638,7 +638,7 @@ if(MO){window.MutationObserver=function(cb){
 if(_d&&_d.t&&Date.now()-_d.t<21600000&&_d.screen){
  document.querySelectorAll('.screen').forEach(function(el){el.classList.toggle('active',el.dataset.screen===_d.screen)});
  document.querySelectorAll('#bottomnav button').forEach(function(el){el.classList.toggle('on',el.dataset.nav===_d.screen)});
- var _sp=document.getElementById('splash');if(_sp)_sp.style.display='none';
+ var _sp=document.getElementById('splash');/* splash থাকবে */
  var _scr=document.querySelector('.screen[data-screen="'+_d.screen+'"]');
  var _top=(_d.scrolls&&_d.scrolls[_d.screen])||0;
  if(_scr&&_top){var _set=function(){_scr.scrollTop=_top};_set();
@@ -92036,7 +92036,7 @@ function restoreScroll(d){
 function restore(){
  if(!saved)return false;
  restoring=true;
- var sp=$id('splash');if(sp){sp.classList.add('hide');sp.style.display='none'}
+ var sp=$id('splash');/* splash থাকবে, পেছনে restore চলবে */
  var pf=$id('pf');if(pf)pf.style.display='none';
  if(saved.inputs)Object.keys(saved.inputs).filter(function(id){return ['topic','category','duration','aspect','style','tvTitle','tvText','tvPlace','tvMusic'].indexOf(id)>=0}).forEach(function(id){
   var el=$id(id);if(!el||el.value===saved.inputs[id])return;
@@ -100612,8 +100612,7 @@ document.addEventListener('click',function(ev){
 try{
  var rs=null;try{rs=JSON.parse(localStorage.getItem('bm_return_state')||'null')}catch(e){}
  if(rs&&rs.screen&&Date.now()-(rs.at||0)<6*3600*1000){
-  var hideSplash=function(){var sp=$('splash')||document.querySelector('.splash,#splashScreen');
-   if(sp)sp.style.display='none';};
+  var hideSplash=function(){/* splash ফিরেছে: লুকানো নয় */};
   hideSplash();setTimeout(hideSplash,60);setTimeout(hideSplash,300);
  }
 }catch(e){}
@@ -101088,7 +101087,7 @@ document.addEventListener('click',function(e){
 
 function restore(){
  var d=read();if(!d)return false;
- var sp=$id('splash');if(sp)sp.style.display='none';
+ var sp=$id('splash');/* splash-এর পেছনে restore */
  var pf=$id('pf');if(pf)pf.style.display='none';
  try{
   try{var oj=localStorage.getItem('bm_orig_json');if(oj)d.json=oj}catch(e){}
@@ -101112,7 +101111,7 @@ function restore(){
   var scr=document.querySelector('.screen[data-screen="'+d.screen+'"]');
   if(scr&&d.scrolls&&d.scrolls[d.screen]!=null)scr.scrollTop=d.scrolls[d.screen];
   var rs=$id('rsPage');if(rs&&d.rsOpen)rs.scrollTop=d.rsScroll||0;
-  var sp2=$id('splash');if(sp2)sp2.style.display='none';
+  var sp2=$id('splash');/* splash থাকবে */
   if(curScreen()!==d.screen&&typeof showScreen==='function')showScreen(d.screen,false);
  }
  scrolls();[300,900,1800].forEach(function(ms){setTimeout(scrolls,ms)});
@@ -101204,7 +101203,7 @@ function applyScrolls(d){
 function restore(){
  var d=read();if(!d)return false;
  document.documentElement.classList.add('bm-returning');
- var sp=$id('splash');if(sp)sp.style.display='none';
+ var sp=$id('splash');/* splash-এর পেছনে restore */
  var pf=$id('pf');if(pf&&d.screen)pf.style.display='none';
  /* তৈরি ভিডিও ফেরানো (আসল JSON একটাই কপি থেকে) */
  try{
@@ -101230,7 +101229,7 @@ function restore(){
  var iv=setInterval(function(){
   tries++;
   if(userTouch||tries>20){clearInterval(iv);return}
-  var sp2=$id('splash');if(sp2)sp2.style.display='none';
+  var sp2=$id('splash');/* splash থাকবে */
   if(curScreen()!==d.screen&&typeof showScreen==='function')showScreen(d.screen,false);
   applyScrolls(d);
   var el=document.querySelector('.screen[data-screen="'+d.screen+'"]');
@@ -101274,3 +101273,30 @@ var _ckT=null;document.addEventListener('scroll',function(){clearTimeout(_ckT);_
 setInterval(function(){if(!document.hidden)cookieSave()},5000);
 window.__bmDeep={cookieSave:cookieSave};
 }catch(e){console.error('bmDeep',e)}})();</script>
+
+<script id="bm-splash-back-js">(()=>{try{
+/* splash ফিরিয়ে আনা (Abu Raihan, 2027-01-02): splash বাদ দেওয়া ভালো হয়নি।
+   এখন প্রতি খোলায় আগের সুন্দর splash (স্বাগতম, পুরো লোগো, নাম, লোডিং)
+   প্রথম পেইন্ট থেকেই দেখায়। পেছনে আগের পেজ/স্ক্রল/ভিডিও restore হয়,
+   splash সরলে হোমে নয় — ঠিক যেখানে ছিলেন সেই জায়গাই দেখায়।
+   manifest-এর গাঢ় রঙ ও service worker ক্যাশ আগের মতোই আছে। */
+var sp=document.getElementById('splash');
+if(!sp)return;
+sp.classList.remove('hide');
+sp.style.display='block';
+sp.style.opacity='';
+sp.style.pointerEvents='';
+var done=false;
+function dismiss(){
+ if(done)return;done=true;
+ sp.classList.add('hide');
+ setTimeout(function(){sp.style.setProperty('display','none','important')},380);
+}
+sp.addEventListener('click',dismiss);
+var elapsed=(window.performance&&performance.now)?performance.now():1900;
+var wait=Math.max(650,1900-elapsed);
+setTimeout(dismiss,wait);
+window.__bmSplashBack={dismiss:dismiss,wait:wait,
+ state:function(){return{display:getComputedStyle(sp).display,
+  opacity:getComputedStyle(sp).opacity,done:done}}};
+}catch(e){console.error('bmSplashBack',e)}})();</script>
