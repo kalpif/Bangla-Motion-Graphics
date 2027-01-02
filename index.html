@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<script id="bm-return-early">try{var _d=JSON.parse(localStorage.getItem("bm_return_state")||"null");if(_d&&_d.t&&Date.now()-_d.t<21600000){window.__bmReturning=1;document.write("<style>#splash{display:none!important}<\/style>")}}catch(e){}</script><script id="bm-perf-early">/* গতি (Abu, 2027-01-01): লুকানো থাকলে interval-এর ভারী কাজ থামে।
+<script id="bm-return-early">try{var _d=JSON.parse(localStorage.getItem("bm_return_state2")||localStorage.getItem("bm_return_state")||"null");if(_d&&_d.t&&Date.now()-_d.t<43200000){window.__bmReturning=1;document.documentElement.classList.add("bm-returning")}}catch(e){}</script><style id="bm-return-early-css">html.bm-returning #splash{display:none!important}</style><script id="bm-perf-early">/* গতি (Abu, 2027-01-01): লুকানো থাকলে interval-এর ভারী কাজ থামে।
    কোনো ফিচার বাদ নয়, শুধু অপ্রয়োজনীয় পুনরাবৃত্তি কম। */
 try{(function(){
  var SI=window.setInterval;
@@ -368,7 +368,7 @@ html.bm-light #lg .wrap .logo{height:138px!important}
 <script id="bm-return2-early">(()=>{try{
 /* ফিরে আসা + গতি (2027-01-02): splash দেখানোর আগেই সিদ্ধান্ত */
 var d=null;try{d=JSON.parse(localStorage.getItem('bm_return_state2')||localStorage.getItem('bm_return_state')||'null')}catch(e){}
-if(d&&d.t&&Date.now()-d.t<12*3600*1000&&(d.screen&&d.screen!=='home'||d.json)){
+if(d&&d.t&&Date.now()-d.t<12*3600*1000){document.documentElement.classList.add('bm-returning');
  window.__bmReturning=true;
  var sp=document.getElementById('splash');if(sp)sp.style.display='none';
 }
@@ -101032,7 +101032,7 @@ var last='';
 function collect(){
  var scrolls={};
  document.querySelectorAll('.screen').forEach(function(el){scrolls[el.dataset.screen]=el.scrollTop});
- var json='';try{json=localStorage.getItem('bm_orig_json')||($id('jsonIn')||{}).value||localStorage.getItem('jvs1_json')||''}catch(e){}
+ var json='';/* v3: JSON state-এ নয়, bm_orig_json-এ একটাই কপি */
  if(json.length>900000)json='';
  var t=0,pl=false,title='';
  try{if(typeof project!=='undefined'&&project){title=project.title||'';
@@ -101114,3 +101114,116 @@ try{if(typeof buildVideo==='function'&&!window.__bmOrigWrap){
 restore();
 window.__bmReturn2={save:save,restore:restore,state:read};
 }catch(e){console.error('bmReturn2',e)}})();</script>
+
+<script id="bm-return3-js">(()=>{try{
+/* ফিরে এলে একই জায়গা v3 (Abu Raihan, 2027-01-02 দ্বিতীয় রেকর্ড):
+   আগের ত্রুটি: হোমে স্ক্রল থাকলে splash লুকাত না (শর্তে home বাদ ছিল),
+   আর state-এ বড় JSON একাধিক কপি থাকায় localStorage ভরে সেভ নীরবে
+   ব্যর্থ হতে পারত। এখন state হালকা (JSON আলাদা bm_orig_json-এ একটাই),
+   হোমসহ সব পেজের স্ক্রল ফেরে, splash প্রথম স্তরেই লুকানো থাকে। */
+var KEY='bm_return_state2',MAXAGE=12*3600*1000;
+var $id=function(i){return document.getElementById(i)};
+try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}
+function curScreen(){try{if(window.__jvs&&__jvs.screen)return __jvs.screen}catch(e){}
+ var a=document.querySelector('.screen.active');return a?a.dataset.screen:'home'}
+function read(){try{var d=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('bm_return_state')||'null');
+ return d&&d.t&&Date.now()-d.t<MAXAGE?d:null}catch(e){return null}}
+function collect(){
+ var scrolls={};
+ document.querySelectorAll('.screen').forEach(function(el){
+  if(el.scrollTop>0||el.dataset.screen===curScreen())scrolls[el.dataset.screen]=Math.round(el.scrollTop)});
+ var t=0,title='';
+ try{if(typeof project!=='undefined'&&project){title=project.title||'';
+  t=(typeof nowTime==='function')?nowTime():(playOffset||0)}}catch(e){}
+ var rs=$id('rsPage');
+ var hasJson=false;try{hasJson=!!localStorage.getItem('bm_orig_json')}catch(e){}
+ return {t:Date.now(),screen:curScreen(),scrolls:scrolls,hasJson:hasJson,title:title,
+  playT:Math.round(t*10)/10,
+  rsOpen:!!(rs&&rs.classList.contains('open')),rsScroll:rs?Math.round(rs.scrollTop):0};
+}
+var lastSig='';
+function save(){
+ try{
+  var d=collect();
+  var sig=d.screen+'|'+d.title+'|'+d.playT+'|'+JSON.stringify(d.scrolls)+'|'+d.rsOpen+'|'+d.rsScroll;
+  if(sig===lastSig)return true;
+  var txt=JSON.stringify(d);
+  try{localStorage.setItem(KEY,txt)}
+  catch(e){ /* জায়গা ভরা: পুরনো বড় ডুপ্লিকেট সরিয়ে আবার চেষ্টা */
+   try{localStorage.removeItem('bm_return_state')}catch(e2){}
+   try{localStorage.setItem(KEY,txt)}catch(e3){return false}}
+  try{localStorage.setItem('bm_return_state',txt)}catch(e){}
+  lastSig=sig;return true;
+ }catch(e){return false}
+}
+var saveT=null;
+function saveSoon(){if(saveT)return;saveT=setTimeout(function(){saveT=null;save()},150)}
+document.addEventListener('scroll',saveSoon,true);
+document.addEventListener('click',saveSoon,true);
+document.addEventListener('input',saveSoon,true);
+document.addEventListener('visibilitychange',function(){
+ if(document.hidden)save();
+ else{var sp=$id('splash');if(sp&&read()){sp.style.display='none';
+  document.documentElement.classList.add('bm-returning')}}});
+addEventListener('pagehide',save);
+addEventListener('beforeunload',save);
+document.addEventListener('freeze',save);
+addEventListener('blur',save);
+setInterval(save,3000);
+
+var userTouch=false;
+['touchstart','wheel','pointerdown'].forEach(function(ev){
+ document.addEventListener(ev,function(){userTouch=true},{passive:true,capture:true})});
+
+function applyScrolls(d){
+ if(!d||!d.scrolls)return;
+ Object.keys(d.scrolls).forEach(function(name){
+  var el=document.querySelector('.screen[data-screen="'+name+'"]');
+  if(el&&Math.abs(el.scrollTop-d.scrolls[name])>2)el.scrollTop=d.scrolls[name]});
+ var rs=$id('rsPage');if(rs&&d.rsOpen)rs.scrollTop=d.rsScroll||0;
+}
+function restore(){
+ var d=read();if(!d)return false;
+ document.documentElement.classList.add('bm-returning');
+ var sp=$id('splash');if(sp)sp.style.display='none';
+ var pf=$id('pf');if(pf&&d.screen)pf.style.display='none';
+ /* তৈরি ভিডিও ফেরানো (আসল JSON একটাই কপি থেকে) */
+ try{
+  var oj='';try{oj=localStorage.getItem('bm_orig_json')||''}catch(e){}
+  if(oj&&d.screen==='preview'){
+   var need=true;
+   try{if(typeof project!=='undefined'&&project&&project.title===d.title)need=false}catch(e){}
+   if(need&&$id('jsonIn')&&typeof buildVideo==='function'){
+    $id('jsonIn').value=oj;buildVideo(false);$id('jsonIn').value=oj;
+   }
+   if(d.playT>0&&typeof project!=='undefined'&&project&&typeof seekTo==='function'){
+    try{if(typeof pausePlay==='function'&&typeof playing!=='undefined'&&playing)pausePlay()}catch(e){}
+    seekTo(Math.min(d.playT,Math.max(0,project.total-.1)));
+   }
+  }
+ }catch(e){}
+ if(typeof showScreen==='function'&&d.screen)showScreen(d.screen,false);
+ if(d.rsOpen&&window.__readyStockPage&&__readyStockPage.open){
+  try{__readyStockPage.open()}catch(e){}}
+ applyScrolls(d);
+ /* কনটেন্ট দেরিতে লম্বা হলে স্ক্রল আবার বসানো, ইউজার ছুঁলেই থামে */
+ var tries=0;
+ var iv=setInterval(function(){
+  tries++;
+  if(userTouch||tries>20){clearInterval(iv);return}
+  var sp2=$id('splash');if(sp2)sp2.style.display='none';
+  if(curScreen()!==d.screen&&typeof showScreen==='function')showScreen(d.screen,false);
+  applyScrolls(d);
+  var el=document.querySelector('.screen[data-screen="'+d.screen+'"]');
+  var want=(d.scrolls&&d.scrolls[d.screen])||0;
+  if(el&&Math.abs(el.scrollTop-want)<=2&&tries>=4)clearInterval(iv);
+ },200);
+ return true;
+}
+addEventListener('pageshow',function(e){
+ if(e.persisted){var sp=$id('splash');if(sp)sp.style.display='none';
+  document.documentElement.classList.add('bm-returning');restore()}});
+restore();
+save();
+window.__bmReturn3={save:save,restore:restore,state:read};
+}catch(e){console.error('bmReturn3',e)}})();</script>
